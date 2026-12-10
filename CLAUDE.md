@@ -15,7 +15,7 @@ CASSIA (Collaborative Agent System for Single-cell Interpretable Annotation) is 
 | `docs/cassia_javascript/cassia-web` | Next.js web app for online use | cassia.bio
 | `docs/CASSIA_Tutorial_Web/` | Documentation and vignettes |doc.cassia.bio
 | `docs/README.md`, `README_CN.md` | English/Chinese READMEs |
-| 'doccs/CASSIA-Benchmark' | CASSIA Benchmark |
+| `docs/CASSIA-Benchmark/` | CASSIA Benchmark |
 
 ## Multi-Agent System
 
