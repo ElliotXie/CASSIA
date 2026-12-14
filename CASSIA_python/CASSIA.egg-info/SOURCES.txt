@@ -16,6 +16,7 @@ CASSIA.egg-info/top_level.txt
 CASSIA/agents/__init__.py
 CASSIA/agents/annotation_boost/__init__.py
 CASSIA/agents/annotation_boost/annotation_boost.py
+CASSIA/agents/annotation_boost/fused_annotation_boost.py
 CASSIA/agents/annotation_boost/super_annotation_boost.py
 CASSIA/agents/merging/__init__.py
 CASSIA/agents/merging/merging_annotation.py

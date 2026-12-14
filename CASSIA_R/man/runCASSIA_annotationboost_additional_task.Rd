@@ -7,7 +7,7 @@
 runCASSIA_annotationboost_additional_task(
   full_result_path,
   marker,
-  cluster_name,
+  cluster_name = NULL,
   major_cluster_info,
   output_name,
   num_iterations = 5,
@@ -20,6 +20,9 @@ runCASSIA_annotationboost_additional_task(
   report_style = "per_iteration",
   validator_involvement = "v1",
   conversations_json_path = "auto",
+  max_workers = 4,
+  score_threshold = NULL,
+  scored_result_path = NULL,
   ...
 )
 }
@@ -28,7 +31,11 @@ runCASSIA_annotationboost_additional_task(
 
 \item{marker}{Path to the marker genes CSV file or data frame with marker data}
 
-\item{cluster_name}{Name of the cluster to analyze}
+\item{cluster_name}{Name of the cluster to analyze, or a vector of cluster names
+(e.g. \code{c("3", "7", "12")}). With several clusters, each is boosted in parallel
+(up to \code{max_workers} at once) and gets its own reports named
+\verb{\{output_name\}_\{cluster\}}, plus a \verb{\{output_name\}_boost_summary.csv} table.
+Leave it \code{NULL} and set \code{score_threshold} to boost every low-scoring cluster.}
 
 \item{major_cluster_info}{General information about the dataset (e.g., "Human PBMC")}
 
@@ -54,10 +61,18 @@ runCASSIA_annotationboost_additional_task(
 
 \item{conversations_json_path}{Path to the conversations JSON file, or "auto" to auto-detect from full_result_path (default: "auto")}
 
+\item{max_workers}{Maximum clusters boosted at the same time when \code{cluster_name} has several clusters (default: 4)}
+
+\item{score_threshold}{Instead of \code{cluster_name}, boost every cluster whose quality
+score is below this value (0-100). Scores are read from \code{scored_result_path}, else
+from a \code{Score} column in \code{full_result_path}, else from the matching \verb{\{base\}_scored.csv}.}
+
+\item{scored_result_path}{Output CSV of \code{runCASSIA_score_batch()}, used with \code{score_threshold} (default: NULL)}
+
 \item{...}{Additional parameters for future compatibility}
 }
 \value{
-None. This function generates output files.
+Invisibly, a list with the run status and report paths (see \code{runCASSIA_annotationboost}).
 }
 \description{
 Generate Cell Type Analysis Report with Additional Task

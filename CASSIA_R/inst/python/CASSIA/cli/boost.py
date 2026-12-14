@@ -498,6 +498,45 @@ def select_boost_candidates(
     return candidates
 
 
+def parse_cluster_list(values: Optional[Sequence[str]]) -> List[str]:
+    """Parse repeatable, comma-separated --clusters values, preserving order."""
+    clusters: List[str] = []
+    seen = set()
+    for value in values or []:
+        for item in str(value).split(","):
+            cluster = item.strip()
+            if cluster and cluster not in seen:
+                seen.add(cluster)
+                clusters.append(cluster)
+    return clusters
+
+
+def select_named_candidates(run_dir: Path, clusters: Sequence[str]) -> List[Dict[str, Any]]:
+    """Return boost candidates for an explicit list of clusters, in the order given.
+
+    Raises ValueError listing every requested cluster that is not in the run folder.
+    """
+    by_cluster: Dict[str, Dict[str, Any]] = {}
+    for candidate in load_boost_candidates(run_dir):
+        by_cluster.setdefault(str(candidate["cluster"]).strip(), candidate)
+
+    missing = [cluster for cluster in clusters if str(cluster).strip() not in by_cluster]
+    if missing:
+        raise ValueError(
+            f"Cluster(s) not found in {run_dir}: {', '.join(missing)}. "
+            f"Available clusters: {', '.join(by_cluster)}"
+        )
+
+    selected = []
+    for cluster in clusters:
+        candidate = dict(by_cluster[str(cluster).strip()])
+        candidate["score"] = 0
+        candidate["reasons"] = ["selected by --clusters"]
+        candidate["user_selected"] = True
+        selected.append(candidate)
+    return selected
+
+
 def format_annotation_context(context: Dict[str, Any]) -> str:
     """Format original annotation context for the boost prompt."""
     annotation = context.get("annotation", {})
@@ -1817,9 +1856,13 @@ def _read_final_result(boost_dir: Path) -> Optional[Dict[str, Any]]:
 
 def _auto_additional_task(candidate: Dict[str, Any], user_task: Optional[str]) -> str:
     reasons = "; ".join(candidate.get("reasons", []))
+    if candidate.get("user_selected"):
+        intro = "The user selected this cluster for annotation boost. "
+    else:
+        intro = f"This cluster was auto-selected for annotation boost because: {reasons}. "
     auto_task = (
-        f"This cluster was auto-selected for annotation boost because: {reasons}. "
-        "Stress-test the original annotation, query decisive positive and negative markers when useful, "
+        intro
+        + "Stress-test the original annotation, query decisive positive and negative markers when useful, "
         "and clearly state whether the original annotation should change."
     )
     if user_task:
@@ -1833,16 +1876,21 @@ def run_boost_auto(args: Any) -> int:
     auto_dir = Path(args.out) if args.out else run_dir / "boost" / "_auto"
     auto_dir.mkdir(parents=True, exist_ok=True)
 
-    target_terms = parse_target_terms(args.target_lineage)
-    confidence_levels = tuple(args.confidence or DEFAULT_AUTO_CONFIDENCE)
-    selected = select_boost_candidates(
-        run_dir=run_dir,
-        confidence_levels=confidence_levels,
-        target_terms=target_terms,
-        max_clusters=args.max_clusters,
-        select_all=args.all,
-        only_low_confidence=args.only_low_confidence,
-    )
+    named_clusters = parse_cluster_list(getattr(args, "clusters", None))
+    if named_clusters:
+        # An explicit list overrides automatic selection (confidence, lineage, --all, --max-clusters).
+        selected = select_named_candidates(run_dir, named_clusters)
+    else:
+        target_terms = parse_target_terms(args.target_lineage)
+        confidence_levels = tuple(args.confidence or DEFAULT_AUTO_CONFIDENCE)
+        selected = select_boost_candidates(
+            run_dir=run_dir,
+            confidence_levels=confidence_levels,
+            target_terms=target_terms,
+            max_clusters=args.max_clusters,
+            select_all=args.all,
+            only_low_confidence=args.only_low_confidence,
+        )
 
     manifest: Dict[str, Any] = {
         "created_at": utc_now(),

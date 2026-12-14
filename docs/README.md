@@ -19,6 +19,19 @@
 
 ## 📰 News
 
+> **2026-12-13**
+> 🚀 **CASSIA v1.4.2 — new models, more agent backends, and new annotation workflows.**
+> Update with `pip install --upgrade cassia` or `remotes::install_github("ElliotXie/CASSIA/CASSIA_R", force = TRUE, upgrade = "never")`.
+> - **Latest models**: defaults and aliases now point to GPT-6.3 Astra / GPT-6.1 Terra / GPT-6 Luna, Claude Opus / Sonnet / Haiku 5.5, Gemini 4 Carbon / Neon / Hydrogen (Gemini 4 Argon is deprecated and now maps to Carbon), DeepSeek V4.1 Flash, Kimi K3.1 Pro and Grok 4.7.
+> - **More CLI agent backends**: the `cassia` command can now run through DeepSeek Harness (`--backend dsh-cli`) and Devin CLI (`--backend devin-cli`), alongside Claude Code, Codex CLI, Cursor Agent and OpenCode.
+> - **Multi-cluster Annotation Boost** ([#26](https://github.com/ElliotXie/CASSIA/issues/26)): pass several clusters to `runCASSIA_annotationboost(cluster_name = c("3", "7", "12"))` to boost them in parallel, or use `cassia boost auto --clusters 3,7,12`.
+> - **Direct Fused Boost in R and Python**: `runCASSIA(mode = "fused_boost", cluster_name = ...)` annotates a cluster while actively querying the full marker table.
+> - **Marker ranking and layered markers**: new ranking methods (`logfc_pval`, `rank_product`, `specificity`, `auc`), adjustable `marker_filters`, and `compute_hierarchical_marker_sets()` for layered marker tables in batch and subclustering runs.
+> - **Fix** ([#25](https://github.com/ElliotXie/CASSIA/issues/25)): the scored analysis HTML report now shows the full analysis history.
+
+<details>
+<summary>📜 Previous Updates (click to expand)</summary>
+
 > **2026-04-08**
 > 🐛 **Bug fix released — please update to the latest version (v1.3.7).**
 > A recent change to CASSIA's networking layer introduced an issue that could cause some users to see errors when running annotations. This is now fixed.
@@ -27,9 +40,6 @@
 >   or `pip install --upgrade cassia`
 > - **Web users:** open [cassia.bio](https://cassia.bio/) in an incognito window (or clear your browser cache) to pick up the new build.
 > - If you still see an error after updating, please open an [issue](https://github.com/ElliotXie/CASSIA/issues).
-
-<details>
-<summary>📜 Previous Updates (click to expand)</summary>
 
 > **2025-11-29**
 >🎇 **Major update with new features and improvements!**

@@ -1586,12 +1586,291 @@ def generate_summary_report(conversation_history: List[Dict[str, str]], output_f
             f.write(f"<error>{error_msg}</error>")
         return output_filename
 
+
+def _is_multi_cluster(cluster_name: Any) -> bool:
+    """Return True when cluster_name holds several clusters (list/tuple/set/Series/array)."""
+    return isinstance(cluster_name, (list, tuple, set, frozenset, pd.Series, pd.Index, np.ndarray))
+
+
+def _cluster_key(value: Any) -> str:
+    """Normalize a cluster ID for comparison (so 3, 3.0, np.int64(3) and '3' all match)."""
+    if isinstance(value, (float, np.floating)) and float(value).is_integer():
+        value = int(value)
+    return str(value).strip()
+
+
+def _resolve_cluster_names(full_result_path: str, cluster_names: Any) -> List[Any]:
+    """Map requested cluster names to the exact IDs used in the results CSV.
+
+    Deduplicates while preserving order and raises a single error listing every
+    cluster that is missing, so a multi-cluster run fails before any LLM call.
+    """
+    requested = list(cluster_names.tolist() if hasattr(cluster_names, "tolist") else cluster_names)
+    if not requested:
+        raise ValueError("cluster_name is empty: provide at least one cluster to boost.")
+
+    if not isinstance(full_result_path, str) or not os.path.exists(full_result_path):
+        raise ValueError(f"Result file not found: '{full_result_path}'")
+
+    results_df = pd.read_csv(full_result_path)
+    cluster_column = None
+    for candidate in ("Cluster ID", "True Cell Type", "cluster"):
+        if candidate in results_df.columns:
+            cluster_column = candidate
+            break
+    if cluster_column is None:
+        raise ValueError(
+            f"Results file missing 'Cluster ID' column. Available columns: {list(results_df.columns)}"
+        )
+
+    available = {}
+    for value in results_df[cluster_column].dropna().tolist():
+        available.setdefault(_cluster_key(value), value)
+
+    resolved: List[Any] = []
+    seen = set()
+    missing: List[Any] = []
+    for name in requested:
+        key = _cluster_key(name)
+        if key not in available:
+            missing.append(name)
+            continue
+        if key in seen:
+            continue
+        seen.add(key)
+        resolved.append(available[key])
+
+    if missing:
+        raise ValueError(
+            f"Cluster(s) not found in results file: {missing}\n"
+            f"Available clusters: {list(available.values())}"
+        )
+    return resolved
+
+
+def _match_cluster_id(full_result_path: str, cluster_name: Any) -> Any:
+    """Return the results-CSV ID matching cluster_name (e.g. "0" -> 0), or cluster_name unchanged.
+
+    Never raises: when the cluster is missing, the regular validation reports it.
+    """
+    try:
+        return _resolve_cluster_names(full_result_path, [cluster_name])[0]
+    except Exception:
+        return cluster_name
+
+
+def _find_score_table(full_result_path: str, scored_result_path: Optional[str] = None) -> str:
+    """Locate the CSV that holds quality scores for a CASSIA run.
+
+    Order: explicit scored_result_path; full_result_path itself if it has a Score
+    column; the sibling ``{base}_scored.csv`` of a ``{base}_summary.csv``.
+    """
+    if scored_result_path:
+        if not os.path.exists(scored_result_path):
+            raise ValueError(f"Scored results file not found: '{scored_result_path}'")
+        return scored_result_path
+
+    try:
+        columns = pd.read_csv(full_result_path, nrows=0).columns
+    except Exception as exc:
+        raise ValueError(f"Could not read results file '{full_result_path}': {exc}")
+    if "Score" in columns:
+        return full_result_path
+
+    if full_result_path.endswith("_summary.csv"):
+        sibling = full_result_path[: -len("_summary.csv")] + "_scored.csv"
+        if os.path.exists(sibling):
+            return sibling
+
+    raise ValueError(
+        "score_threshold needs quality scores, but none were found.\n"
+        f"'{full_result_path}' has no 'Score' column and no matching '_scored.csv' file exists.\n"
+        "Run runCASSIA_score_batch() first, then pass its output as scored_result_path."
+    )
+
+
+def _select_low_score_clusters(
+    full_result_path: str,
+    score_threshold: Any,
+    scored_result_path: Optional[str] = None,
+) -> List[Any]:
+    """Return cluster IDs whose quality Score is below score_threshold."""
+    try:
+        threshold = float(score_threshold)
+    except (TypeError, ValueError):
+        raise ValueError(f"score_threshold must be a number between 0 and 100. Got: {score_threshold!r}")
+    if not 0 <= threshold <= 100:
+        raise ValueError(f"score_threshold must be a number between 0 and 100. Got: {score_threshold!r}")
+
+    score_path = _find_score_table(full_result_path, scored_result_path)
+    scored = pd.read_csv(score_path)
+    cluster_column = next(
+        (c for c in ("Cluster ID", "True Cell Type", "cluster") if c in scored.columns), None
+    )
+    if cluster_column is None or "Score" not in scored.columns:
+        raise ValueError(
+            f"Scored results file '{score_path}' needs 'Cluster ID' and 'Score' columns. "
+            f"Available columns: {list(scored.columns)}"
+        )
+
+    scores = pd.to_numeric(scored["Score"], errors="coerce")
+    low = scored.loc[scores < threshold, cluster_column].tolist()
+    unscored = scored.loc[scores.isna(), cluster_column].tolist()
+    print(f"Scores from {score_path}: {len(low)} of {len(scored)} clusters below {threshold:g}: {low}")
+    if unscored:
+        print(f"Warning: clusters without a numeric Score were skipped: {unscored}")
+    return low
+
+
+def _resolve_boost_targets(
+    full_result_path: str,
+    cluster_name: Any,
+    major_cluster_info: Any,
+    score_threshold: Any,
+    scored_result_path: Optional[str],
+) -> Any:
+    """Check the target arguments and return one cluster or a list of clusters to boost."""
+    if major_cluster_info is None or not str(major_cluster_info).strip():
+        raise ValueError("major_cluster_info is required, e.g. 'Human PBMC'.")
+
+    has_clusters = cluster_name is not None and not (
+        _is_multi_cluster(cluster_name) and len(list(cluster_name)) == 0
+    )
+    if score_threshold is not None:
+        if has_clusters:
+            raise ValueError(
+                "Pass either cluster_name or score_threshold, not both. "
+                "score_threshold selects every cluster scored below it."
+            )
+        return _select_low_score_clusters(full_result_path, score_threshold, scored_result_path)
+
+    if not has_clusters:
+        raise ValueError(
+            "cluster_name is required: give one cluster, a list of clusters, "
+            "or set score_threshold to boost every cluster scored below it."
+        )
+    return cluster_name
+
+
+def _no_clusters_result() -> Dict[str, Any]:
+    print("No clusters to boost.")
+    return {"status": "success", "clusters": [], "results": {}, "summary_csv": None, "execution_time": 0}
+
+
+def _sanitize_cluster_for_filename(cluster: Any) -> str:
+    sanitized = "".join(c if (c.isalnum() or c in ("-", "_")) else "_" for c in _cluster_key(cluster))
+    return sanitized.strip("_") or "cluster"
+
+
+def _run_boost_multi(
+    boost_func,
+    full_result_path: str,
+    cluster_names: Any,
+    output_name: str,
+    max_workers: int,
+    **kwargs: Any,
+) -> Dict[str, Any]:
+    """Run a single-cluster boost function over several clusters in parallel.
+
+    Each cluster gets its own report files named ``{output_name}_{cluster}``; a
+    ``{output_name}_boost_summary.csv`` table lists the status and report paths.
+    """
+    import time
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+
+    start_time = time.time()
+    clusters = _resolve_cluster_names(full_result_path, cluster_names)
+
+    base_name = output_name[:-5] if output_name.lower().endswith(".html") else output_name
+    out_dir = os.path.dirname(base_name)
+    if out_dir:
+        os.makedirs(out_dir, exist_ok=True)
+
+    try:
+        max_workers = int(max_workers)
+    except (TypeError, ValueError):
+        max_workers = 4
+    workers = max(1, min(max_workers, len(clusters)))
+
+    print(f"Running annotation boost on {len(clusters)} clusters "
+          f"({workers} in parallel): {clusters}")
+
+    results: Dict[str, Dict[str, Any]] = {}
+
+    def _one(cluster: Any) -> Dict[str, Any]:
+        cluster_output = f"{base_name}_{_sanitize_cluster_for_filename(cluster)}"
+        try:
+            result = boost_func(
+                full_result_path=full_result_path,
+                cluster_name=cluster,
+                output_name=cluster_output,
+                **kwargs,
+            )
+        except Exception as exc:  # the single-cluster functions normally catch, but be safe
+            result = {
+                "status": "error",
+                "error_message": str(exc),
+                "raw_text_path": None,
+                "summary_report_path": None,
+                "execution_time": 0,
+                "analysis_text": None,
+            }
+        if not isinstance(result, dict):
+            result = {"status": "success", "analysis_text": result}
+        return result
+
+    with ThreadPoolExecutor(max_workers=workers) as executor:
+        futures = {executor.submit(_one, cluster): cluster for cluster in clusters}
+        for future in as_completed(futures):
+            cluster = futures[future]
+            result = future.result()
+            results[_cluster_key(cluster)] = result
+            print(f"[{len(results)}/{len(clusters)}] Cluster {cluster}: {result.get('status')}")
+
+    ordered = {_cluster_key(c): results[_cluster_key(c)] for c in clusters}
+    rows = [
+        {
+            "Cluster ID": cluster,
+            "status": res.get("status"),
+            "summary_report_path": res.get("summary_report_path"),
+            "raw_text_path": res.get("raw_text_path"),
+            "execution_time": res.get("execution_time"),
+            "error_message": res.get("error_message", ""),
+        }
+        for cluster, res in zip(clusters, ordered.values())
+    ]
+    summary_csv = f"{base_name}_boost_summary.csv"
+    try:
+        pd.DataFrame(rows).to_csv(summary_csv, index=False)
+        print(f"Multi-cluster boost summary saved to {summary_csv}")
+    except Exception as exc:
+        print(f"Warning: Could not write boost summary CSV: {exc}")
+        summary_csv = None
+
+    n_ok = sum(1 for res in ordered.values() if res.get("status") == "success")
+    if n_ok == len(clusters):
+        status = "success"
+    elif n_ok == 0:
+        status = "error"
+    else:
+        status = "partial"
+    print(f"Annotation boost finished: {n_ok}/{len(clusters)} clusters succeeded.")
+
+    return {
+        "status": status,
+        "clusters": clusters,
+        "results": ordered,
+        "summary_csv": summary_csv,
+        "execution_time": time.time() - start_time,
+    }
+
+
 def runCASSIA_annotationboost(
     full_result_path: str,
     marker: Union[str, pd.DataFrame],
-    cluster_name: str,
-    major_cluster_info: str,
-    output_name: str,
+    cluster_name: Union[str, List[str], None] = None,
+    major_cluster_info: Optional[str] = None,
+    output_name: str = "annotation_boost",
     num_iterations: int = 10,
     model: Optional[str] = None,
     provider: str = "openrouter",
@@ -1603,15 +1882,20 @@ def runCASSIA_annotationboost(
     conversations_json_path: str = "auto",
     species: str = "human",
     auto_convert_ids: bool = True,
-    reasoning: Optional[str] = None
+    reasoning: Optional[str] = None,
+    max_workers: int = 4,
+    score_threshold: Optional[float] = None,
+    scored_result_path: Optional[str] = None
 ) -> Union[Tuple[str, List[Dict[str, str]]], Dict[str, Any]]:
     """
-    Run annotation boost analysis for a given cluster.
+    Run annotation boost analysis for one cluster, or several clusters in parallel.
 
     Args:
         full_result_path: Path to the results CSV file (summary CSV)
         marker: Path to marker genes CSV file or DataFrame with marker data
-        cluster_name: Name of the cluster to analyze
+        cluster_name: Name of the cluster to analyze, or a list of cluster names.
+            With a list, each cluster is boosted in parallel (see max_workers) and
+            gets its own reports named ``{output_name}_{cluster}``.
         major_cluster_info: General information about the dataset (e.g., "Human PBMC")
         output_name: Base name for the output HTML file
         num_iterations: Number of iterations for marker analysis (default=10)
@@ -1625,10 +1909,48 @@ def runCASSIA_annotationboost(
         species: Species for gene ID conversion ('human' or 'mouse', default: 'human')
         auto_convert_ids: Whether to auto-convert Ensembl/Entrez IDs to gene symbols (default: True)
         reasoning: Reasoning effort level ("low", "medium", "high")
+        max_workers: Maximum clusters boosted at the same time when cluster_name is a list (default=4)
+        score_threshold: Instead of cluster_name, boost every cluster whose quality Score is
+            below this value (0-100). Scores come from scored_result_path, else from a Score
+            column in full_result_path, else from the matching ``{base}_scored.csv``.
+        scored_result_path: Output CSV of runCASSIA_score_batch, used with score_threshold.
 
     Returns:
-        tuple or dict: Either (analysis_result, messages_history) or a dictionary with paths to reports
+        dict: For one cluster, a dictionary with status and report paths. For a list of
+        clusters, a dictionary with overall ``status`` ("success", "partial" or "error"),
+        ``clusters``, per-cluster ``results`` keyed by cluster ID, and ``summary_csv``.
     """
+    cluster_name = _resolve_boost_targets(
+        full_result_path, cluster_name, major_cluster_info, score_threshold, scored_result_path
+    )
+    if _is_multi_cluster(cluster_name) and len(cluster_name) == 0:
+        return _no_clusters_result()
+
+    if _is_multi_cluster(cluster_name):
+        return _run_boost_multi(
+            runCASSIA_annotationboost,
+            full_result_path=full_result_path,
+            cluster_names=cluster_name,
+            output_name=output_name,
+            max_workers=max_workers,
+            marker=marker,
+            major_cluster_info=major_cluster_info,
+            num_iterations=num_iterations,
+            model=model,
+            provider=provider,
+            temperature=temperature,
+            conversation_history_mode=conversation_history_mode,
+            search_strategy=search_strategy,
+            report_style=report_style,
+            validator_involvement=validator_involvement,
+            conversations_json_path=conversations_json_path,
+            species=species,
+            auto_convert_ids=auto_convert_ids,
+            reasoning=reasoning,
+        )
+
+    cluster_name = _match_cluster_id(full_result_path, cluster_name)
+
     # Import and call validation function (fail-fast)
     try:
         from CASSIA.core.validation import validate_runCASSIA_annotationboost_inputs
@@ -1655,8 +1977,9 @@ def runCASSIA_annotationboost(
         # Derive from full_result_path: {base}_summary.csv → {base}_conversations.json
         dir_path = os.path.dirname(full_result_path)
         base_name = os.path.basename(full_result_path)
-        if base_name.endswith('_summary.csv'):
-            json_base = base_name.replace('_summary.csv', '_conversations.json')
+        if base_name.endswith('_summary.csv') or base_name.endswith('_scored.csv'):
+            suffix = '_summary.csv' if base_name.endswith('_summary.csv') else '_scored.csv'
+            json_base = base_name[: -len(suffix)] + '_conversations.json'
             auto_path = os.path.join(dir_path, json_base) if dir_path else json_base
             if os.path.exists(auto_path):
                 conversations_json_path = auto_path
@@ -1752,9 +2075,9 @@ def runCASSIA_annotationboost(
 def runCASSIA_annotationboost_additional_task(
     full_result_path: str,
     marker: Union[str, pd.DataFrame],
-    cluster_name: str,
-    major_cluster_info: str,
-    output_name: str,
+    cluster_name: Union[str, List[str], None] = None,
+    major_cluster_info: Optional[str] = None,
+    output_name: str = "annotation_boost",
     num_iterations: int = 5,
     model: Optional[str] = None,
     provider: str = "openrouter",
@@ -1767,10 +2090,14 @@ def runCASSIA_annotationboost_additional_task(
     conversations_json_path: str = "auto",
     species: str = "human",
     auto_convert_ids: bool = True,
-    reasoning: Optional[str] = None
+    reasoning: Optional[str] = None,
+    max_workers: int = 4,
+    score_threshold: Optional[float] = None,
+    scored_result_path: Optional[str] = None
 ) -> Union[Tuple[str, List[Dict[str, str]]], Dict[str, Any]]:
     """
-    Run annotation boost analysis with an additional task for a given cluster.
+    Run annotation boost analysis with an additional task for one cluster, or
+    several clusters in parallel when cluster_name is a list.
 
     Args:
         full_result_path: Path to the results CSV file (summary CSV)
@@ -1790,17 +2117,56 @@ def runCASSIA_annotationboost_additional_task(
         species: Species for gene ID conversion ('human' or 'mouse', default: 'human')
         auto_convert_ids: Whether to auto-convert Ensembl/Entrez IDs to gene symbols (default: True)
         reasoning: Reasoning effort level ("low", "medium", "high")
+        max_workers: Maximum clusters boosted at the same time when cluster_name is a list (default=4)
+        score_threshold: Instead of cluster_name, boost every cluster whose quality Score is
+            below this value (0-100). Scores come from scored_result_path, else from a Score
+            column in full_result_path, else from the matching ``{base}_scored.csv``.
+        scored_result_path: Output CSV of runCASSIA_score_batch, used with score_threshold.
 
     Returns:
-        tuple or dict: Either (analysis_result, messages_history) or a dictionary with paths to reports
+        dict: Report paths for one cluster, or for a list of clusters an overall
+        ``status``, ``clusters``, per-cluster ``results`` and ``summary_csv``.
     """
+    cluster_name = _resolve_boost_targets(
+        full_result_path, cluster_name, major_cluster_info, score_threshold, scored_result_path
+    )
+    if _is_multi_cluster(cluster_name) and len(cluster_name) == 0:
+        return _no_clusters_result()
+
+    if _is_multi_cluster(cluster_name):
+        return _run_boost_multi(
+            runCASSIA_annotationboost_additional_task,
+            full_result_path=full_result_path,
+            cluster_names=cluster_name,
+            output_name=output_name,
+            max_workers=max_workers,
+            marker=marker,
+            major_cluster_info=major_cluster_info,
+            num_iterations=num_iterations,
+            model=model,
+            provider=provider,
+            additional_task=additional_task,
+            temperature=temperature,
+            conversation_history_mode=conversation_history_mode,
+            search_strategy=search_strategy,
+            report_style=report_style,
+            validator_involvement=validator_involvement,
+            conversations_json_path=conversations_json_path,
+            species=species,
+            auto_convert_ids=auto_convert_ids,
+            reasoning=reasoning,
+        )
+
+    cluster_name = _match_cluster_id(full_result_path, cluster_name)
+
     # Handle "auto" mode for conversations_json_path
     if conversations_json_path == "auto":
         # Derive from full_result_path: {base}_summary.csv → {base}_conversations.json
         dir_path = os.path.dirname(full_result_path)
         base_name = os.path.basename(full_result_path)
-        if base_name.endswith('_summary.csv'):
-            json_base = base_name.replace('_summary.csv', '_conversations.json')
+        if base_name.endswith('_summary.csv') or base_name.endswith('_scored.csv'):
+            suffix = '_summary.csv' if base_name.endswith('_summary.csv') else '_scored.csv'
+            json_base = base_name[: -len(suffix)] + '_conversations.json'
             auto_path = os.path.join(dir_path, json_base) if dir_path else json_base
             if os.path.exists(auto_path):
                 conversations_json_path = auto_path
@@ -2583,4 +2949,4 @@ def format_summary_to_html(summary_text: str, output_filename: str, search_strat
         # Save error message to file so there's still an output
         with open(output_filename, 'w', encoding='utf-8') as f:
             f.write(f"<html><body><h1>Error</h1><p>{error_msg}</p></body></html>")
-        return output_filename
+        return output_filename 

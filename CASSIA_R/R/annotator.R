@@ -1292,8 +1292,8 @@ set_proxy <- function(proxy = NULL) {
 #'
 #' @param model Character string specifying the model to use.
 #' @param temperature Numeric value for temperature parameter.
-#' @param marker_list List of marker genes. Can be a character vector, comma-separated string, or
-#'   a data frame with a 'gene' column.
+#' @param marker_list Marker input. Normally a marker-gene vector/string. When
+#'   `mode = "fused_boost"`, pass the raw target-vs-rest marker data frame or CSV path.
 #' @param tissue Character string specifying the tissue type.
 #' @param species Character string specifying the species.
 #' @param additional_info Additional information as a character string.
@@ -1303,23 +1303,34 @@ set_proxy <- function(proxy = NULL) {
 #' @param use_reference Logical. Whether to use reference-based annotation for complex cases (default: FALSE)
 #' @param reasoning Reasoning effort level: "high", "medium", or "low". Default: NULL (no extended reasoning)
 #' @param proxy Proxy preset for regions where US API providers are blocked. Set to "china" to route through Cloudflare proxy. Default: NULL (direct connection).
-#' @return A list containing three elements: structured_output, conversation_history, and reference_info.
+#' @param mode Annotation workflow: `"standard"` or `"fused_boost"`.
+#' @param cluster_name Cluster identifier in the raw marker table. Required when `mode = "fused_boost"`.
+#' @param output_name Optional Fused Boost output base name. Generated automatically when NULL.
+#' @param boost_iterations Maximum active marker-query rounds (default: 5).
+#' @return Standard annotation output when `mode = "standard"`; a structured
+#'   Fused Boost result with reports and usage/cost metadata when `mode = "fused_boost"`.
 #' @export
 runCASSIA <- function(model = "openai/gpt-6.1-terra", temperature = 0, marker_list, tissue, species, additional_info = NULL, provider = "openrouter", validator_involvement = "v1", use_reference = FALSE, reasoning = NULL, proxy = NULL) {
   # Convert marker_list to character vector if it's a data frame
   if (is.data.frame(marker_list)) {
-    # Try common column names for gene markers
-    if ("gene" %in% names(marker_list)) {
-      marker_list <- as.character(marker_list$gene)
-    } else if ("Gene" %in% names(marker_list)) {
-      marker_list <- as.character(marker_list$Gene)
-    } else if ("marker" %in% names(marker_list)) {
-      marker_list <- as.character(marker_list$marker)
-    } else if ("Marker" %in% names(marker_list)) {
-      marker_list <- as.character(marker_list$Marker)
+    if (identical(mode, "fused_boost")) {
+      if ("cluster" %in% names(marker_list) && is.factor(marker_list[["cluster"]])) {
+        marker_list[["cluster"]] <- as.character(marker_list[["cluster"]])
+      }
+      marker_list <- reticulate::r_to_py(marker_list, convert = TRUE)
     } else {
-      # Use first column as markers
-      marker_list <- as.character(marker_list[[1]])
+      # Try common column names for standard marker-gene input
+      if ("gene" %in% names(marker_list)) {
+        marker_list <- as.character(marker_list$gene)
+      } else if ("Gene" %in% names(marker_list)) {
+        marker_list <- as.character(marker_list$Gene)
+      } else if ("marker" %in% names(marker_list)) {
+        marker_list <- as.character(marker_list$marker)
+      } else if ("Marker" %in% names(marker_list)) {
+        marker_list <- as.character(marker_list$Marker)
+      } else {
+        marker_list <- as.character(marker_list[[1]])
+      }
     }
   }
 
@@ -1335,8 +1346,19 @@ runCASSIA <- function(model = "openai/gpt-6.1-terra", temperature = 0, marker_li
       validator_involvement = validator_involvement,
       use_reference = use_reference,
       reasoning = reasoning,
-      proxy = proxy
+      proxy = proxy,
+      mode = mode,
+      cluster_name = if (is.null(cluster_name)) NULL else as.character(cluster_name),
+      output_name = output_name,
+      boost_iterations = as.integer(boost_iterations)
     )
+
+    if (identical(mode, "fused_boost")) {
+      if (inherits(result, "python.builtin.object")) {
+        result <- reticulate::py_to_r(result)
+      }
+      return(result)
+    }
 
     # Convert structured_output (result[[1]])
     structured_output <- as.list(result[[1]])
@@ -1756,7 +1778,11 @@ runCASSIA_similarity_score_batch <- function(marker, file_pattern, output_name,
 #'
 #' @param full_result_path Path to the full results CSV file
 #' @param marker Path to the marker genes CSV file or data frame with marker data
-#' @param cluster_name Name of the cluster to analyze
+#' @param cluster_name Name of the cluster to analyze, or a vector of cluster names
+#'   (e.g. `c("3", "7", "12")`). With several clusters, each is boosted in parallel
+#'   (up to `max_workers` at once) and gets its own reports named
+#'   `{output_name}_{cluster}`, plus a `{output_name}_boost_summary.csv` table.
+#'   Leave it `NULL` and set `score_threshold` to boost every low-scoring cluster.
 #' @param major_cluster_info General information about the dataset (e.g., "Human PBMC")
 #' @param output_name Name of the output HTML file
 #' @param num_iterations Number of iterations for marker analysis (default=5)
@@ -1770,13 +1796,20 @@ runCASSIA_similarity_score_batch <- function(marker, file_pattern, output_name,
 #' @param species Species for the analysis (default: "human")
 #' @param auto_convert_ids Logical. Whether to auto-convert gene IDs (default: TRUE)
 #' @param reasoning Reasoning effort level: "high", "medium", or "low" (default: NULL, no extended reasoning)
+#' @param max_workers Maximum clusters boosted at the same time when `cluster_name` has several clusters (default: 4)
+#' @param score_threshold Instead of `cluster_name`, boost every cluster whose quality
+#'   score is below this value (0-100). Scores are read from `scored_result_path`, else
+#'   from a `Score` column in `full_result_path`, else from the matching `{base}_scored.csv`.
+#' @param scored_result_path Output CSV of `runCASSIA_score_batch()`, used with `score_threshold` (default: NULL)
 #' @param ... Additional arguments passed to the Python function
 #'
-#' @return None. This function generates output files.
+#' @return Invisibly, a list with the run status and report paths. For several
+#'   clusters it holds `status` ("success", "partial" or "error"), `clusters`,
+#'   per-cluster `results` and `summary_csv`. Output files are written to disk.
 #' @export
 runCASSIA_annotationboost <- function(full_result_path,
                                      marker,
-                                     cluster_name,
+                                     cluster_name = NULL,
                                      major_cluster_info,
                                      output_name,
                                      num_iterations = 5,
@@ -1790,6 +1823,9 @@ runCASSIA_annotationboost <- function(full_result_path,
                                      species = "human",
                                      auto_convert_ids = TRUE,
                                      reasoning = NULL,
+                                     max_workers = 4,
+                                     score_threshold = NULL,
+                                     scored_result_path = NULL,
                                      ...) {
   if (is.data.frame(marker)) {
     # Factors can cause issues with reticulate, convert to character
@@ -1803,8 +1839,12 @@ runCASSIA_annotationboost <- function(full_result_path,
     stop("marker must be either a data frame or a character vector")
   }
 
+  # Several clusters -> pass a Python list so all of them are boosted in parallel
+  if (is.factor(cluster_name)) cluster_name <- as.character(cluster_name)
+  if (length(cluster_name) > 1) cluster_name <- as.list(cluster_name)
+
   tryCatch({
-    py_cassia$runCASSIA_annotationboost(
+    result <- py_cassia$runCASSIA_annotationboost(
       full_result_path = full_result_path,
       marker = marker,
       cluster_name = cluster_name,
@@ -1820,10 +1860,13 @@ runCASSIA_annotationboost <- function(full_result_path,
       conversations_json_path = conversations_json_path,
       species = species,
       auto_convert_ids = auto_convert_ids,
-      reasoning = reasoning
+      reasoning = reasoning,
+      max_workers = as.integer(max_workers),
+      score_threshold = if (is.null(score_threshold)) NULL else as.numeric(score_threshold),
+      scored_result_path = scored_result_path
     )
 
-    invisible(NULL)
+    invisible(result)
 
   }, error = function(e) {
     error_msg <- paste("Error in runCASSIA_annotationboost:", e$message)
@@ -1832,13 +1875,15 @@ runCASSIA_annotationboost <- function(full_result_path,
 }
 
 
-
-
 #' Generate Cell Type Analysis Report with Additional Task
 #'
 #' @param full_result_path Path to the full results CSV file
 #' @param marker Path to the marker genes CSV file or data frame with marker data
-#' @param cluster_name Name of the cluster to analyze
+#' @param cluster_name Name of the cluster to analyze, or a vector of cluster names
+#'   (e.g. `c("3", "7", "12")`). With several clusters, each is boosted in parallel
+#'   (up to `max_workers` at once) and gets its own reports named
+#'   `{output_name}_{cluster}`, plus a `{output_name}_boost_summary.csv` table.
+#'   Leave it `NULL` and set `score_threshold` to boost every low-scoring cluster.
 #' @param major_cluster_info General information about the dataset (e.g., "Human PBMC")
 #' @param output_name Name of the output HTML file
 #' @param num_iterations Number of iterations for marker analysis (default=5)
@@ -1851,13 +1896,18 @@ runCASSIA_annotationboost <- function(full_result_path,
 #' @param report_style Style of report ("per_iteration" or "total_summary") (default: "per_iteration")
 #' @param validator_involvement Validator involvement level: "v0" for high involvement (stronger validation), "v1" for moderate involvement (default: "v1")
 #' @param conversations_json_path Path to the conversations JSON file, or "auto" to auto-detect from full_result_path (default: "auto")
+#' @param max_workers Maximum clusters boosted at the same time when `cluster_name` has several clusters (default: 4)
+#' @param score_threshold Instead of `cluster_name`, boost every cluster whose quality
+#'   score is below this value (0-100). Scores are read from `scored_result_path`, else
+#'   from a `Score` column in `full_result_path`, else from the matching `{base}_scored.csv`.
+#' @param scored_result_path Output CSV of `runCASSIA_score_batch()`, used with `score_threshold` (default: NULL)
 #' @param ... Additional parameters for future compatibility
 #'
-#' @return None. This function generates output files.
+#' @return Invisibly, a list with the run status and report paths (see `runCASSIA_annotationboost`).
 #' @export
 runCASSIA_annotationboost_additional_task <- function(full_result_path,
                                                      marker,
-                                                     cluster_name,
+                                                     cluster_name = NULL,
                                                      major_cluster_info,
                                                      output_name,
                                                      num_iterations = 5,
@@ -1870,6 +1920,9 @@ runCASSIA_annotationboost_additional_task <- function(full_result_path,
                                                      report_style = "per_iteration",
                                                      validator_involvement = "v1",
                                                      conversations_json_path = "auto",
+                                                     max_workers = 4,
+                                                     score_threshold = NULL,
+                                                     scored_result_path = NULL,
                                                      ...) {
   if (is.data.frame(marker)) {
     # Factors can cause issues with reticulate, convert to character
@@ -1883,8 +1936,11 @@ runCASSIA_annotationboost_additional_task <- function(full_result_path,
     stop("marker must be either a data frame or a character vector")
   }
 
+  if (is.factor(cluster_name)) cluster_name <- as.character(cluster_name)
+  if (length(cluster_name) > 1) cluster_name <- as.list(cluster_name)
+
   tryCatch({
-    py_cassia$runCASSIA_annotationboost_additional_task(
+    result <- py_cassia$runCASSIA_annotationboost_additional_task(
       full_result_path = full_result_path,
       marker = marker,
       cluster_name = cluster_name,
@@ -1899,10 +1955,13 @@ runCASSIA_annotationboost_additional_task <- function(full_result_path,
       search_strategy = search_strategy,
       report_style = report_style,
       validator_involvement = validator_involvement,
-      conversations_json_path = conversations_json_path
+      conversations_json_path = conversations_json_path,
+      max_workers = as.integer(max_workers),
+      score_threshold = if (is.null(score_threshold)) NULL else as.numeric(score_threshold),
+      scored_result_path = scored_result_path
     )
 
-    invisible(NULL)
+    invisible(result)
 
   }, error = function(e) {
     error_msg <- paste("Error in runCASSIA_annotationboost_additional_task:", e$message)

@@ -143,6 +143,7 @@ BOOST_EPILOG = """Examples:
   cassia boost run --run runs/brain_codex --markers raw_findallmarkers.csv --cluster 3 --backend codex-cli
   cassia boost run --run runs/brain_fused --markers raw_findallmarkers.csv --cluster 3 --mode fused --backend cursor-agent --model composer-2.5
   cassia boost auto --run runs/brain_codex --markers raw_findallmarkers.csv --backend codex-cli --max-clusters 5
+  cassia boost auto --run runs/brain_codex --markers raw_findallmarkers.csv --backend codex-cli --clusters 3,7,12
 """
 
 BOOST_QUERY_EPILOG = """Examples:
@@ -160,6 +161,7 @@ BOOST_RUN_EPILOG = """Example:
 
 BOOST_AUTO_EPILOG = """Examples:
   cassia boost auto --run runs/brain_codex --markers raw_findallmarkers.csv --backend codex-cli --max-clusters 5
+  cassia boost auto --run runs/brain_codex --markers raw_findallmarkers.csv --backend codex-cli --clusters 3,7,12
   cassia boost auto --run runs/brain_codex --markers raw_findallmarkers.csv --plan-only
 """
 
@@ -845,6 +847,14 @@ def build_parser() -> argparse.ArgumentParser:
         action="append",
         choices=["low", "medium", "high", "unknown"],
         help="Confidence level to prioritize. Repeatable. Defaults to low, medium, and unknown.",
+    )
+    auto_parser.add_argument(
+        "--clusters",
+        action="append",
+        help=(
+            "Comma-separated cluster IDs to boost, e.g. 3,7,12. Repeatable. "
+            "Overrides automatic selection (--confidence, --target-lineage, --all, --max-clusters)."
+        ),
     )
     auto_parser.add_argument("--only-low-confidence", action="store_true", help="Only select clusters with low confidence.")
     auto_parser.add_argument("--target-lineage", action="append", help="Comma-separated lineage terms to focus on, e.g. macrophage,T cell.")

@@ -18,6 +18,19 @@
 
 ## 📰 更新
 
+> **2026-12-13**
+> 🚀 **CASSIA v1.4.2 发布：新模型、更多智能体后端和新的注释流程。**
+> 更新方式：`pip install --upgrade cassia` 或 `remotes::install_github("ElliotXie/CASSIA/CASSIA_R", force = TRUE, upgrade = "never")`。
+> - **最新模型**：默认模型与别名已更新为 GPT-6.3 Astra / GPT-6.1 Terra / GPT-6 Luna、Claude Opus / Sonnet / Haiku 5.5、Gemini 4 Carbon / Neon / Hydrogen（Gemini 4 Argon 已弃用，自动映射到 Carbon）、DeepSeek V4.1 Flash、Kimi K3.1 Pro 和 Grok 4.7。
+> - **更多 CLI 智能体后端**：`cassia` 命令新增 DeepSeek Harness（`--backend dsh-cli`）和 Devin CLI（`--backend devin-cli`），与 Claude Code、Codex CLI、Cursor Agent、OpenCode 并列可用。
+> - **多 cluster 注释增强**（[#26](https://github.com/ElliotXie/CASSIA/issues/26)）：`runCASSIA_annotationboost(cluster_name = c("3", "7", "12"))` 可并行增强多个 cluster，也可使用 `cassia boost auto --clusters 3,7,12`。
+> - **R 与 Python 均支持直接 Fused Boost**：`runCASSIA(mode = "fused_boost", cluster_name = ...)` 在注释的同时主动查询完整标记基因表。
+> - **标记基因排序与分层标记**：新增排序方法（`logfc_pval`、`rank_product`、`specificity`、`auc`）、可调的 `marker_filters`，以及用于批量注释和亚群分析的分层标记基因函数 `compute_hierarchical_marker_sets()`。
+> - **问题修复**（[#25](https://github.com/ElliotXie/CASSIA/issues/25)）：打分分析的 HTML 报告现在会完整显示分析过程。
+
+<details>
+<summary>📜 历史更新 (点击展开)</summary>
+
 > **2026-04-08**
 > 🐛 **Bug 修复版本发布 — 请更新到最新版本（v1.3.7）。**
 > 最近一次对 CASSIA 网络层的改动引入了一个问题，可能导致部分用户在运行注释时遇到错误。该问题现已修复。
@@ -26,9 +39,6 @@
 >   或 `pip install --upgrade cassia`
 > - **网页用户：** 请使用浏览器的隐私/无痕窗口打开 [cassia.bio](https://cassia.bio/)（或清除浏览器缓存）以加载最新版本。
 > - 如果更新后仍然遇到错误，欢迎在 [Issues](https://github.com/ElliotXie/CASSIA/issues) 反馈。
-
-<details>
-<summary>📜 历史更新 (点击展开)</summary>
 
 > **2025-11-29**
 >🎇 **重大更新，新功能和改进！**

@@ -281,7 +281,12 @@ def runCASSIA(
     reference_cell_type_hint=None,
     verbose=False,
     # Proxy parameter for regions where US API providers are blocked
-    proxy=None
+    proxy=None,
+    # Annotation workflow mode
+    mode="standard",
+    cluster_name=None,
+    output_name=None,
+    boost_iterations=5,
 ):
     """
     Run cell type analysis using OpenAI, Anthropic, OpenRouter, or a custom OpenAI-compatible provider.
@@ -313,11 +318,20 @@ def runCASSIA(
         proxy (str): Proxy preset for regions where US API providers are blocked.
             Set to "china" to route all API calls through a Cloudflare Worker proxy.
             Users still provide their own API keys (BYOK). Default: None (direct connection).
+        mode (str): Annotation workflow. ``"standard"`` preserves the original
+            CASSIA workflow; ``"fused_boost"`` runs direct Fused Boost v2. In
+            Fused Boost mode, ``marker_list`` must be a raw target-vs-rest marker
+            table (DataFrame or CSV path), not a simple gene list.
+        cluster_name (str): Cluster to annotate from the raw marker table. Required
+            when ``mode="fused_boost"``.
+        output_name (str): Optional output base name for Fused Boost artifacts.
+            Defaults to ``cassia_boost_<cluster_name>``.
+        boost_iterations (int): Maximum active marker-query rounds (default: 5).
 
     Returns:
-        tuple: (analysis_result, conversation_history, reference_info)
-            - reference_info is a dict with keys: reference_used,
-              preliminary_cell_type, cell_type_range, references_used, reason
+        In ``mode="standard"``, returns ``(analysis_result, conversation_history,
+        reference_info)``. In ``mode="fused_boost"``, returns a dictionary
+        containing the final annotation, reports, marker queries, usage, and cost metadata.
 
     Raises:
         CASSIAValidationError: If input validation fails
@@ -328,6 +342,43 @@ def runCASSIA(
         set_proxy(proxy)
 
     try:
+        if mode not in {"standard", "fused_boost"}:
+            raise ValueError("mode must be 'standard' or 'fused_boost'")
+        if mode == "fused_boost":
+            if use_reference:
+                raise ValueError("mode='fused_boost' cannot be combined with use_reference=True")
+            if cluster_name is None or str(cluster_name).strip() == "":
+                raise ValueError("cluster_name is required when mode='fused_boost'")
+            if marker_list is None:
+                raise ValueError(
+                    "marker_list must be a raw target-vs-rest marker table or CSV path "
+                    "when mode='fused_boost'"
+                )
+            try:
+                from CASSIA.agents.annotation_boost.fused_annotation_boost import run_fused_boost
+            except ImportError:
+                from ..agents.annotation_boost.fused_annotation_boost import run_fused_boost
+
+            dataset_context = " ".join(
+                value for value in (str(species).strip(), str(tissue).strip()) if value
+            )
+            if additional_info:
+                dataset_context = f"{dataset_context}. {additional_info}" if dataset_context else additional_info
+            cluster_text = str(cluster_name)
+            safe_cluster = re.sub(r"[^A-Za-z0-9_.-]+", "_", cluster_text).strip("._") or "cluster"
+            return run_fused_boost(
+                marker=marker_list,
+                cluster_name=cluster_text,
+                major_cluster_info=dataset_context,
+                output_name=output_name or f"cassia_{safe_cluster}",
+                num_iterations=boost_iterations,
+                model=model,
+                provider=provider,
+                temperature=0 if temperature is None else temperature,
+                species=species,
+                reasoning=reasoning,
+            )
+
         return _runCASSIA_inner(
             model=model, temperature=temperature, marker_list=marker_list,
             tissue=tissue, species=species, additional_info=additional_info,

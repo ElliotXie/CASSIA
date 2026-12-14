@@ -23,8 +23,8 @@ runCASSIA(
 
 \item{temperature}{Numeric value for temperature parameter.}
 
-\item{marker_list}{List of marker genes. Can be a character vector, comma-separated string, or
-a data frame with a 'gene' column.}
+\item{marker_list}{Marker input. Normally a marker-gene vector/string. When
+\code{mode = "fused_boost"}, pass the raw target-vs-rest marker data frame or CSV path.}
 
 \item{tissue}{Character string specifying the tissue type.}
 
@@ -41,9 +41,18 @@ a data frame with a 'gene' column.}
 \item{reasoning}{Reasoning effort level: "high", "medium", or "low". Default: NULL (no extended reasoning)}
 
 \item{proxy}{Proxy preset for regions where US API providers are blocked. Set to "china" to route through Cloudflare proxy. Default: NULL (direct connection).}
+
+\item{mode}{Annotation workflow: \code{"standard"} or \code{"fused_boost"}.}
+
+\item{cluster_name}{Cluster identifier in the raw marker table. Required when \code{mode = "fused_boost"}.}
+
+\item{output_name}{Optional Fused Boost output base name. Generated automatically when NULL.}
+
+\item{boost_iterations}{Maximum active marker-query rounds (default: 5).}
 }
 \value{
-A list containing three elements: structured_output, conversation_history, and reference_info.
+Standard annotation output when \code{mode = "standard"}; a structured
+Fused Boost result with reports and usage/cost metadata when \code{mode = "fused_boost"}.
 }
 \description{
 Run Cell Type Analysis
