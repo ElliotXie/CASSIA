@@ -23,7 +23,10 @@ runCASSIA_batch(
   ascending = NULL,
   reasoning = NULL,
   validate_api_key_before_start = TRUE,
-  proxy = NULL
+  proxy = NULL,
+  marker_filters = NULL,
+  marker_layers = NULL,
+  include_parent_name = FALSE
 )
 }
 \arguments{
@@ -55,7 +58,11 @@ runCASSIA_batch(
 
 \item{validator_involvement}{Validator involvement level: "v0" for high involvement (stronger validation), "v1" for moderate involvement (default: "v1")}
 
-\item{ranking_method}{Method used to rank marker genes: "avg_log2FC" (default), "p_val_adj", "pct_diff", or "Score".}
+\item{ranking_method}{Method used to rank marker genes: "avg_log2FC" (default), "p_val_adj",
+"pct_diff", "Score", "logfc_pval" (avg_log2FC * -log10(p_val_adj)), "rank_product"
+(mean rank of avg_log2FC, p_val_adj and pct_diff), "specificity" (avg_log2FC
+down-weighted for genes that mark many clusters) or "auc" (needs an AUC column,
+e.g. from presto::wilcoxauc).}
 
 \item{ascending}{Logical value indicating sort direction. If NULL (default), uses method-specific default.}
 
@@ -66,6 +73,21 @@ batch processing. This prevents confusing error messages when the key is invalid
 Set to FALSE for custom HTTP endpoints or to skip validation.}
 
 \item{proxy}{Proxy preset for regions where US API providers are blocked. Set to "china" to route through Cloudflare proxy. Default: NULL (direct connection).}
+
+\item{marker_filters}{Filters applied before ranking: a named list with any of
+\code{max_p_val_adj} (default 0.05), \code{min_log2fc} (default 0.25) and
+\code{min_pct} (default 0.1). Use NA to switch one filter off, or FALSE to rank
+all genes. Default NULL keeps the defaults.}
+
+\item{marker_layers}{For layered marker tables (from \code{compute_subcluster_marker_sets},
+\code{compute_hierarchical_marker_sets} or their Seurat versions): which layers to use,
+in order. Any of "target_vs_background" (lineage), "local" (subtype) and
+"global_relabel". Default NULL uses every layer present.}
+
+\item{include_parent_name}{Logical. For layered marker tables, also name each
+subcluster's parent population in the prompt. Default FALSE: use only with trusted,
+broad parent labels, since a wrong or overly specific parent name pulls subclusters
+toward it.}
 }
 \value{
 None. This function creates output files and prints execution time.

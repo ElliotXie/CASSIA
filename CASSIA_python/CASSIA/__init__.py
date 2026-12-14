@@ -1,7 +1,7 @@
 # CASSIA - Cell Annotation with Semantic Similarity for Intelligent Analysis
 # Root module with backward-compatible exports from reorganized submodules
 
-__version__ = "1.4.1"
+__version__ = "1.4.2"
 
 # =============================================================================
 # BACKWARD COMPATIBILITY LAYER
@@ -47,8 +47,8 @@ from .engine.main_function_code import *
 # -----------------------------------------------------------------------------
 # MARKER UTILITIES
 # -----------------------------------------------------------------------------
-from .core.marker_utils import loadmarker, list_available_markers, split_markers, get_top_markers
-from .core.subcluster_marker_sets import compute_subcluster_marker_sets
+from .core.marker_utils import loadmarker, list_available_markers, split_markers, get_top_markers, prepare_marker_table
+from .core.subcluster_marker_sets import compute_subcluster_marker_sets, compute_hierarchical_marker_sets
 
 # -----------------------------------------------------------------------------
 # LLM UTILITIES

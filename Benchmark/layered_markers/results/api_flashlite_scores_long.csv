@@ -1,0 +1,553 @@
+case_id,cluster,difficulty,expected,general,top_detailed,lenient,strict,dataset,condition,rep
+kidney_kpmp__kidney_collecting_duct_principal_cell,c08,medium,Collecting duct principal cell,Renal Tubular Epithelial Cells,Principal Cells (PC),True,True,kidney_kpmp,flat,1
+kidney_kpmp__kidney_interstitial_cell,c12,medium,Kidney interstitial cell,Kidney Mesenchymal/Stromal cells,Renal Pericytes,True,True,kidney_kpmp,flat,1
+kidney_kpmp__kidney_loop_of_Henle_thin_descending_limb_epithelial_cell,c15,hard,Thin descending limb cell,Developing Renal Epithelial Cells,Renal Vesicle / Pre-tubular Aggregate Cells,False,False,kidney_kpmp,flat,1
+kidney_kpmp__endothelial_cell,c05,easy,Endothelial cell,Endothelial Cells,Glomerular Endothelial Cells (GEnCs),True,True,kidney_kpmp,flat,1
+kidney_kpmp__kidney_loop_of_Henle_thin_ascending_limb_epithelial_cell,c14,hard,Thin ascending limb cell,Mixed Population of Injured/Dedifferentiated Tubular Epithelial Cells,Mixed Injured Tubular Epithelial Cells (PT/TAL),False,False,kidney_kpmp,flat,1
+kidney_kpmp__kidney_collecting_duct_intercalated_cell,c07,medium,Collecting duct intercalated cell,Intercalated Cell,Type A Intercalated Cells (IC-A),True,True,kidney_kpmp,flat,1
+kidney_kpmp__kidney_loop_of_Henle_thick_ascending_limb_epithelial_cell,c13,medium,Thick ascending limb cell,Thick Ascending Limb (TAL) of the Loop of Henle,Medullary Thick Ascending Limb (mTAL) cells,True,True,kidney_kpmp,flat,1
+kidney_kpmp__conventional_dendritic_cell,c03,medium,Conventional dendritic cell,Heterogeneous Population of Myeloid Antigen-Presenting Cells (MNPs),cDC2 (Conventional Dendritic Cells Type 2),True,True,kidney_kpmp,flat,1
+kidney_kpmp__epithelial_cell_of_proximal_tubule,c06,medium,Proximal tubule cell,Kidney Proximal Tubule (PT) Epithelial Cells,Proximal Convoluted Tubule (PCT),True,True,kidney_kpmp,flat,1
+kidney_kpmp__mature_NK_T_cell,c16,hard,NKT cell,Cytotoxic Lymphocytes (NK and γδ T cells),CD56dim NK Cells,True,False,kidney_kpmp,flat,1
+kidney_kpmp__B_cell,c01,easy,B cell,B-cells,Naive B-cells,True,True,kidney_kpmp,flat,1
+kidney_kpmp__natural_killer_cell,c19,easy,NK cell,Cytotoxic Lymphocytes,NK Cells (Natural Killer Cells),True,True,kidney_kpmp,flat,1
+kidney_kpmp__kidney_distal_convoluted_tubule_epithelial_cell,c10,medium,Distal convoluted tubule cell,Distal Convoluted Tubule (DCT),DCT1,True,True,kidney_kpmp,flat,1
+kidney_kpmp__podocyte,c21,easy,Podocyte,Glomerular Podocytes,Mature Glomerular Podocytes,True,True,kidney_kpmp,flat,1
+kidney_kpmp__parietal_epithelial_cell,c20,medium,Parietal epithelial cell,Mixed Population / Potential Doublet Cluster,Doublet: Podocyte + Proximal Tubule,True,False,kidney_kpmp,flat,1
+kidney_kpmp__kidney_connecting_tubule_epithelial_cell,c09,hard,Connecting tubule cell,Distal Nephron/Collecting Duct Epithelium,Connecting Tubule (CNT) Cells,True,True,kidney_kpmp,flat,1
+kidney_kpmp__kidney_collecting_duct_principal_cell,c08,medium,Collecting duct principal cell,Renal Collecting Duct Epithelium,Principal Cells (Collecting Duct),True,True,kidney_kpmp,flat,2
+kidney_kpmp__kidney_interstitial_cell,c12,medium,Kidney interstitial cell,Renal Interstitial Cells,Renal Pericytes,True,True,kidney_kpmp,flat,2
+kidney_kpmp__kidney_loop_of_Henle_thin_descending_limb_epithelial_cell,c15,hard,Thin descending limb cell,Developing Renal Mesenchyme,Developing Renal Mesenchyme (Mixed Population),False,False,kidney_kpmp,flat,2
+kidney_kpmp__endothelial_cell,c05,easy,Endothelial cell,Endothelial Cells,Glomerular Endothelial Cells (GEnCs),True,True,kidney_kpmp,flat,2
+kidney_kpmp__kidney_loop_of_Henle_thin_ascending_limb_epithelial_cell,c14,hard,Thin ascending limb cell,Kidney Tubular Epithelial Cells (TECs),Injured/Repairing Thick Ascending Limb (TAL) cells,False,False,kidney_kpmp,flat,2
+kidney_kpmp__kidney_collecting_duct_intercalated_cell,c07,medium,Collecting duct intercalated cell,Collecting Duct Intercalated Cells (IC),Type A Intercalated Cells (α-IC),True,True,kidney_kpmp,flat,2
+kidney_kpmp__kidney_loop_of_Henle_thick_ascending_limb_epithelial_cell,c13,medium,Thick ascending limb cell,Thick Ascending Limb (TAL) cells,Medullary Thick Ascending Limb (mTAL) cells,True,True,kidney_kpmp,flat,2
+kidney_kpmp__conventional_dendritic_cell,c03,medium,Conventional dendritic cell,Myeloid/Mononuclear Phagocyte Cluster,cDC2s (CD1C+),True,True,kidney_kpmp,flat,2
+kidney_kpmp__epithelial_cell_of_proximal_tubule,c06,medium,Proximal tubule cell,Renal Proximal Tubule Epithelial Cell,S1/S2 Proximal Tubule,True,True,kidney_kpmp,flat,2
+kidney_kpmp__mature_NK_T_cell,c16,hard,NKT cell,Natural Killer (NK) cells,CD56dim Cytotoxic NK Cells,False,False,kidney_kpmp,flat,2
+kidney_kpmp__B_cell,c01,easy,B cell,B-cells (B lymphocytes),Naive B-cells,True,True,kidney_kpmp,flat,2
+kidney_kpmp__natural_killer_cell,c19,easy,NK cell,Natural Killer (NK) / Cytotoxic T-cell lineage,CD56+ Cytotoxic NK Cells,True,True,kidney_kpmp,flat,2
+kidney_kpmp__kidney_distal_convoluted_tubule_epithelial_cell,c10,medium,Distal convoluted tubule cell,Distal Convoluted Tubule (DCT),DCT2 (Distal Convoluted Tubule,True,True,kidney_kpmp,flat,2
+kidney_kpmp__podocyte,c21,easy,Podocyte,Podocytes,Mature Podocytes,True,True,kidney_kpmp,flat,2
+kidney_kpmp__parietal_epithelial_cell,c20,medium,Parietal epithelial cell,Technical Doublet Cluster (Podocyte + Proximal Tubule),Technical Doublets (Podocyte + Proximal Tubule),True,False,kidney_kpmp,flat,2
+kidney_kpmp__kidney_connecting_tubule_epithelial_cell,c09,hard,Connecting tubule cell,Distal Nephron/Collecting Duct Epithelium (Mixed Cluster),Principal Cells (Collecting Duct),True,False,kidney_kpmp,flat,2
+kidney_kpmp__kidney_collecting_duct_principal_cell,c08,medium,Collecting duct principal cell,Kidney Epithelial Cells,Collecting Duct Principal Cells (CD-PC),True,True,kidney_kpmp,flat,3
+kidney_kpmp__kidney_interstitial_cell,c12,medium,Kidney interstitial cell,Mesenchymal/Stromal,Renal Pericytes,True,True,kidney_kpmp,flat,3
+kidney_kpmp__kidney_loop_of_Henle_thin_descending_limb_epithelial_cell,c15,hard,Thin descending limb cell,Transitional Renal Epithelial Population,Renal Vesicle (RV) / Early S-Shaped Body,False,False,kidney_kpmp,flat,3
+kidney_kpmp__endothelial_cell,c05,easy,Endothelial cell,Endothelial Cells,Glomerular Endothelial Cells (GEnCs),True,True,kidney_kpmp,flat,3
+kidney_kpmp__kidney_loop_of_Henle_thin_ascending_limb_epithelial_cell,c14,hard,Thin ascending limb cell,Renal Tubular Epithelial Cells,Injured/Reactive Thick Ascending Limb (TAL) cells,False,False,kidney_kpmp,flat,3
+kidney_kpmp__kidney_collecting_duct_intercalated_cell,c07,medium,Collecting duct intercalated cell,Intercalated Cells (ICs),Type A Intercalated Cells (α-ICs),True,True,kidney_kpmp,flat,3
+kidney_kpmp__kidney_loop_of_Henle_thick_ascending_limb_epithelial_cell,c13,medium,Thick ascending limb cell,Renal Tubular Epithelial Cells,Thick Ascending Limb (TAL) cells,True,True,kidney_kpmp,flat,3
+kidney_kpmp__conventional_dendritic_cell,c03,medium,Conventional dendritic cell,Myeloid Cells (Dendritic Cells and Macrophages),TREM2+ Macrophages,True,True,kidney_kpmp,flat,3
+kidney_kpmp__epithelial_cell_of_proximal_tubule,c06,medium,Proximal tubule cell,Proximal Tubule,Proximal Convoluted Tubule (PCT) - S1/S2 Segment,True,True,kidney_kpmp,flat,3
+kidney_kpmp__mature_NK_T_cell,c16,hard,NKT cell,Natural Killer (NK) cells,CD56dim Cytotoxic NK Cells,False,False,kidney_kpmp,flat,3
+kidney_kpmp__B_cell,c01,easy,B cell,B-lymphocytes,Naive B-cells,True,True,kidney_kpmp,flat,3
+kidney_kpmp__natural_killer_cell,c19,easy,NK cell,Natural Killer (NK) cells,CD56dim Cytotoxic NK Cells,True,True,kidney_kpmp,flat,3
+kidney_kpmp__kidney_distal_convoluted_tubule_epithelial_cell,c10,medium,Distal convoluted tubule cell,Renal Tubular Epithelial Cells,Distal Convoluted Tubule (DCT),True,True,kidney_kpmp,flat,3
+kidney_kpmp__podocyte,c21,easy,Podocyte,Podocytes,Mature Glomerular Podocytes,True,True,kidney_kpmp,flat,3
+kidney_kpmp__parietal_epithelial_cell,c20,medium,Parietal epithelial cell,Mixed Glomerular-Interstitial Population,Activated Parietal Epithelial Cells (PECs) undergoing PMT,True,True,kidney_kpmp,flat,3
+kidney_kpmp__kidney_connecting_tubule_epithelial_cell,c09,hard,Connecting tubule cell,Distal Nephron,Connecting Tubule (CNT) Cells,True,True,kidney_kpmp,flat,3
+kidney_kpmp__kidney_collecting_duct_principal_cell,c08,medium,Collecting duct principal cell,Renal Collecting Duct Epithelial Cells,Principal Cells (PC),True,True,kidney_kpmp,layered_anon,1
+kidney_kpmp__kidney_interstitial_cell,c12,medium,Kidney interstitial cell,Perivascular Cells,Renal Pericytes,True,False,kidney_kpmp,layered_anon,1
+kidney_kpmp__kidney_loop_of_Henle_thin_descending_limb_epithelial_cell,c15,hard,Thin descending limb cell,Renal Tubular Epithelial Cells,Thick Ascending Limb (TAL) cells,False,False,kidney_kpmp,layered_anon,1
+kidney_kpmp__endothelial_cell,c05,easy,Endothelial cell,Endothelial Cells,Glomerular Endothelial Cells (GEnCs),True,True,kidney_kpmp,layered_anon,1
+kidney_kpmp__kidney_loop_of_Henle_thin_ascending_limb_epithelial_cell,c14,hard,Thin ascending limb cell,Renal Tubular Epithelial Cells,Injured/Stressed Thick Ascending Limb (TAL) cells,False,False,kidney_kpmp,layered_anon,1
+kidney_kpmp__kidney_collecting_duct_intercalated_cell,c07,medium,Collecting duct intercalated cell,Collecting Duct Intercalated Cells,Type A Intercalated Cells (α-IC),True,True,kidney_kpmp,layered_anon,1
+kidney_kpmp__kidney_loop_of_Henle_thick_ascending_limb_epithelial_cell,c13,medium,Thick ascending limb cell,Renal Tubular Epithelial Cells,Medullary Thick Ascending Limb (mTAL),True,True,kidney_kpmp,layered_anon,1
+kidney_kpmp__conventional_dendritic_cell,c03,medium,Conventional dendritic cell,Mixed Myeloid Population,CD1c+ (cDC2) Dendritic Cells,True,True,kidney_kpmp,layered_anon,1
+kidney_kpmp__epithelial_cell_of_proximal_tubule,c06,medium,Proximal tubule cell,Proximal Tubule (PT) epithelial cell,Proximal Convoluted Tubule (S1/S2 Segment),True,True,kidney_kpmp,layered_anon,1
+kidney_kpmp__mature_NK_T_cell,c16,hard,NKT cell,Cytotoxic T-cell,CD8+ TEMRA T cells,False,False,kidney_kpmp,layered_anon,1
+kidney_kpmp__B_cell,c01,easy,B cell,B-lymphocyte (B-cell),Naive B-cells,True,True,kidney_kpmp,layered_anon,1
+kidney_kpmp__natural_killer_cell,c19,easy,NK cell,Cytotoxic Lymphocytes (Mixed αβ CD8+ and γδ T cells),NK-like CD8+ αβ T cells,True,True,kidney_kpmp,layered_anon,1
+kidney_kpmp__kidney_distal_convoluted_tubule_epithelial_cell,c10,medium,Distal convoluted tubule cell,Distal Convoluted Tubule (DCT),DCT2 (Distal Convoluted Tubule,True,True,kidney_kpmp,layered_anon,1
+kidney_kpmp__podocyte,c21,easy,Podocyte,Podocytes,Mature/Differentiated Podocytes (High-functioning),True,True,kidney_kpmp,layered_anon,1
+kidney_kpmp__parietal_epithelial_cell,c20,medium,Parietal epithelial cell,Podocytes,Injured/Activated Podocytes,False,False,kidney_kpmp,layered_anon,1
+kidney_kpmp__kidney_connecting_tubule_epithelial_cell,c09,hard,Connecting tubule cell,Distal Nephron / Collecting Duct Epithelium,Principal Cells (PC),True,False,kidney_kpmp,layered_anon,1
+kidney_kpmp__kidney_collecting_duct_principal_cell,c08,medium,Collecting duct principal cell,Renal Epithelial Cells,Collecting Duct Principal Cells (CD-PC),True,True,kidney_kpmp,layered_anon,2
+kidney_kpmp__kidney_interstitial_cell,c12,medium,Kidney interstitial cell,Mesenchymal/Stromal,Renal Pericytes,True,True,kidney_kpmp,layered_anon,2
+kidney_kpmp__kidney_loop_of_Henle_thin_descending_limb_epithelial_cell,c15,hard,Thin descending limb cell,Renal Epithelial,Distal Convoluted Tubule (DCT) cells,True,False,kidney_kpmp,layered_anon,2
+kidney_kpmp__endothelial_cell,c05,easy,Endothelial cell,Endothelial Cells,Glomerular Endothelial Cells (GEnCs),True,True,kidney_kpmp,layered_anon,2
+kidney_kpmp__kidney_loop_of_Henle_thin_ascending_limb_epithelial_cell,c14,hard,Thin ascending limb cell,Renal Tubular Epithelial Cells,Injured/Reactive Thick Ascending Limb (TAL) cells,False,False,kidney_kpmp,layered_anon,2
+kidney_kpmp__kidney_collecting_duct_intercalated_cell,c07,medium,Collecting duct intercalated cell,Renal Collecting Duct Intercalated Cells,Type A Intercalated Cells (α-IC),True,True,kidney_kpmp,layered_anon,2
+kidney_kpmp__kidney_loop_of_Henle_thick_ascending_limb_epithelial_cell,c13,medium,Thick ascending limb cell,Renal Tubular Epithelial Cell,Medullary Thick Ascending Limb (mTAL) cells,True,True,kidney_kpmp,layered_anon,2
+kidney_kpmp__conventional_dendritic_cell,c03,medium,Conventional dendritic cell,Heterogeneous Myeloid APC Compartment,Tissue-Resident Macrophages,True,False,kidney_kpmp,layered_anon,2
+kidney_kpmp__epithelial_cell_of_proximal_tubule,c06,medium,Proximal tubule cell,Proximal Tubule (PT) cells,Proximal Tubule S1 segment,True,True,kidney_kpmp,layered_anon,2
+kidney_kpmp__mature_NK_T_cell,c16,hard,NKT cell,Natural Killer (NK) cell,CD56dim CD16+ Cytotoxic NK Cells,True,False,kidney_kpmp,layered_anon,2
+kidney_kpmp__B_cell,c01,easy,B cell,B-lymphocytes,Naive B-cells,True,True,kidney_kpmp,layered_anon,2
+kidney_kpmp__natural_killer_cell,c19,easy,NK cell,NK-like T cells / Cytotoxic T cells,CD56+ Cytotoxic NK-like T cells (NKT cells),True,True,kidney_kpmp,layered_anon,2
+kidney_kpmp__kidney_distal_convoluted_tubule_epithelial_cell,c10,medium,Distal convoluted tubule cell,Distal Nephron,Distal Convoluted Tubule (DCT2),True,True,kidney_kpmp,layered_anon,2
+kidney_kpmp__podocyte,c21,easy,Podocyte,Podocytes,Mature/Differentiated Podocytes (High-activity state),True,True,kidney_kpmp,layered_anon,2
+kidney_kpmp__parietal_epithelial_cell,c20,medium,Parietal epithelial cell,Podocytes,Mature Podocytes (Homeostatic),False,False,kidney_kpmp,layered_anon,2
+kidney_kpmp__kidney_connecting_tubule_epithelial_cell,c09,hard,Connecting tubule cell,Renal Collecting Duct Epithelial Cell,Principal Cells (PC),True,False,kidney_kpmp,layered_anon,2
+kidney_kpmp__kidney_collecting_duct_principal_cell,c08,medium,Collecting duct principal cell,Renal Tubular Epithelial Cells,Collecting Duct Principal Cells (CD-PC),True,True,kidney_kpmp,layered_anon,3
+kidney_kpmp__kidney_interstitial_cell,c12,medium,Kidney interstitial cell,Renal Interstitial/Vascular compartment,Pericytes,True,True,kidney_kpmp,layered_anon,3
+kidney_kpmp__kidney_loop_of_Henle_thin_descending_limb_epithelial_cell,c15,hard,Thin descending limb cell,Injured/Dedifferentiated Renal Tubular Epithelium,Injured Proximal Tubule (iPT),False,False,kidney_kpmp,layered_anon,3
+kidney_kpmp__endothelial_cell,c05,easy,Endothelial cell,Endothelial Cells,Glomerular Endothelial Cells (GEnCs),True,True,kidney_kpmp,layered_anon,3
+kidney_kpmp__kidney_loop_of_Henle_thin_ascending_limb_epithelial_cell,c14,hard,Thin ascending limb cell,Renal Tubular Epithelial Cells,Injured/Repairing Thick Ascending Limb (TAL) Cells,False,False,kidney_kpmp,layered_anon,3
+kidney_kpmp__kidney_collecting_duct_intercalated_cell,c07,medium,Collecting duct intercalated cell,Collecting Duct Intercalated Cells,Type A Intercalated Cells (α-ICs),True,True,kidney_kpmp,layered_anon,3
+kidney_kpmp__kidney_loop_of_Henle_thick_ascending_limb_epithelial_cell,c13,medium,Thick ascending limb cell,Renal Tubular Epithelial Cell,Medullary Thick Ascending Limb (mTAL) cells,True,True,kidney_kpmp,layered_anon,3
+kidney_kpmp__conventional_dendritic_cell,c03,medium,Conventional dendritic cell,Mixed Myeloid Population (cDC2s and Macrophages),Mixed cDC2 and Tissue-Resident Macrophage Population,True,True,kidney_kpmp,layered_anon,3
+kidney_kpmp__epithelial_cell_of_proximal_tubule,c06,medium,Proximal tubule cell,Proximal Tubule (PT) epithelial cell,Proximal Tubule S1 segment,True,True,kidney_kpmp,layered_anon,3
+kidney_kpmp__mature_NK_T_cell,c16,hard,NKT cell,Cytotoxic Lymphocyte,CD57+ / CD16+ Effector NK cells,True,False,kidney_kpmp,layered_anon,3
+kidney_kpmp__B_cell,c01,easy,B cell,B-lineage cells,Plasmablasts,True,False,kidney_kpmp,layered_anon,3
+kidney_kpmp__natural_killer_cell,c19,easy,NK cell,Cytotoxic T lymphocyte (CTL),CD8+ TEMRA (Effector Memory T cells re-expressing CD45RA),True,False,kidney_kpmp,layered_anon,3
+kidney_kpmp__kidney_distal_convoluted_tubule_epithelial_cell,c10,medium,Distal convoluted tubule cell,Mixed Distal Nephron/Collecting Duct Population,Mixed Distal Nephron/Collecting Duct Population,True,False,kidney_kpmp,layered_anon,3
+kidney_kpmp__podocyte,c21,easy,Podocyte,Podocytes,Mature Podocytes (High-functioning/Homeostatic),True,True,kidney_kpmp,layered_anon,3
+kidney_kpmp__parietal_epithelial_cell,c20,medium,Parietal epithelial cell,Podocytes,Injured/Dedifferentiated Podocytes,False,False,kidney_kpmp,layered_anon,3
+kidney_kpmp__kidney_connecting_tubule_epithelial_cell,c09,hard,Connecting tubule cell,Collecting Duct Principal Cells,Collecting Duct Principal Cells (CD-PC),True,False,kidney_kpmp,layered_anon,3
+kidney_kpmp__kidney_collecting_duct_principal_cell,c08,medium,Collecting duct principal cell,Distal Nephron and Collecting Duct Epithelium,CNT-CD Transition Zone Epithelium,True,False,kidney_kpmp,layered_named,1
+kidney_kpmp__kidney_interstitial_cell,c12,medium,Kidney interstitial cell,Mesenchymal/Stromal,Renal Pericytes,True,True,kidney_kpmp,layered_named,1
+kidney_kpmp__kidney_loop_of_Henle_thin_descending_limb_epithelial_cell,c15,hard,Thin descending limb cell,Renal Tubular Epithelial Cell,Connecting Tubule (CNT) cells,False,False,kidney_kpmp,layered_named,1
+kidney_kpmp__endothelial_cell,c05,easy,Endothelial cell,Endothelial Cells,Glomerular Endothelial Cells (GECs),True,True,kidney_kpmp,layered_named,1
+kidney_kpmp__kidney_loop_of_Henle_thin_ascending_limb_epithelial_cell,c14,hard,Thin ascending limb cell,Renal Tubular Epithelial Cell,Injured/Repairing Thick Ascending Limb (TAL),False,False,kidney_kpmp,layered_named,1
+kidney_kpmp__kidney_collecting_duct_intercalated_cell,c07,medium,Collecting duct intercalated cell,Renal Collecting Duct Intercalated Cells,Type A Intercalated Cells (A-ICs),True,True,kidney_kpmp,layered_named,1
+kidney_kpmp__kidney_loop_of_Henle_thick_ascending_limb_epithelial_cell,c13,medium,Thick ascending limb cell,Renal Tubular Epithelial Cell,Medullary Thick Ascending Limb (mTAL) cells,True,True,kidney_kpmp,layered_named,1
+kidney_kpmp__conventional_dendritic_cell,c03,medium,Conventional dendritic cell,Myeloid Dendritic Cell (DC),DC3 (Axl+ Dendritic Cells),True,True,kidney_kpmp,layered_named,1
+kidney_kpmp__epithelial_cell_of_proximal_tubule,c06,medium,Proximal tubule cell,Proximal Tubule Epithelial Cell (PTEC),Proximal Tubule S1 Segment,True,True,kidney_kpmp,layered_named,1
+kidney_kpmp__mature_NK_T_cell,c16,hard,NKT cell,Cytotoxic Lymphocyte,CD8+ TEMRA (Effector Memory T cells re-expressing CD45RA),True,False,kidney_kpmp,layered_named,1
+kidney_kpmp__B_cell,c01,easy,B cell,B lymphocyte,Naive B cells,True,True,kidney_kpmp,layered_named,1
+kidney_kpmp__natural_killer_cell,c19,easy,NK cell,Cytotoxic T Lymphocyte (CTL),CD8+ Effector Memory T cells (TEMRA),True,False,kidney_kpmp,layered_named,1
+kidney_kpmp__kidney_distal_convoluted_tubule_epithelial_cell,c10,medium,Distal convoluted tubule cell,Distal Nephron,DCT2 (Distal Convoluted Tubule,True,True,kidney_kpmp,layered_named,1
+kidney_kpmp__podocyte,c21,easy,Podocyte,Podocytes,Mature/Differentiated Podocytes (High-functioning),True,True,kidney_kpmp,layered_named,1
+kidney_kpmp__parietal_epithelial_cell,c20,medium,Parietal epithelial cell,Podocytes,Mature Podocytes (Differentiated),False,False,kidney_kpmp,layered_named,1
+kidney_kpmp__kidney_connecting_tubule_epithelial_cell,c09,hard,Connecting tubule cell,Distal Nephron,Connecting Tubule (CNT) Cells,True,True,kidney_kpmp,layered_named,1
+kidney_kpmp__kidney_collecting_duct_principal_cell,c08,medium,Collecting duct principal cell,Renal Collecting Duct Epithelial Cell,Principal Cells (PC),True,True,kidney_kpmp,layered_named,2
+kidney_kpmp__kidney_interstitial_cell,c12,medium,Kidney interstitial cell,Kidney Interstitial Cells (Mesenchymal lineage),Vascular Smooth Muscle Cells (VSMCs),True,True,kidney_kpmp,layered_named,2
+kidney_kpmp__kidney_loop_of_Henle_thin_descending_limb_epithelial_cell,c15,hard,Thin descending limb cell,Renal Tubular Epithelial Cell,Distal Convoluted Tubule (DCT),False,False,kidney_kpmp,layered_named,2
+kidney_kpmp__endothelial_cell,c05,easy,Endothelial cell,Endothelial Cells,Glomerular Endothelial Cells (GECs),True,True,kidney_kpmp,layered_named,2
+kidney_kpmp__kidney_loop_of_Henle_thin_ascending_limb_epithelial_cell,c14,hard,Thin ascending limb cell,Renal Tubular Epithelial Cells,Injured/Repairing Thick Ascending Limb (TAL) cells,False,False,kidney_kpmp,layered_named,2
+kidney_kpmp__kidney_collecting_duct_intercalated_cell,c07,medium,Collecting duct intercalated cell,Intercalated Cell,Type A Intercalated Cells (A-IC),True,True,kidney_kpmp,layered_named,2
+kidney_kpmp__kidney_loop_of_Henle_thick_ascending_limb_epithelial_cell,c13,medium,Thick ascending limb cell,Thick Ascending Limb (TAL) epithelial cells,Medullary Thick Ascending Limb (mTAL) cells,True,True,kidney_kpmp,layered_named,2
+kidney_kpmp__conventional_dendritic_cell,c03,medium,Conventional dendritic cell,Myeloid (Mixed: Macrophages and Dendritic Cells),Tissue-Resident Macrophages,True,True,kidney_kpmp,layered_named,2
+kidney_kpmp__epithelial_cell_of_proximal_tubule,c06,medium,Proximal tubule cell,Proximal Tubule (PT) cell,Proximal Tubule S2 segment,True,True,kidney_kpmp,layered_named,2
+kidney_kpmp__mature_NK_T_cell,c16,hard,NKT cell,NK cell,CD56dim CD16+ NK Cells,False,False,kidney_kpmp,layered_named,2
+kidney_kpmp__B_cell,c01,easy,B cell,B-cell,Naive B-cells,True,True,kidney_kpmp,layered_named,2
+kidney_kpmp__natural_killer_cell,c19,easy,NK cell,CD8+ Cytotoxic T Lymphocyte (CTL),CD8+ Effector Memory T cells (TEMRA),True,False,kidney_kpmp,layered_named,2
+kidney_kpmp__kidney_distal_convoluted_tubule_epithelial_cell,c10,medium,Distal convoluted tubule cell,Renal Tubule Epithelial Cell,DCT2 (Distal Convoluted Tubule,True,True,kidney_kpmp,layered_named,2
+kidney_kpmp__podocyte,c21,easy,Podocyte,Podocytes,Mature/Differentiated Podocytes,True,True,kidney_kpmp,layered_named,2
+kidney_kpmp__parietal_epithelial_cell,c20,medium,Parietal epithelial cell,Podocytes,Activated/Injured Podocytes,False,False,kidney_kpmp,layered_named,2
+kidney_kpmp__kidney_connecting_tubule_epithelial_cell,c09,hard,Connecting tubule cell,Renal Tubular Epithelial Cell,Connecting Tubule (CNT) Cells,True,True,kidney_kpmp,layered_named,2
+kidney_kpmp__kidney_collecting_duct_principal_cell,c08,medium,Collecting duct principal cell,Renal Collecting Duct Epithelium,Principal Cells (PC),True,True,kidney_kpmp,layered_named,3
+kidney_kpmp__kidney_interstitial_cell,c12,medium,Kidney interstitial cell,Mesenchymal/Stromal (Kidney Interstitial/Mural cell population),Myofibroblasts / Activated Interstitial Fibroblasts,True,True,kidney_kpmp,layered_named,3
+kidney_kpmp__kidney_loop_of_Henle_thin_descending_limb_epithelial_cell,c15,hard,Thin descending limb cell,Renal Tubular Epithelial Cells,Connecting Tubule (CNT) Cells,False,False,kidney_kpmp,layered_named,3
+kidney_kpmp__endothelial_cell,c05,easy,Endothelial cell,Endothelial Cells,Glomerular Endothelial Cells (GEnCs),True,True,kidney_kpmp,layered_named,3
+kidney_kpmp__kidney_loop_of_Henle_thin_ascending_limb_epithelial_cell,c14,hard,Thin ascending limb cell,Renal Tubular Epithelial Cells,Injured/Activated Thick Ascending Limb (TAL) cells,False,False,kidney_kpmp,layered_named,3
+kidney_kpmp__kidney_collecting_duct_intercalated_cell,c07,medium,Collecting duct intercalated cell,Renal Collecting Duct Intercalated Cell,Type A Intercalated Cell (α-IC),True,True,kidney_kpmp,layered_named,3
+kidney_kpmp__kidney_loop_of_Henle_thick_ascending_limb_epithelial_cell,c13,medium,Thick ascending limb cell,Thick Ascending Limb (TAL) epithelial cells,Medullary Thick Ascending Limb (mTAL) cells,True,True,kidney_kpmp,layered_named,3
+kidney_kpmp__conventional_dendritic_cell,c03,medium,Conventional dendritic cell,Kidney-resident Macrophages,Kidney-resident Interstitial Macrophages,False,False,kidney_kpmp,layered_named,3
+kidney_kpmp__epithelial_cell_of_proximal_tubule,c06,medium,Proximal tubule cell,Proximal Tubule (PT),Proximal Tubule S1 Segment,True,True,kidney_kpmp,layered_named,3
+kidney_kpmp__mature_NK_T_cell,c16,hard,NKT cell,Natural Killer (NK) Cells,CD56dim CD16+ Cytotoxic NK Cells,True,False,kidney_kpmp,layered_named,3
+kidney_kpmp__B_cell,c01,easy,B cell,B-cell,Naive B-cells,True,True,kidney_kpmp,layered_named,3
+kidney_kpmp__natural_killer_cell,c19,easy,NK cell,Cytotoxic Lymphocyte,CD8+ Terminal Effector T cells (TEMRA),True,False,kidney_kpmp,layered_named,3
+kidney_kpmp__kidney_distal_convoluted_tubule_epithelial_cell,c10,medium,Distal convoluted tubule cell,Distal Nephron,DCT2 (Distal Convoluted Tubule,True,True,kidney_kpmp,layered_named,3
+kidney_kpmp__podocyte,c21,easy,Podocyte,Glomerular Epithelial Cells (Podocytes),Developing/Immature Podocytes,True,True,kidney_kpmp,layered_named,3
+kidney_kpmp__parietal_epithelial_cell,c20,medium,Parietal epithelial cell,Podocytes (Glomerular Visceral Epithelial Cells),Injured/Reactive Podocytes,False,False,kidney_kpmp,layered_named,3
+kidney_kpmp__kidney_connecting_tubule_epithelial_cell,c09,hard,Connecting tubule cell,Renal Collecting Duct Principal Cells,Collecting Duct Principal Cells (CD-PC),True,False,kidney_kpmp,layered_named,3
+pbmc_hao_citeseq__effector_memory_CD8_positive_alpha_beta_,c10,hard,Effector memory CD8 T cell,Cytotoxic T Lymphocyte (CTL),CD8+ TEMRA (Terminally Differentiated Effector Memory T cells),True,True,pbmc_hao_citeseq,flat,1
+pbmc_hao_citeseq__CD14_low_CD16_positive_monocyte,c02,hard,Non-classical monocyte,Monocytes,Non-classical Monocytes (CD16+),True,True,pbmc_hao_citeseq,flat,1
+pbmc_hao_citeseq__B_cell,c01,easy,B cell,B-lymphocyte,Naive B-cells,True,True,pbmc_hao_citeseq,flat,1
+pbmc_hao_citeseq__naive_thymus_derived_CD8_positive_alpha_,c20,medium,Naive CD8 T cell,Doublet-enriched Naive CD8+ T cells,Naive CD8+ T cell + Epithelial/Stromal Doublets,True,True,pbmc_hao_citeseq,flat,1
+pbmc_hao_citeseq__CD4_positive_alpha_beta_cytotoxic_T_cell,c05,hard,CD4 cytotoxic T cell,Cytotoxic T-lymphocytes (CTLs),CD8+ TEMRA,False,False,pbmc_hao_citeseq,flat,1
+pbmc_hao_citeseq__naive_B_cell,c17,medium,Naive B cell,B lymphocyte,Naive B cells,True,True,pbmc_hao_citeseq,flat,1
+pbmc_hao_citeseq__mucosal_invariant_T_cell,c16,hard,MAIT cell,Mixed Population of Innate-like T cells,MAIT cells (MR1-restricted),True,True,pbmc_hao_citeseq,flat,1
+pbmc_hao_citeseq__natural_killer_cell,c21,easy,NK cell,Cytotoxic Lymphocyte-Stromal Multiplet Cluster,NK/\u03b3\u03b4 T cell + Stromal/Pericyte Doublets,True,True,pbmc_hao_citeseq,flat,1
+pbmc_hao_citeseq__central_memory_CD4_positive_alpha_beta_T,c06,hard,Central memory CD4 T cell,CD4+ T-cell,CD4+ Central Memory T-cells (Tcm),True,True,pbmc_hao_citeseq,flat,1
+pbmc_hao_citeseq__gamma_delta_T_cell,c11,hard,Gamma-delta T cell,γδ T cells,Vγ9Vδ2 T cells (Effector Memory/TEMRA),True,True,pbmc_hao_citeseq,flat,1
+pbmc_hao_citeseq__plasmacytoid_dendritic_cell,c23,medium,Plasmacytoid dendritic cell,Multiplet/Doublet Cluster (pDC/Endothelial/Epithelial),pDC + Endothelial Doublet,True,True,pbmc_hao_citeseq,flat,1
+pbmc_hao_citeseq__naive_thymus_derived_CD4_positive_alpha_,c19,medium,Naive CD4 T cell,T-lymphocytes,Naïve CD4+ T-cells,False,False,pbmc_hao_citeseq,flat,1
+pbmc_hao_citeseq__CD14_positive_monocyte,c03,easy,Classical monocyte,Monocyte,Classical Monocytes (CD14++),True,True,pbmc_hao_citeseq,flat,1
+pbmc_hao_citeseq__naive_regulatory_T_cell,c18,hard,Naive regulatory T cell,Regulatory T cell (Treg),Naive Regulatory T cells (Naive Tregs),True,True,pbmc_hao_citeseq,flat,1
+pbmc_hao_citeseq__plasmablast,c22,medium,Plasmablast,Plasma Cells,Multiple Myeloma (MM) Cells,True,True,pbmc_hao_citeseq,flat,1
+pbmc_hao_citeseq__effector_memory_CD4_positive_alpha_beta_,c09,hard,Effector memory CD4 T cell,CD4+ T cells,Th17-like Memory CD4+ T cells,True,True,pbmc_hao_citeseq,flat,1
+pbmc_hao_citeseq__memory_regulatory_T_cell,c15,hard,Memory regulatory T cell,Regulatory T cell (Treg),Effector Regulatory T cells (eTregs),True,False,pbmc_hao_citeseq,flat,1
+pbmc_hao_citeseq__conventional_dendritic_cell,c08,medium,Conventional dendritic cell,Mixed Myeloid/Dendritic Cell Population,cDC2 (Conventional Dendritic Cell type 2),True,True,pbmc_hao_citeseq,flat,1
+pbmc_hao_citeseq__central_memory_CD8_positive_alpha_beta_T,c07,hard,Central memory CD8 T cell,CD8+ T-cell,Naive CD8+ T-cells,True,False,pbmc_hao_citeseq,flat,1
+pbmc_hao_citeseq__memory_B_cell,c14,medium,Memory B cell,B-cell population,Tissue-Resident Memory B-cells,True,True,pbmc_hao_citeseq,flat,1
+pbmc_hao_citeseq__hematopoietic_stem_cell,c12,hard,Hematopoietic stem cell,Heterogeneous Hematopoietic Progenitor/Niche-associated Cluster,Multi-lineage Primed Progenitors (MLPPs),True,True,pbmc_hao_citeseq,flat,1
+pbmc_hao_citeseq__platelet,c24,easy,Platelet,Platelets,Resting/Circulating Platelets,True,True,pbmc_hao_citeseq,flat,1
+pbmc_hao_citeseq__CD16_negative_CD56_bright_natural_killer,c04,hard,CD56-bright NK cell,Mixed population of NK cells and γδ T cells,CD56-bright NK cells,True,True,pbmc_hao_citeseq,flat,1
+pbmc_hao_citeseq__innate_lymphoid_cell,c13,hard,Innate lymphoid cell,γδ T-cells,Vδ1+ γδ T-cells,False,False,pbmc_hao_citeseq,flat,1
+pbmc_hao_citeseq__effector_memory_CD8_positive_alpha_beta_,c10,hard,Effector memory CD8 T cell,CD8+ Cytotoxic T-cell,CD8+ TEMRA,True,True,pbmc_hao_citeseq,flat,2
+pbmc_hao_citeseq__CD14_low_CD16_positive_monocyte,c02,hard,Non-classical monocyte,Monocyte,Non-Classical Monocytes (CD16+ Monocytes),True,True,pbmc_hao_citeseq,flat,2
+pbmc_hao_citeseq__B_cell,c01,easy,B cell,B-lymphocytes,Naive B-cells,True,True,pbmc_hao_citeseq,flat,2
+pbmc_hao_citeseq__naive_thymus_derived_CD8_positive_alpha_,c20,medium,Naive CD8 T cell,Naïve CD8+ T-cells,Naïve CD8+ T-cell (Doublet-contaminated),False,False,pbmc_hao_citeseq,flat,2
+pbmc_hao_citeseq__CD4_positive_alpha_beta_cytotoxic_T_cell,c05,hard,CD4 cytotoxic T cell,Cytotoxic T-cell (CD8+ T-cell),CD8+ TEMRA (Terminally Differentiated Effector Memory T cells),False,False,pbmc_hao_citeseq,flat,2
+pbmc_hao_citeseq__naive_B_cell,c17,medium,Naive B cell,B lymphocyte,Naïve B Cells,False,False,pbmc_hao_citeseq,flat,2
+pbmc_hao_citeseq__mucosal_invariant_T_cell,c16,hard,MAIT cell,Innate-like/Unconventional T cell,Vδ1+ γδ T cells (Mucosal-associated),True,False,pbmc_hao_citeseq,flat,2
+pbmc_hao_citeseq__natural_killer_cell,c21,easy,NK cell,CD56dim CD16+ NK cells,CD56dim CD16+ NK cells,True,True,pbmc_hao_citeseq,flat,2
+pbmc_hao_citeseq__central_memory_CD4_positive_alpha_beta_T,c06,hard,Central memory CD4 T cell,CD4+ T-cell,Central Memory CD4+ T-cells (Tcm),True,True,pbmc_hao_citeseq,flat,2
+pbmc_hao_citeseq__gamma_delta_T_cell,c11,hard,Gamma-delta T cell,gamma-delta T cells,Vgamma9Vdelta2 Effector-Memory T cells (TEMRA),True,True,pbmc_hao_citeseq,flat,2
+pbmc_hao_citeseq__plasmacytoid_dendritic_cell,c23,medium,Plasmacytoid dendritic cell,Mixed/Doublet (pDC + Non-hematopoietic),Plasmacytoid Dendritic Cells (pDCs),True,True,pbmc_hao_citeseq,flat,2
+pbmc_hao_citeseq__naive_thymus_derived_CD4_positive_alpha_,c19,medium,Naive CD4 T cell,T-lymphocyte (T-cell),Naive CD4+ T cells,True,True,pbmc_hao_citeseq,flat,2
+pbmc_hao_citeseq__CD14_positive_monocyte,c03,easy,Classical monocyte,Monocyte,Classical Monocytes (CD14++),True,True,pbmc_hao_citeseq,flat,2
+pbmc_hao_citeseq__naive_regulatory_T_cell,c18,hard,Naive regulatory T cell,Regulatory T cell (Treg),Naive Regulatory T cells,True,True,pbmc_hao_citeseq,flat,2
+pbmc_hao_citeseq__plasmablast,c22,medium,Plasmablast,Plasma Cell,Malignant Plasma Cells (Multiple Myeloma),True,True,pbmc_hao_citeseq,flat,2
+pbmc_hao_citeseq__effector_memory_CD4_positive_alpha_beta_,c09,hard,Effector memory CD4 T cell,CD4+ T cells,CD4+ Effector Memory T cells (Tem),True,True,pbmc_hao_citeseq,flat,2
+pbmc_hao_citeseq__memory_regulatory_T_cell,c15,hard,Memory regulatory T cell,Regulatory T cell (Treg),Activated Effector Regulatory T cells (eTregs),True,False,pbmc_hao_citeseq,flat,2
+pbmc_hao_citeseq__conventional_dendritic_cell,c08,medium,Conventional dendritic cell,Mixed Myeloid/Dendritic Cell Population,DC3 (Inflammatory Dendritic Cells),True,True,pbmc_hao_citeseq,flat,2
+pbmc_hao_citeseq__central_memory_CD8_positive_alpha_beta_T,c07,hard,Central memory CD8 T cell,CD8+ T-cell,CD8+ Tissue-Resident Memory T-cells (Trm),False,False,pbmc_hao_citeseq,flat,2
+pbmc_hao_citeseq__memory_B_cell,c14,medium,Memory B cell,B-cell lineage population in a state of active differentiation,Plasmablasts,True,False,pbmc_hao_citeseq,flat,2
+pbmc_hao_citeseq__hematopoietic_stem_cell,c12,hard,Hematopoietic stem cell,Bone Marrow Niche Aggregate / Multiplet Cluster,Hematopoietic Stem/Progenitor Cells (HSPCs),True,True,pbmc_hao_citeseq,flat,2
+pbmc_hao_citeseq__platelet,c24,easy,Platelet,Platelets,Resting Platelets,True,True,pbmc_hao_citeseq,flat,2
+pbmc_hao_citeseq__CD16_negative_CD56_bright_natural_killer,c04,hard,CD56-bright NK cell,Mixed Population of NK Cells and γδ T cells,CD56dim NK Cells,False,False,pbmc_hao_citeseq,flat,2
+pbmc_hao_citeseq__innate_lymphoid_cell,c13,hard,Innate lymphoid cell,gamma-delta T-cells,Vdelta1+ Tissue-Resident gamma-delta T-cells,False,False,pbmc_hao_citeseq,flat,2
+pbmc_hao_citeseq__effector_memory_CD8_positive_alpha_beta_,c10,hard,Effector memory CD8 T cell,CD8+ Cytotoxic T cell,CD8+ TEMRA (Effector Memory T cells re-expressing CD45RA),True,True,pbmc_hao_citeseq,flat,3
+pbmc_hao_citeseq__CD14_low_CD16_positive_monocyte,c02,hard,Non-classical monocyte,Tissue-Resident Macrophage,Kupffer Cells,True,False,pbmc_hao_citeseq,flat,3
+pbmc_hao_citeseq__B_cell,c01,easy,B cell,B Lymphocytes,Memory B Cells,True,True,pbmc_hao_citeseq,flat,3
+pbmc_hao_citeseq__naive_thymus_derived_CD8_positive_alpha_,c20,medium,Naive CD8 T cell,CD8+ T-cell,Naive CD8+ T-cells,True,True,pbmc_hao_citeseq,flat,3
+pbmc_hao_citeseq__CD4_positive_alpha_beta_cytotoxic_T_cell,c05,hard,CD4 cytotoxic T cell,Cytotoxic T-lymphocyte (CTL),CD8+ TEMRA T-cells,False,False,pbmc_hao_citeseq,flat,3
+pbmc_hao_citeseq__naive_B_cell,c17,medium,Naive B cell,B-lymphocytes,Naïve B-cells,False,False,pbmc_hao_citeseq,flat,3
+pbmc_hao_citeseq__mucosal_invariant_T_cell,c16,hard,MAIT cell,Innate-like T cell,MAIT-like γδ T cells,True,True,pbmc_hao_citeseq,flat,3
+pbmc_hao_citeseq__natural_killer_cell,c21,easy,NK cell,Mixed Population (Heterogeneous),NK Cell + Stromal/Mesenchymal Doublets,True,True,pbmc_hao_citeseq,flat,3
+pbmc_hao_citeseq__central_memory_CD4_positive_alpha_beta_T,c06,hard,Central memory CD4 T cell,CD4+ T lymphocyte,CD4+ Central Memory T cells (Tcm),True,True,pbmc_hao_citeseq,flat,3
+pbmc_hao_citeseq__gamma_delta_T_cell,c11,hard,Gamma-delta T cell,Cytotoxic γδ T cells,Vγ9Vδ2 T cells (Effector Memory/TEMRA),True,True,pbmc_hao_citeseq,flat,3
+pbmc_hao_citeseq__plasmacytoid_dendritic_cell,c23,medium,Plasmacytoid dendritic cell,Low-Quality / Ambient RNA Artifact,Low-Quality / Ambient RNA Artifact,True,False,pbmc_hao_citeseq,flat,3
+pbmc_hao_citeseq__naive_thymus_derived_CD4_positive_alpha_,c19,medium,Naive CD4 T cell,T-lymphocyte,Naive CD4+ T-cells,True,True,pbmc_hao_citeseq,flat,3
+pbmc_hao_citeseq__CD14_positive_monocyte,c03,easy,Classical monocyte,Myeloid / Monocytic,Classical Monocytes (CD14++),True,True,pbmc_hao_citeseq,flat,3
+pbmc_hao_citeseq__naive_regulatory_T_cell,c18,hard,Naive regulatory T cell,Regulatory T cells (Tregs),Naive/Resting Regulatory T cells (Tregs),True,True,pbmc_hao_citeseq,flat,3
+pbmc_hao_citeseq__plasmablast,c22,medium,Plasmablast,Plasma Cells/Plasmablasts,Plasmablasts,True,True,pbmc_hao_citeseq,flat,3
+pbmc_hao_citeseq__effector_memory_CD4_positive_alpha_beta_,c09,hard,Effector memory CD4 T cell,T-cell,CD4+ Effector Memory T cells (T_EM),True,True,pbmc_hao_citeseq,flat,3
+pbmc_hao_citeseq__memory_regulatory_T_cell,c15,hard,Memory regulatory T cell,Regulatory T cell (Treg),Effector Regulatory T cells (eTregs),False,False,pbmc_hao_citeseq,flat,3
+pbmc_hao_citeseq__conventional_dendritic_cell,c08,medium,Conventional dendritic cell,Mixed Myeloid/Dendritic Cell Population,DC3 (CD163+ / Inflammatory DCs),True,True,pbmc_hao_citeseq,flat,3
+pbmc_hao_citeseq__central_memory_CD8_positive_alpha_beta_T,c07,hard,Central memory CD8 T cell,CD8+ T-cells,Naive CD8+ T-cells,True,False,pbmc_hao_citeseq,flat,3
+pbmc_hao_citeseq__memory_B_cell,c14,medium,Memory B cell,B-lineage cell population,Activated B cells,True,False,pbmc_hao_citeseq,flat,3
+pbmc_hao_citeseq__hematopoietic_stem_cell,c12,hard,Hematopoietic stem cell,Heterogeneous Hematopoietic and Niche-associated Cluster,HSPCs (Hematopoietic Stem/Progenitor Cells),True,True,pbmc_hao_citeseq,flat,3
+pbmc_hao_citeseq__platelet,c24,easy,Platelet,Platelets,Circulating Platelets,True,True,pbmc_hao_citeseq,flat,3
+pbmc_hao_citeseq__CD16_negative_CD56_bright_natural_killer,c04,hard,CD56-bright NK cell,Mixed population of Cytotoxic Lymphocytes,CD56-dim Cytotoxic NK cells,False,False,pbmc_hao_citeseq,flat,3
+pbmc_hao_citeseq__innate_lymphoid_cell,c13,hard,Innate lymphoid cell,Gamma-delta (γδ) T cells,Vγ9Vδ2 T cells (Activated/Effector),False,False,pbmc_hao_citeseq,flat,3
+pbmc_hao_citeseq__effector_memory_CD8_positive_alpha_beta_,c10,hard,Effector memory CD8 T cell,CD8+ Cytotoxic T-cell,CD8+ TEMRA (Terminally Differentiated Effector Memory T-cells),True,True,pbmc_hao_citeseq,layered_anon,1
+pbmc_hao_citeseq__CD14_low_CD16_positive_monocyte,c02,hard,Non-classical monocyte,Monocyte/Myeloid lineage,Non-classical Monocytes (CD16+),True,True,pbmc_hao_citeseq,layered_anon,1
+pbmc_hao_citeseq__B_cell,c01,easy,B cell,B-cell (B-lymphocyte),Atypical Memory B cells (DN2 B cells),True,True,pbmc_hao_citeseq,layered_anon,1
+pbmc_hao_citeseq__naive_thymus_derived_CD8_positive_alpha_,c20,medium,Naive CD8 T cell,CD8+ T-cell,Naïve-like CD8+ T-cells,False,False,pbmc_hao_citeseq,layered_anon,1
+pbmc_hao_citeseq__CD4_positive_alpha_beta_cytotoxic_T_cell,c05,hard,CD4 cytotoxic T cell,Cytotoxic T Lymphocyte (CTL),CD8+ TEMRA (Effector Memory T cells re-expressing CD45RA),True,True,pbmc_hao_citeseq,layered_anon,1
+pbmc_hao_citeseq__naive_B_cell,c17,medium,Naive B cell,B-lymphocytes,Naive B cells,True,True,pbmc_hao_citeseq,layered_anon,1
+pbmc_hao_citeseq__mucosal_invariant_T_cell,c16,hard,MAIT cell,Innate-like T-cell,MAIT cells (Mucosal-Associated Invariant T cells),True,True,pbmc_hao_citeseq,layered_anon,1
+pbmc_hao_citeseq__natural_killer_cell,c21,easy,NK cell,Mixed Population (NK Cell + Stromal Cell Doublets),NK-Stromal Doublets,True,True,pbmc_hao_citeseq,layered_anon,1
+pbmc_hao_citeseq__central_memory_CD4_positive_alpha_beta_T,c06,hard,Central memory CD4 T cell,CD4+ T-cell,CD4+ Central Memory T-cells (Tcm),True,True,pbmc_hao_citeseq,layered_anon,1
+pbmc_hao_citeseq__gamma_delta_T_cell,c11,hard,Gamma-delta T cell,γδ T-cells (Gamma-Delta T-cells),Vγ9Vδ2 T-cells (Effector Memory/TEMRA),True,True,pbmc_hao_citeseq,layered_anon,1
+pbmc_hao_citeseq__plasmacytoid_dendritic_cell,c23,medium,Plasmacytoid dendritic cell,Mixed Population of Plasmacytoid Dendritic Cells and Plasma Cells,Doublet Cluster (pDC + Plasma Cell),True,True,pbmc_hao_citeseq,layered_anon,1
+pbmc_hao_citeseq__naive_thymus_derived_CD4_positive_alpha_,c19,medium,Naive CD4 T cell,T-lymphocyte,Naive CD4+ T-cells,True,True,pbmc_hao_citeseq,layered_anon,1
+pbmc_hao_citeseq__CD14_positive_monocyte,c03,easy,Classical monocyte,Monocyte,Classical Monocytes (CD14++),True,True,pbmc_hao_citeseq,layered_anon,1
+pbmc_hao_citeseq__naive_regulatory_T_cell,c18,hard,Naive regulatory T cell,CD4+ Regulatory T cell (Treg),Naive Regulatory T cells (Naive Tregs),True,True,pbmc_hao_citeseq,layered_anon,1
+pbmc_hao_citeseq__plasmablast,c22,medium,Plasmablast,Plasma Cell,IgA-secreting Plasma Cells,True,True,pbmc_hao_citeseq,layered_anon,1
+pbmc_hao_citeseq__effector_memory_CD4_positive_alpha_beta_,c09,hard,Effector memory CD4 T cell,T lymphocytes,CD4+ Effector Memory T cells (Tem) with Th17-like features,True,True,pbmc_hao_citeseq,layered_anon,1
+pbmc_hao_citeseq__memory_regulatory_T_cell,c15,hard,Memory regulatory T cell,Regulatory T cells (Tregs),Effector Regulatory T cells (eTregs),False,False,pbmc_hao_citeseq,layered_anon,1
+pbmc_hao_citeseq__conventional_dendritic_cell,c08,medium,Conventional dendritic cell,Myeloid Dendritic Cell (mDC),cDC2 (Conventional Dendritic Cell Type 2),True,True,pbmc_hao_citeseq,layered_anon,1
+pbmc_hao_citeseq__central_memory_CD8_positive_alpha_beta_T,c07,hard,Central memory CD8 T cell,CD8+ T-cell,CD8+ Tissue-Resident Memory T-cells (Trm),False,False,pbmc_hao_citeseq,layered_anon,1
+pbmc_hao_citeseq__memory_B_cell,c14,medium,Memory B cell,B-cells,Memory B-cells (Switched),True,True,pbmc_hao_citeseq,layered_anon,1
+pbmc_hao_citeseq__hematopoietic_stem_cell,c12,hard,Hematopoietic stem cell,Hematopoietic Stem and Progenitor Cells (HSPCs),HSC (Hematopoietic Stem Cells),True,True,pbmc_hao_citeseq,layered_anon,1
+pbmc_hao_citeseq__platelet,c24,easy,Platelet,Platelets,Platelets (Mature),True,True,pbmc_hao_citeseq,layered_anon,1
+pbmc_hao_citeseq__CD16_negative_CD56_bright_natural_killer,c04,hard,CD56-bright NK cell,Gamma-Delta (γδ) T cell,Naive-like γδ T cells,False,False,pbmc_hao_citeseq,layered_anon,1
+pbmc_hao_citeseq__innate_lymphoid_cell,c13,hard,Innate lymphoid cell,γδ T cells,Vδ1+ γδ T cells (Tissue-resident/Regulatory),False,False,pbmc_hao_citeseq,layered_anon,1
+pbmc_hao_citeseq__effector_memory_CD8_positive_alpha_beta_,c10,hard,Effector memory CD8 T cell,CD8+ T cells,CD8+ TEMRA (Terminally Differentiated Effector Memory T cells),True,True,pbmc_hao_citeseq,layered_anon,2
+pbmc_hao_citeseq__CD14_low_CD16_positive_monocyte,c02,hard,Non-classical monocyte,Myeloid / Mononuclear Phagocyte,Non-classical Monocytes (CD16+),True,True,pbmc_hao_citeseq,layered_anon,2
+pbmc_hao_citeseq__B_cell,c01,easy,B cell,B-cells,Atypical Memory B-cells (atMBCs) / Age-Associated B-cells (ABCs),True,True,pbmc_hao_citeseq,layered_anon,2
+pbmc_hao_citeseq__naive_thymus_derived_CD8_positive_alpha_,c20,medium,Naive CD8 T cell,CD8+ T-cell,Naive CD8+ T-cells,True,True,pbmc_hao_citeseq,layered_anon,2
+pbmc_hao_citeseq__CD4_positive_alpha_beta_cytotoxic_T_cell,c05,hard,CD4 cytotoxic T cell,CD8+ T-cells,CD8+ TEMRA (Effector Memory T-cells re-expressing CD45RA),False,False,pbmc_hao_citeseq,layered_anon,2
+pbmc_hao_citeseq__naive_B_cell,c17,medium,Naive B cell,B-cell,Naive B-cells,True,True,pbmc_hao_citeseq,layered_anon,2
+pbmc_hao_citeseq__mucosal_invariant_T_cell,c16,hard,MAIT cell,Innate-like T-cell population,MAIT Cells (Mucosal-Associated Invariant T cells),True,True,pbmc_hao_citeseq,layered_anon,2
+pbmc_hao_citeseq__natural_killer_cell,c21,easy,NK cell,Natural Killer (NK) cell,CD56dim CD16+ Mature NK Cells,True,True,pbmc_hao_citeseq,layered_anon,2
+pbmc_hao_citeseq__central_memory_CD4_positive_alpha_beta_T,c06,hard,Central memory CD4 T cell,CD4+ T cells,CD4+ Central Memory T cells (Tcm),True,True,pbmc_hao_citeseq,layered_anon,2
+pbmc_hao_citeseq__gamma_delta_T_cell,c11,hard,Gamma-delta T cell,γδ T cell,Vγ9Vδ2 Effector T cells,True,True,pbmc_hao_citeseq,layered_anon,2
+pbmc_hao_citeseq__plasmacytoid_dendritic_cell,c23,medium,Plasmacytoid dendritic cell,Doublet/Artifactual Cluster (pDC + Plasma Cell),pDC-Plasma Cell Doublets,True,True,pbmc_hao_citeseq,layered_anon,2
+pbmc_hao_citeseq__naive_thymus_derived_CD4_positive_alpha_,c19,medium,Naive CD4 T cell,T-cell,Naive CD4+ T-cells,True,True,pbmc_hao_citeseq,layered_anon,2
+pbmc_hao_citeseq__CD14_positive_monocyte,c03,easy,Classical monocyte,Monocyte,Intermediate Monocytes (CD14++CD16+),True,True,pbmc_hao_citeseq,layered_anon,2
+pbmc_hao_citeseq__naive_regulatory_T_cell,c18,hard,Naive regulatory T cell,Regulatory T cell (Treg),Naive Regulatory T cells (Naive Tregs),True,True,pbmc_hao_citeseq,layered_anon,2
+pbmc_hao_citeseq__plasmablast,c22,medium,Plasmablast,Plasma Cell,IgA-secreting Plasma Cell,True,True,pbmc_hao_citeseq,layered_anon,2
+pbmc_hao_citeseq__effector_memory_CD4_positive_alpha_beta_,c09,hard,Effector memory CD4 T cell,T-lymphocyte,CD8+ Effector Memory T cells (GZMK+),True,False,pbmc_hao_citeseq,layered_anon,2
+pbmc_hao_citeseq__memory_regulatory_T_cell,c15,hard,Memory regulatory T cell,Regulatory T cells (Tregs),Effector Regulatory T cells (eTregs),False,False,pbmc_hao_citeseq,layered_anon,2
+pbmc_hao_citeseq__conventional_dendritic_cell,c08,medium,Conventional dendritic cell,Dendritic Cell (DC),cDC2 (Conventional Dendritic Cell type 2),True,True,pbmc_hao_citeseq,layered_anon,2
+pbmc_hao_citeseq__central_memory_CD8_positive_alpha_beta_T,c07,hard,Central memory CD8 T cell,CD8+ T-cell,CD8+ Tissue-Resident Memory T-cells (CD8+ TRM),True,False,pbmc_hao_citeseq,layered_anon,2
+pbmc_hao_citeseq__memory_B_cell,c14,medium,Memory B cell,B-cell,Class-Switched Memory B-cells,True,True,pbmc_hao_citeseq,layered_anon,2
+pbmc_hao_citeseq__hematopoietic_stem_cell,c12,hard,Hematopoietic stem cell,Hematopoietic Stem and Progenitor Cells (HSPCs),HSC/MPP (Hematopoietic Stem Cell / Multipotent Progenitor),True,True,pbmc_hao_citeseq,layered_anon,2
+pbmc_hao_citeseq__platelet,c24,easy,Platelet,Platelets,Mature Circulating Platelets,True,True,pbmc_hao_citeseq,layered_anon,2
+pbmc_hao_citeseq__CD16_negative_CD56_bright_natural_killer,c04,hard,CD56-bright NK cell,Natural Killer (NK) cells,CD56bright NK cells,True,True,pbmc_hao_citeseq,layered_anon,2
+pbmc_hao_citeseq__innate_lymphoid_cell,c13,hard,Innate lymphoid cell,Gamma-Delta (γδ) T cells,Vδ1+ γδ T cells,False,False,pbmc_hao_citeseq,layered_anon,2
+pbmc_hao_citeseq__effector_memory_CD8_positive_alpha_beta_,c10,hard,Effector memory CD8 T cell,CD8+ Cytotoxic T cell,CD8+ TEMRA (Effector Memory T cells re-expressing CD45RA),True,True,pbmc_hao_citeseq,layered_anon,3
+pbmc_hao_citeseq__CD14_low_CD16_positive_monocyte,c02,hard,Non-classical monocyte,Monocyte,Non-classical Monocytes (CD16+),True,True,pbmc_hao_citeseq,layered_anon,3
+pbmc_hao_citeseq__B_cell,c01,easy,B cell,B lymphocyte,Atypical Memory B Cells (ABCs),True,True,pbmc_hao_citeseq,layered_anon,3
+pbmc_hao_citeseq__naive_thymus_derived_CD8_positive_alpha_,c20,medium,Naive CD8 T cell,CD8+ T-cell,Naive CD8+ T-cells,True,True,pbmc_hao_citeseq,layered_anon,3
+pbmc_hao_citeseq__CD4_positive_alpha_beta_cytotoxic_T_cell,c05,hard,CD4 cytotoxic T cell,Cytotoxic T-cell (CD8+ T-cell),CD8+ TEMRA (Effector Memory T-cells re-expressing CD45RA),True,True,pbmc_hao_citeseq,layered_anon,3
+pbmc_hao_citeseq__naive_B_cell,c17,medium,Naive B cell,B-cell,Naive B-cells,True,True,pbmc_hao_citeseq,layered_anon,3
+pbmc_hao_citeseq__mucosal_invariant_T_cell,c16,hard,MAIT cell,Innate-like T-cell,MAIT Cells (Mucosal-Associated Invariant T cells),True,True,pbmc_hao_citeseq,layered_anon,3
+pbmc_hao_citeseq__natural_killer_cell,c21,easy,NK cell,Natural Killer (NK) cells,CD56dim CD16+ Mature NK Cells,True,True,pbmc_hao_citeseq,layered_anon,3
+pbmc_hao_citeseq__central_memory_CD4_positive_alpha_beta_T,c06,hard,Central memory CD4 T cell,CD4+ T-cell,CD4+ Central Memory T-cells (Tcm),True,True,pbmc_hao_citeseq,layered_anon,3
+pbmc_hao_citeseq__gamma_delta_T_cell,c11,hard,Gamma-delta T cell,γδ T cell,Vγ9Vδ2 Effector T cells,True,True,pbmc_hao_citeseq,layered_anon,3
+pbmc_hao_citeseq__plasmacytoid_dendritic_cell,c23,medium,Plasmacytoid dendritic cell,Technical Doublet Cluster (pDC + Plasma Cell),pDC-Plasma Cell Doublet,True,True,pbmc_hao_citeseq,layered_anon,3
+pbmc_hao_citeseq__naive_thymus_derived_CD4_positive_alpha_,c19,medium,Naive CD4 T cell,T-lymphocyte,Naive CD4+ T-cells,True,True,pbmc_hao_citeseq,layered_anon,3
+pbmc_hao_citeseq__CD14_positive_monocyte,c03,easy,Classical monocyte,Monocytes/Monocyte-derived cells,Intermediate Monocytes (CD14++CD16+),True,True,pbmc_hao_citeseq,layered_anon,3
+pbmc_hao_citeseq__naive_regulatory_T_cell,c18,hard,Naive regulatory T cell,Regulatory T cell (Treg),Naive Regulatory T cells (Naive Tregs),True,True,pbmc_hao_citeseq,layered_anon,3
+pbmc_hao_citeseq__plasmablast,c22,medium,Plasmablast,Plasma Cell,IgA-secreting Plasma Cells,True,True,pbmc_hao_citeseq,layered_anon,3
+pbmc_hao_citeseq__effector_memory_CD4_positive_alpha_beta_,c09,hard,Effector memory CD4 T cell,CD4+ T-cell,Th17-like CD4+ T-cells,True,False,pbmc_hao_citeseq,layered_anon,3
+pbmc_hao_citeseq__memory_regulatory_T_cell,c15,hard,Memory regulatory T cell,Regulatory T cell (Treg),Effector Regulatory T cells (eTregs),True,False,pbmc_hao_citeseq,layered_anon,3
+pbmc_hao_citeseq__conventional_dendritic_cell,c08,medium,Conventional dendritic cell,Dendritic Cell (DC),cDC2 (Conventional Dendritic Cell Type 2),True,True,pbmc_hao_citeseq,layered_anon,3
+pbmc_hao_citeseq__central_memory_CD8_positive_alpha_beta_T,c07,hard,Central memory CD8 T cell,CD8+ T-cell,CD8+ Tissue-Resident Memory T-cells (TRM),False,False,pbmc_hao_citeseq,layered_anon,3
+pbmc_hao_citeseq__memory_B_cell,c14,medium,Memory B cell,B-cell,Class-Switched Memory B-cells,True,True,pbmc_hao_citeseq,layered_anon,3
+pbmc_hao_citeseq__hematopoietic_stem_cell,c12,hard,Hematopoietic stem cell,Hematopoietic Stem/Progenitor Cell (HSPC),Long-term Hematopoietic Stem Cells (LT-HSCs),True,True,pbmc_hao_citeseq,layered_anon,3
+pbmc_hao_citeseq__platelet,c24,easy,Platelet,Megakaryocyte/Platelet lineage,Circulating Platelets,True,True,pbmc_hao_citeseq,layered_anon,3
+pbmc_hao_citeseq__CD16_negative_CD56_bright_natural_killer,c04,hard,CD56-bright NK cell,γδ T cells,Effector-Memory NK-like γδ T cells,False,False,pbmc_hao_citeseq,layered_anon,3
+pbmc_hao_citeseq__innate_lymphoid_cell,c13,hard,Innate lymphoid cell,γδ T-cells,Vδ1+ γδ T-cells,False,False,pbmc_hao_citeseq,layered_anon,3
+pbmc_hao_citeseq__effector_memory_CD8_positive_alpha_beta_,c10,hard,Effector memory CD8 T cell,CD8+ Effector T cell,CD8+ TEMRA,True,True,pbmc_hao_citeseq,layered_named,1
+pbmc_hao_citeseq__CD14_low_CD16_positive_monocyte,c02,hard,Non-classical monocyte,Non-Classical Monocytes,Non-Classical Monocytes (CD16+),True,True,pbmc_hao_citeseq,layered_named,1
+pbmc_hao_citeseq__B_cell,c01,easy,B cell,B lymphocyte,Atypical Memory B cells (CD11c+ / CD21- / FCRL5+),True,True,pbmc_hao_citeseq,layered_named,1
+pbmc_hao_citeseq__naive_thymus_derived_CD8_positive_alpha_,c20,medium,Naive CD8 T cell,CD8+ T cell,Naive CD8+ T cells,True,True,pbmc_hao_citeseq,layered_named,1
+pbmc_hao_citeseq__CD4_positive_alpha_beta_cytotoxic_T_cell,c05,hard,CD4 cytotoxic T cell,CD4+ T cell,Cytotoxic CD4+ T cells (CD4+ CTLs),True,True,pbmc_hao_citeseq,layered_named,1
+pbmc_hao_citeseq__naive_B_cell,c17,medium,Naive B cell,B-cell,Naive B-cells,True,True,pbmc_hao_citeseq,layered_named,1
+pbmc_hao_citeseq__mucosal_invariant_T_cell,c16,hard,MAIT cell,Mixed population of Unconventional T cells,MAIT cells,True,True,pbmc_hao_citeseq,layered_named,1
+pbmc_hao_citeseq__natural_killer_cell,c21,easy,NK cell,Natural Killer (NK) cells,CD56dim CD16+ Mature NK Cells (Effector/Cytotoxic),True,True,pbmc_hao_citeseq,layered_named,1
+pbmc_hao_citeseq__central_memory_CD4_positive_alpha_beta_T,c06,hard,Central memory CD4 T cell,CD4+ T cell,Th17 Cells (CCR6+ Memory CD4+ T cells),True,False,pbmc_hao_citeseq,layered_named,1
+pbmc_hao_citeseq__gamma_delta_T_cell,c11,hard,Gamma-delta T cell,γδ T cells,Vγ9Vδ2 T cells (Effector-Memory/TEMRA),True,True,pbmc_hao_citeseq,layered_named,1
+pbmc_hao_citeseq__plasmacytoid_dendritic_cell,c23,medium,Plasmacytoid dendritic cell,Plasmacytoid Dendritic Cell (pDC),pDC-Plasma Cell Doublet,True,True,pbmc_hao_citeseq,layered_named,1
+pbmc_hao_citeseq__naive_thymus_derived_CD4_positive_alpha_,c19,medium,Naive CD4 T cell,CD4+ T cell,Naive CD4+ T cells,True,True,pbmc_hao_citeseq,layered_named,1
+pbmc_hao_citeseq__CD14_positive_monocyte,c03,easy,Classical monocyte,Monocyte,Classical Monocytes (CD14++),True,True,pbmc_hao_citeseq,layered_named,1
+pbmc_hao_citeseq__naive_regulatory_T_cell,c18,hard,Naive regulatory T cell,Regulatory T cell (Treg),Naive-like/Resting Regulatory T cells,True,True,pbmc_hao_citeseq,layered_named,1
+pbmc_hao_citeseq__plasmablast,c22,medium,Plasmablast,Plasma Cell,IgA-secreting Plasma Cell,True,True,pbmc_hao_citeseq,layered_named,1
+pbmc_hao_citeseq__effector_memory_CD4_positive_alpha_beta_,c09,hard,Effector memory CD4 T cell,CD4+ T cell,Th17.1 (CCR6+ GZMK+ CD4+ T cells),True,False,pbmc_hao_citeseq,layered_named,1
+pbmc_hao_citeseq__memory_regulatory_T_cell,c15,hard,Memory regulatory T cell,Regulatory T cell (Treg),Effector Regulatory T cells (eTregs),True,False,pbmc_hao_citeseq,layered_named,1
+pbmc_hao_citeseq__conventional_dendritic_cell,c08,medium,Conventional dendritic cell,Dendritic Cell,cDC2 (Classical Dendritic Cell type 2),True,True,pbmc_hao_citeseq,layered_named,1
+pbmc_hao_citeseq__central_memory_CD8_positive_alpha_beta_T,c07,hard,Central memory CD8 T cell,CD8+ T cell,CD8+ Tissue-Resident Memory T cells (Trm),True,False,pbmc_hao_citeseq,layered_named,1
+pbmc_hao_citeseq__memory_B_cell,c14,medium,Memory B cell,B-cell lineage,Class-switched Memory B cells,True,True,pbmc_hao_citeseq,layered_named,1
+pbmc_hao_citeseq__hematopoietic_stem_cell,c12,hard,Hematopoietic stem cell,Hematopoietic Stem and Progenitor Cell (HSPC),HSC (Hematopoietic Stem Cell),True,True,pbmc_hao_citeseq,layered_named,1
+pbmc_hao_citeseq__platelet,c24,easy,Platelet,Platelets,Resting/Circulating Platelets,True,True,pbmc_hao_citeseq,layered_named,1
+pbmc_hao_citeseq__CD16_negative_CD56_bright_natural_killer,c04,hard,CD56-bright NK cell,Natural Killer (NK) cell,CD56bright NK Cells,True,True,pbmc_hao_citeseq,layered_named,1
+pbmc_hao_citeseq__innate_lymphoid_cell,c13,hard,Innate lymphoid cell,Gamma-Delta (γδ) T cells,Vδ1+ γδ T cells,False,False,pbmc_hao_citeseq,layered_named,1
+pbmc_hao_citeseq__effector_memory_CD8_positive_alpha_beta_,c10,hard,Effector memory CD8 T cell,CD8+ Cytotoxic T cell,CD8+ TEMRA (Effector Memory T cells re-expressing CD45RA),True,True,pbmc_hao_citeseq,layered_named,2
+pbmc_hao_citeseq__CD14_low_CD16_positive_monocyte,c02,hard,Non-classical monocyte,Monocyte,Non-classical Monocytes (CD16+),True,True,pbmc_hao_citeseq,layered_named,2
+pbmc_hao_citeseq__B_cell,c01,easy,B cell,B cell,Atypical Memory B cells (CD11c+ B cells),True,True,pbmc_hao_citeseq,layered_named,2
+pbmc_hao_citeseq__naive_thymus_derived_CD8_positive_alpha_,c20,medium,Naive CD8 T cell,CD8+ T cell,Naive CD8+ T cells,True,True,pbmc_hao_citeseq,layered_named,2
+pbmc_hao_citeseq__CD4_positive_alpha_beta_cytotoxic_T_cell,c05,hard,CD4 cytotoxic T cell,CD4+ Cytotoxic T Lymphocyte (CD4+ CTL),CD4+ Cytotoxic T Lymphocytes (CD4+ CTLs),True,True,pbmc_hao_citeseq,layered_named,2
+pbmc_hao_citeseq__naive_B_cell,c17,medium,Naive B cell,B lymphocyte,Naive B Cells,True,True,pbmc_hao_citeseq,layered_named,2
+pbmc_hao_citeseq__mucosal_invariant_T_cell,c16,hard,MAIT cell,Unconventional T cell,MAIT17/1 Hybrid (Activated Effector-Memory),True,True,pbmc_hao_citeseq,layered_named,2
+pbmc_hao_citeseq__natural_killer_cell,c21,easy,NK cell,Natural Killer (NK) cells,CD56dim CD16+ Mature NK Cells,True,True,pbmc_hao_citeseq,layered_named,2
+pbmc_hao_citeseq__central_memory_CD4_positive_alpha_beta_T,c06,hard,Central memory CD4 T cell,CD4+ T cell,Th17-like Memory CD4+ T cells,True,False,pbmc_hao_citeseq,layered_named,2
+pbmc_hao_citeseq__gamma_delta_T_cell,c11,hard,Gamma-delta T cell,γδ T cell,Effector-memory Vγ9Vδ2 T cells (TEMRA-like),True,True,pbmc_hao_citeseq,layered_named,2
+pbmc_hao_citeseq__plasmacytoid_dendritic_cell,c23,medium,Plasmacytoid dendritic cell,Doublet cluster (pDC + Plasma Cell),pDC-Plasma Cell Doublets,True,True,pbmc_hao_citeseq,layered_named,2
+pbmc_hao_citeseq__naive_thymus_derived_CD4_positive_alpha_,c19,medium,Naive CD4 T cell,CD4+ T cell,Naive CD4+ T cells,True,True,pbmc_hao_citeseq,layered_named,2
+pbmc_hao_citeseq__CD14_positive_monocyte,c03,easy,Classical monocyte,Monocyte,Classical Monocytes (CD14++CD16-),True,True,pbmc_hao_citeseq,layered_named,2
+pbmc_hao_citeseq__naive_regulatory_T_cell,c18,hard,Naive regulatory T cell,Regulatory T cell (Treg),Naive-like/Resting Regulatory T cells,True,True,pbmc_hao_citeseq,layered_named,2
+pbmc_hao_citeseq__plasmablast,c22,medium,Plasmablast,Plasma Cell,IgA-secreting Plasma Cells,True,True,pbmc_hao_citeseq,layered_named,2
+pbmc_hao_citeseq__effector_memory_CD4_positive_alpha_beta_,c09,hard,Effector memory CD4 T cell,CD4+ Memory T cell,CD4+ GZMK+ Effector Memory T cells (Tem),True,True,pbmc_hao_citeseq,layered_named,2
+pbmc_hao_citeseq__memory_regulatory_T_cell,c15,hard,Memory regulatory T cell,Regulatory T cells (Tregs),Effector Regulatory T cells (eTregs),True,False,pbmc_hao_citeseq,layered_named,2
+pbmc_hao_citeseq__conventional_dendritic_cell,c08,medium,Conventional dendritic cell,Myeloid Dendritic Cell (DC),cDC2 (CD1C+ Dendritic Cells),True,True,pbmc_hao_citeseq,layered_named,2
+pbmc_hao_citeseq__central_memory_CD8_positive_alpha_beta_T,c07,hard,Central memory CD8 T cell,CD8+ T cell,CD8+ Tissue-Resident Memory T cells (Trm),True,False,pbmc_hao_citeseq,layered_named,2
+pbmc_hao_citeseq__memory_B_cell,c14,medium,Memory B cell,B cells,Class-switched Memory B cells,True,True,pbmc_hao_citeseq,layered_named,2
+pbmc_hao_citeseq__hematopoietic_stem_cell,c12,hard,Hematopoietic stem cell,Hematopoietic Stem and Progenitor Cells (HSPCs),Hematopoietic Stem Cells (HSCs),True,True,pbmc_hao_citeseq,layered_named,2
+pbmc_hao_citeseq__platelet,c24,easy,Platelet,Platelets,Resting Circulating Platelets,True,True,pbmc_hao_citeseq,layered_named,2
+pbmc_hao_citeseq__CD16_negative_CD56_bright_natural_killer,c04,hard,CD56-bright NK cell,Natural Killer (NK) cells,CD56bright NK cells,True,True,pbmc_hao_citeseq,layered_named,2
+pbmc_hao_citeseq__innate_lymphoid_cell,c13,hard,Innate lymphoid cell,Gamma-Delta (γδ) T cell,Vγ9Vδ2 T cells (Activated/Effector),False,False,pbmc_hao_citeseq,layered_named,2
+pbmc_hao_citeseq__effector_memory_CD8_positive_alpha_beta_,c10,hard,Effector memory CD8 T cell,CD8+ T cell,CD8+ TEMRA (Effector Memory T cells re-expressing CD45RA),True,True,pbmc_hao_citeseq,layered_named,3
+pbmc_hao_citeseq__CD14_low_CD16_positive_monocyte,c02,hard,Non-classical monocyte,Monocyte,Non-classical Monocytes (CD14-low/CD16+),True,True,pbmc_hao_citeseq,layered_named,3
+pbmc_hao_citeseq__B_cell,c01,easy,B cell,B lymphocyte,Atypical Memory B cells (atMBCs / DN2 B cells),True,True,pbmc_hao_citeseq,layered_named,3
+pbmc_hao_citeseq__naive_thymus_derived_CD8_positive_alpha_,c20,medium,Naive CD8 T cell,Naive CD8+ T cell,Naive CD8+ T cells (CCR7+ TCF7+),True,True,pbmc_hao_citeseq,layered_named,3
+pbmc_hao_citeseq__CD4_positive_alpha_beta_cytotoxic_T_cell,c05,hard,CD4 cytotoxic T cell,CD4+ T cell,Cytotoxic CD4+ T cells (CD4+ CTLs),True,True,pbmc_hao_citeseq,layered_named,3
+pbmc_hao_citeseq__naive_B_cell,c17,medium,Naive B cell,B lymphocytes,Naive B cells,True,True,pbmc_hao_citeseq,layered_named,3
+pbmc_hao_citeseq__mucosal_invariant_T_cell,c16,hard,MAIT cell,Mixed Unconventional T cell population,Mixed MAIT and Vγ4+ γδ T cells,True,True,pbmc_hao_citeseq,layered_named,3
+pbmc_hao_citeseq__natural_killer_cell,c21,easy,NK cell,Natural Killer (NK) cells,CD56dim CD16+ NK Cells (Terminal/Effector),True,True,pbmc_hao_citeseq,layered_named,3
+pbmc_hao_citeseq__central_memory_CD4_positive_alpha_beta_T,c06,hard,Central memory CD4 T cell,CD4+ T-cell,Central Memory CD4+ T-cells (Tcm),True,True,pbmc_hao_citeseq,layered_named,3
+pbmc_hao_citeseq__gamma_delta_T_cell,c11,hard,Gamma-delta T cell,gamma-delta T cells,Vgamma9Vdelta2 Effector Memory T cells (TEMRA),True,True,pbmc_hao_citeseq,layered_named,3
+pbmc_hao_citeseq__plasmacytoid_dendritic_cell,c23,medium,Plasmacytoid dendritic cell,Plasmacytoid Dendritic Cell (pDC),pDC-Plasma Cell Doublets,True,True,pbmc_hao_citeseq,layered_named,3
+pbmc_hao_citeseq__naive_thymus_derived_CD4_positive_alpha_,c19,medium,Naive CD4 T cell,CD4+ T cell,Naive CD4+ T cells,True,True,pbmc_hao_citeseq,layered_named,3
+pbmc_hao_citeseq__CD14_positive_monocyte,c03,easy,Classical monocyte,Monocyte,Classical Monocytes (CD14++),True,True,pbmc_hao_citeseq,layered_named,3
+pbmc_hao_citeseq__naive_regulatory_T_cell,c18,hard,Naive regulatory T cell,Regulatory T cell (Treg),Naive Regulatory T cells (Naive Tregs),True,True,pbmc_hao_citeseq,layered_named,3
+pbmc_hao_citeseq__plasmablast,c22,medium,Plasmablast,Plasma Cell,IgA+ Plasma Cells,True,True,pbmc_hao_citeseq,layered_named,3
+pbmc_hao_citeseq__effector_memory_CD4_positive_alpha_beta_,c09,hard,Effector memory CD4 T cell,CD4+ T cell,CD4+ Effector Memory T cells (T_EM),True,True,pbmc_hao_citeseq,layered_named,3
+pbmc_hao_citeseq__memory_regulatory_T_cell,c15,hard,Memory regulatory T cell,Regulatory T cell (Treg),Effector Regulatory T cells (eTregs),True,False,pbmc_hao_citeseq,layered_named,3
+pbmc_hao_citeseq__conventional_dendritic_cell,c08,medium,Conventional dendritic cell,Conventional Dendritic Cell (cDC),cDC2 (CD1C+ Dendritic Cells),True,True,pbmc_hao_citeseq,layered_named,3
+pbmc_hao_citeseq__central_memory_CD8_positive_alpha_beta_T,c07,hard,Central memory CD8 T cell,CD8+ T cell,CD8+ Tissue-Resident Memory T cells (Trm),True,False,pbmc_hao_citeseq,layered_named,3
+pbmc_hao_citeseq__memory_B_cell,c14,medium,Memory B cell,Activated B-cell / Plasmablast population,Plasmablasts,True,False,pbmc_hao_citeseq,layered_named,3
+pbmc_hao_citeseq__hematopoietic_stem_cell,c12,hard,Hematopoietic stem cell,Hematopoietic Stem and Progenitor Cell (HSPC),Long-Term Hematopoietic Stem Cells (LT-HSCs),True,True,pbmc_hao_citeseq,layered_named,3
+pbmc_hao_citeseq__platelet,c24,easy,Platelet,Platelets,Resting/Circulating Platelets,True,True,pbmc_hao_citeseq,layered_named,3
+pbmc_hao_citeseq__CD16_negative_CD56_bright_natural_killer,c04,hard,CD56-bright NK cell,Natural Killer (NK) cells,CD56bright NK cells,True,True,pbmc_hao_citeseq,layered_named,3
+pbmc_hao_citeseq__innate_lymphoid_cell,c13,hard,Innate lymphoid cell,Activated γδ T-cell population (likely containing doublet contamination from cDCs/progenitors),Activated γδ T-cell (Doublet-enriched),False,False,pbmc_hao_citeseq,layered_named,3
+kidney_kpmp__kidney_collecting_duct_principal_cell,c08,medium,Collecting duct principal cell,Renal Collecting Duct Epithelium,Principal Cells (PC),True,True,kidney_kpmp,named_global_first,1
+kidney_kpmp__kidney_interstitial_cell,c12,medium,Kidney interstitial cell,Mesenchymal/Stromal,Myofibroblasts,True,True,kidney_kpmp,named_global_first,1
+kidney_kpmp__kidney_loop_of_Henle_thin_descending_limb_epithelial_cell,c15,hard,Thin descending limb cell,Renal Tubular Epithelial Cell,Distal Convoluted Tubule (DCT),True,False,kidney_kpmp,named_global_first,1
+kidney_kpmp__endothelial_cell,c05,easy,Endothelial cell,Endothelial Cells,Glomerular Endothelial Cells (GEnCs),True,True,kidney_kpmp,named_global_first,1
+kidney_kpmp__kidney_loop_of_Henle_thin_ascending_limb_epithelial_cell,c14,hard,Thin ascending limb cell,Renal Tubular Epithelium,Injured/Reactive Thick Ascending Limb (TAL) cells,False,False,kidney_kpmp,named_global_first,1
+kidney_kpmp__kidney_collecting_duct_intercalated_cell,c07,medium,Collecting duct intercalated cell,Collecting Duct Intercalated Cells,Type A Intercalated Cells (A-ICs),True,True,kidney_kpmp,named_global_first,1
+kidney_kpmp__kidney_loop_of_Henle_thick_ascending_limb_epithelial_cell,c13,medium,Thick ascending limb cell,Renal Tubular Epithelial Cell (Thick Ascending Limb),Medullary Thick Ascending Limb (mTAL) cells,True,True,kidney_kpmp,named_global_first,1
+kidney_kpmp__conventional_dendritic_cell,c03,medium,Conventional dendritic cell,Heterogeneous Myeloid Population,cDC2 (Conventional Dendritic Cell Type 2),True,True,kidney_kpmp,named_global_first,1
+kidney_kpmp__epithelial_cell_of_proximal_tubule,c06,medium,Proximal tubule cell,Renal Proximal Tubule (PT) cell,Proximal Tubule S1 Segment,True,True,kidney_kpmp,named_global_first,1
+kidney_kpmp__mature_NK_T_cell,c16,hard,NKT cell,Natural Killer (NK) cell,CD56dim CD16+ Cytotoxic NK cells,True,False,kidney_kpmp,named_global_first,1
+kidney_kpmp__B_cell,c01,easy,B cell,B-lymphocytes (B-cells),Naive B-cells,True,True,kidney_kpmp,named_global_first,1
+kidney_kpmp__natural_killer_cell,c19,easy,NK cell,Mixed Cytotoxic Lymphocyte Population (NK and CD8+ T cells),CD56dim Cytotoxic NK Cells,True,True,kidney_kpmp,named_global_first,1
+kidney_kpmp__kidney_distal_convoluted_tubule_epithelial_cell,c10,medium,Distal convoluted tubule cell,"Distal Convoluted Tubule, segment 2 (DCT2)",DCT2 (Distal Convoluted Tubule,True,True,kidney_kpmp,named_global_first,1
+kidney_kpmp__podocyte,c21,easy,Podocyte,Podocyte,Developing/Immature Podocytes,True,True,kidney_kpmp,named_global_first,1
+kidney_kpmp__parietal_epithelial_cell,c20,medium,Parietal epithelial cell,Podocytes,Mature Podocytes (Active/Matrix-producing),False,False,kidney_kpmp,named_global_first,1
+kidney_kpmp__kidney_connecting_tubule_epithelial_cell,c09,hard,Connecting tubule cell,Connecting Tubule/Collecting Duct (CNT/CD) system,Connecting Tubule (CNT) cells,True,True,kidney_kpmp,named_global_first,1
+kidney_kpmp__kidney_collecting_duct_principal_cell,c08,medium,Collecting duct principal cell,Renal Collecting Duct Epithelium,Principal Cells (PC),True,True,kidney_kpmp,named_global_first,2
+kidney_kpmp__kidney_interstitial_cell,c12,medium,Kidney interstitial cell,Kidney Mesenchymal/Stromal cells,Pericytes,True,True,kidney_kpmp,named_global_first,2
+kidney_kpmp__kidney_loop_of_Henle_thin_descending_limb_epithelial_cell,c15,hard,Thin descending limb cell,Renal Tubular Epithelial Cell,Connecting Tubule (CNT) cells,False,False,kidney_kpmp,named_global_first,2
+kidney_kpmp__endothelial_cell,c05,easy,Endothelial cell,Endothelial Cells,Glomerular Endothelial Cells (GEnCs),True,True,kidney_kpmp,named_global_first,2
+kidney_kpmp__kidney_loop_of_Henle_thin_ascending_limb_epithelial_cell,c14,hard,Thin ascending limb cell,Renal Tubular Epithelial Cells,Injured/Repairing Thick Ascending Limb (TAL) cells,False,False,kidney_kpmp,named_global_first,2
+kidney_kpmp__kidney_collecting_duct_intercalated_cell,c07,medium,Collecting duct intercalated cell,Collecting Duct Intercalated Cells,Type A Intercalated Cells (A-IC),True,True,kidney_kpmp,named_global_first,2
+kidney_kpmp__kidney_loop_of_Henle_thick_ascending_limb_epithelial_cell,c13,medium,Thick ascending limb cell,Thick Ascending Limb (TAL) of the Loop of Henle,Thick Ascending Limb (TAL) - Medullary,True,True,kidney_kpmp,named_global_first,2
+kidney_kpmp__conventional_dendritic_cell,c03,medium,Conventional dendritic cell,Mixed Myeloid Population (Antigen-Presenting Myeloid Cells),Activated Myeloid APCs (DC/Macrophage-like),True,True,kidney_kpmp,named_global_first,2
+kidney_kpmp__epithelial_cell_of_proximal_tubule,c06,medium,Proximal tubule cell,Renal Proximal Tubule Epithelial Cell,Proximal Tubule S1 Segment,True,True,kidney_kpmp,named_global_first,2
+kidney_kpmp__mature_NK_T_cell,c16,hard,NKT cell,Natural Killer (NK) cells,CD56dim CD16+ NK Cells,True,False,kidney_kpmp,named_global_first,2
+kidney_kpmp__B_cell,c01,easy,B cell,Heterogeneous B-cell lineage population,Naive B-cells,True,True,kidney_kpmp,named_global_first,2
+kidney_kpmp__natural_killer_cell,c19,easy,NK cell,Cytotoxic Lymphocyte,CD56dim CD16+ NK Cells,True,True,kidney_kpmp,named_global_first,2
+kidney_kpmp__kidney_distal_convoluted_tubule_epithelial_cell,c10,medium,Distal convoluted tubule cell,Renal Distal Tubule,DCT1 (Distal Convoluted Tubule,True,True,kidney_kpmp,named_global_first,2
+kidney_kpmp__podocyte,c21,easy,Podocyte,Podocytes,Developing/Immature Podocytes,True,True,kidney_kpmp,named_global_first,2
+kidney_kpmp__parietal_epithelial_cell,c20,,,,,False,False,kidney_kpmp,named_global_first,2
+kidney_kpmp__kidney_connecting_tubule_epithelial_cell,c09,hard,Connecting tubule cell,Connecting Tubule (CNT) cells,Connecting Tubule (CNT) cells,True,True,kidney_kpmp,named_global_first,2
+kidney_kpmp__kidney_collecting_duct_principal_cell,c08,medium,Collecting duct principal cell,Collecting Duct Principal Cells,Principal Cells (PC),True,True,kidney_kpmp,named_no_lineage,1
+kidney_kpmp__kidney_interstitial_cell,c12,medium,Kidney interstitial cell,Mesenchymal,Pericytes,True,True,kidney_kpmp,named_no_lineage,1
+kidney_kpmp__kidney_loop_of_Henle_thin_descending_limb_epithelial_cell,c15,hard,Thin descending limb cell,Developmentally Active Distal Nephron Population,Distal Nephron Progenitor/Transitional Cell,False,False,kidney_kpmp,named_no_lineage,1
+kidney_kpmp__endothelial_cell,c05,easy,Endothelial cell,Endothelial Cells,Glomerular Endothelial Cells (GEnC),True,True,kidney_kpmp,named_no_lineage,1
+kidney_kpmp__kidney_loop_of_Henle_thin_ascending_limb_epithelial_cell,c14,hard,Thin ascending limb cell,Renal Tubular Epithelial Cells (RTEC),Injured/Dedifferentiated Thick Ascending Limb (TAL) cells,False,False,kidney_kpmp,named_no_lineage,1
+kidney_kpmp__kidney_collecting_duct_intercalated_cell,c07,medium,Collecting duct intercalated cell,Intercalated Cells,Type A Intercalated Cells (α-IC),True,True,kidney_kpmp,named_no_lineage,1
+kidney_kpmp__kidney_loop_of_Henle_thick_ascending_limb_epithelial_cell,c13,medium,Thick ascending limb cell,Renal Tubular Epithelial Cell,Cortical Thick Ascending Limb (cTAL),True,True,kidney_kpmp,named_no_lineage,1
+kidney_kpmp__conventional_dendritic_cell,c03,medium,Conventional dendritic cell,Mixed Dendritic Cell Population,cDC2 (Conventional Dendritic Cell Type 2),True,True,kidney_kpmp,named_no_lineage,1
+kidney_kpmp__epithelial_cell_of_proximal_tubule,c06,medium,Proximal tubule cell,Proximal Tubule (PT) epithelial cell,Proximal Tubule S1 Segment,True,True,kidney_kpmp,named_no_lineage,1
+kidney_kpmp__mature_NK_T_cell,c16,hard,NKT cell,Natural Killer (NK) cell,CD56dim CD16+ Cytotoxic NK Cells,False,False,kidney_kpmp,named_no_lineage,1
+kidney_kpmp__B_cell,c01,easy,B cell,B-cell,Naive B-cells,True,True,kidney_kpmp,named_no_lineage,1
+kidney_kpmp__natural_killer_cell,c19,easy,NK cell,Natural Killer (NK) cell,CD56dim CD16+ Mature NK Cells,True,True,kidney_kpmp,named_no_lineage,1
+kidney_kpmp__kidney_distal_convoluted_tubule_epithelial_cell,c10,medium,Distal convoluted tubule cell,Renal Tubular Epithelial Cell,Distal Convoluted Tubule (DCT),True,True,kidney_kpmp,named_no_lineage,1
+kidney_kpmp__podocyte,c21,easy,Podocyte,Glomerular Epithelial Cell (Podocyte),Mature Podocytes (High-functioning),True,True,kidney_kpmp,named_no_lineage,1
+kidney_kpmp__parietal_epithelial_cell,c20,medium,Parietal epithelial cell,Podocytes,Injured/Dedifferentiated Podocytes,False,False,kidney_kpmp,named_no_lineage,1
+kidney_kpmp__kidney_connecting_tubule_epithelial_cell,c09,hard,Connecting tubule cell,Mixed Distal Nephron Population (Connecting Tubule and Collecting Duct),Mixed Connecting Tubule (CNT) and Intercalated Cell (IC) cluster,True,True,kidney_kpmp,named_no_lineage,1
+pbmc_hao_citeseq__effector_memory_CD8_positive_alpha_beta_,c10,hard,Effector memory CD8 T cell,CD8+ Cytotoxic T cell,CD8+ TEMRA,True,True,pbmc_hao_citeseq,named_global_first,1
+pbmc_hao_citeseq__CD14_low_CD16_positive_monocyte,c02,hard,Non-classical monocyte,Monocyte,Non-Classical Monocytes (CD16+),True,True,pbmc_hao_citeseq,named_global_first,1
+pbmc_hao_citeseq__B_cell,c01,easy,B cell,B cell,Atypical Memory B cells (DN2/ABC),True,True,pbmc_hao_citeseq,named_global_first,1
+pbmc_hao_citeseq__naive_thymus_derived_CD8_positive_alpha_,c20,medium,Naive CD8 T cell,CD8+ T-cell,Naive CD8+ T-cell,True,True,pbmc_hao_citeseq,named_global_first,1
+pbmc_hao_citeseq__CD4_positive_alpha_beta_cytotoxic_T_cell,c05,hard,CD4 cytotoxic T cell,Cytotoxic CD4+ T cell (CD4+ CTL),Effector Memory CD4+ T cells (TEMRA-like),True,True,pbmc_hao_citeseq,named_global_first,1
+pbmc_hao_citeseq__naive_B_cell,c17,medium,Naive B cell,B cell,Naive B cells,True,True,pbmc_hao_citeseq,named_global_first,1
+pbmc_hao_citeseq__mucosal_invariant_T_cell,c16,hard,MAIT cell,γδ T cell,γδT17 cells (Mucosal-associated γδ T cells),False,False,pbmc_hao_citeseq,named_global_first,1
+pbmc_hao_citeseq__natural_killer_cell,c21,easy,NK cell,Natural Killer (NK) cells,CD56dim CD16+ NK cells (Mature/Effector),True,True,pbmc_hao_citeseq,named_global_first,1
+pbmc_hao_citeseq__central_memory_CD4_positive_alpha_beta_T,c06,hard,Central memory CD4 T cell,CD4+ T cell,Th17-like Memory CD4+ T cells,True,False,pbmc_hao_citeseq,named_global_first,1
+pbmc_hao_citeseq__gamma_delta_T_cell,c11,hard,Gamma-delta T cell,γδ T cells,Vγ9Vδ2 Effector-Memory (TEMRA) T cells,True,True,pbmc_hao_citeseq,named_global_first,1
+pbmc_hao_citeseq__plasmacytoid_dendritic_cell,c23,medium,Plasmacytoid dendritic cell,Plasmacytoid Dendritic Cell (pDC),"AS-pDC (Axl+ Siglec6+ pDC / ""pDC-like"")",True,True,pbmc_hao_citeseq,named_global_first,1
+pbmc_hao_citeseq__naive_thymus_derived_CD4_positive_alpha_,c19,medium,Naive CD4 T cell,CD4+ T cell,Naive CD4+ T cells,True,True,pbmc_hao_citeseq,named_global_first,1
+pbmc_hao_citeseq__CD14_positive_monocyte,c03,easy,Classical monocyte,Monocytes,Intermediate Monocytes (CD14+ CD16+),True,True,pbmc_hao_citeseq,named_global_first,1
+pbmc_hao_citeseq__naive_regulatory_T_cell,c18,hard,Naive regulatory T cell,Regulatory T cell (Treg),Naive-like Regulatory T cells (Naive Tregs),True,True,pbmc_hao_citeseq,named_global_first,1
+pbmc_hao_citeseq__plasmablast,c22,medium,Plasmablast,Plasma Cell,IgA-secreting Plasma Cells,True,True,pbmc_hao_citeseq,named_global_first,1
+pbmc_hao_citeseq__effector_memory_CD4_positive_alpha_beta_,c09,hard,Effector memory CD4 T cell,CD4+ T cell,CD4+ Effector Memory T cells (Tem),True,True,pbmc_hao_citeseq,named_global_first,1
+pbmc_hao_citeseq__memory_regulatory_T_cell,c15,hard,Memory regulatory T cell,Regulatory T cell (Treg),Effector Regulatory T cells (eTregs),True,False,pbmc_hao_citeseq,named_global_first,1
+pbmc_hao_citeseq__conventional_dendritic_cell,c08,medium,Conventional dendritic cell,Dendritic Cell,cDC2B (DC3),True,True,pbmc_hao_citeseq,named_global_first,1
+pbmc_hao_citeseq__central_memory_CD8_positive_alpha_beta_T,c07,hard,Central memory CD8 T cell,CD8+ T cell,CD8+ Tissue-Resident Memory T cells (Trm),False,False,pbmc_hao_citeseq,named_global_first,1
+pbmc_hao_citeseq__memory_B_cell,c14,medium,Memory B cell,B Cell,Memory B Cells (Switched),True,True,pbmc_hao_citeseq,named_global_first,1
+pbmc_hao_citeseq__hematopoietic_stem_cell,c12,hard,Hematopoietic stem cell,Hematopoietic Stem/Progenitor Cell (HSPC),Hematopoietic Stem Cell (HSC) / Multipotent Progenitor (MPP),True,True,pbmc_hao_citeseq,named_global_first,1
+pbmc_hao_citeseq__platelet,c24,easy,Platelet,Platelets,Circulating Platelets,True,True,pbmc_hao_citeseq,named_global_first,1
+pbmc_hao_citeseq__CD16_negative_CD56_bright_natural_killer,c04,hard,CD56-bright NK cell,Natural Killer (NK) cells,CD56bright CCR7+ NK cells,True,True,pbmc_hao_citeseq,named_global_first,1
+pbmc_hao_citeseq__innate_lymphoid_cell,c13,hard,Innate lymphoid cell,γδ T cell,Vδ1+ γδ T cells,False,False,pbmc_hao_citeseq,named_global_first,1
+pbmc_hao_citeseq__effector_memory_CD8_positive_alpha_beta_,c10,hard,Effector memory CD8 T cell,CD8+ Cytotoxic T cell,CD8+ TEMRA,True,True,pbmc_hao_citeseq,named_global_first,2
+pbmc_hao_citeseq__CD14_low_CD16_positive_monocyte,c02,hard,Non-classical monocyte,Monocyte,Non-classical Monocytes (CD16+),True,True,pbmc_hao_citeseq,named_global_first,2
+pbmc_hao_citeseq__B_cell,c01,easy,B cell,B-cell,Atypical Memory B-cells (Age-Associated B-cells/ABCs),True,True,pbmc_hao_citeseq,named_global_first,2
+pbmc_hao_citeseq__naive_thymus_derived_CD8_positive_alpha_,c20,medium,Naive CD8 T cell,CD8+ T cells,Naive CD8+ T cells,True,True,pbmc_hao_citeseq,named_global_first,2
+pbmc_hao_citeseq__CD4_positive_alpha_beta_cytotoxic_T_cell,c05,hard,CD4 cytotoxic T cell,CD4+ Cytotoxic T Lymphocytes (CD4+ CTLs),CD4+ Cytotoxic T Lymphocytes (CD4+ CTLs),True,True,pbmc_hao_citeseq,named_global_first,2
+pbmc_hao_citeseq__naive_B_cell,c17,medium,Naive B cell,B lymphocyte,Naive B cells,True,True,pbmc_hao_citeseq,named_global_first,2
+pbmc_hao_citeseq__mucosal_invariant_T_cell,c16,hard,MAIT cell,MAIT (Mucosal-Associated Invariant T) cell,MAIT cells (Mucosal-Associated Invariant T cells),True,True,pbmc_hao_citeseq,named_global_first,2
+pbmc_hao_citeseq__natural_killer_cell,c21,easy,NK cell,Natural Killer (NK) cells,CD56dim CD16+ NK cells,True,True,pbmc_hao_citeseq,named_global_first,2
+pbmc_hao_citeseq__central_memory_CD4_positive_alpha_beta_T,c06,hard,Central memory CD4 T cell,CD4+ T cell,Th17 Cells (CCR6+ Memory CD4+ T cells),True,False,pbmc_hao_citeseq,named_global_first,2
+pbmc_hao_citeseq__gamma_delta_T_cell,c11,hard,Gamma-delta T cell,γδ T cells (Gamma-Delta T cells),Vγ9Vδ2 T cells (Effector Memory/Terminally Differentiated),True,True,pbmc_hao_citeseq,named_global_first,2
+pbmc_hao_citeseq__plasmacytoid_dendritic_cell,c23,medium,Plasmacytoid dendritic cell,Mixed/Doublet Cluster (pDC/Plasma Cell/cDC),pDC-Plasma Cell Doublets,True,True,pbmc_hao_citeseq,named_global_first,2
+pbmc_hao_citeseq__naive_thymus_derived_CD4_positive_alpha_,c19,medium,Naive CD4 T cell,CD4+ T lymphocyte,Naive CD4+ T cells,True,True,pbmc_hao_citeseq,named_global_first,2
+pbmc_hao_citeseq__CD14_positive_monocyte,c03,easy,Classical monocyte,Monocytes,Intermediate Monocytes (CD14++ CD16+),True,True,pbmc_hao_citeseq,named_global_first,2
+pbmc_hao_citeseq__naive_regulatory_T_cell,c18,hard,Naive regulatory T cell,Regulatory T cell (Treg),Naive-like Regulatory T cells (Naive Tregs),True,True,pbmc_hao_citeseq,named_global_first,2
+pbmc_hao_citeseq__plasmablast,c22,medium,Plasmablast,Plasma Cell,IgA-secreting Plasma Cell,True,True,pbmc_hao_citeseq,named_global_first,2
+pbmc_hao_citeseq__effector_memory_CD4_positive_alpha_beta_,c09,hard,Effector memory CD4 T cell,CD4+ T cell,CD4+ Cytotoxic T cells (CD4+ CTLs),True,False,pbmc_hao_citeseq,named_global_first,2
+pbmc_hao_citeseq__memory_regulatory_T_cell,c15,hard,Memory regulatory T cell,Regulatory T cell (Treg),Activated Effector Treg (eTreg),False,False,pbmc_hao_citeseq,named_global_first,2
+pbmc_hao_citeseq__conventional_dendritic_cell,c08,medium,Conventional dendritic cell,Myeloid Dendritic Cell (mDC),DC3 (Inflammatory cDC2),True,True,pbmc_hao_citeseq,named_global_first,2
+pbmc_hao_citeseq__central_memory_CD8_positive_alpha_beta_T,c07,hard,Central memory CD8 T cell,CD8+ T cell,CD8+ Tissue-Resident Memory T cells (CD8+ Trm),False,False,pbmc_hao_citeseq,named_global_first,2
+pbmc_hao_citeseq__memory_B_cell,c14,medium,Memory B cell,B cell,Class-Switched Memory B Cells,True,True,pbmc_hao_citeseq,named_global_first,2
+pbmc_hao_citeseq__hematopoietic_stem_cell,c12,hard,Hematopoietic stem cell,Hematopoietic Stem/Progenitor Cell (HSPC),Hematopoietic Stem Cell (HSC),True,True,pbmc_hao_citeseq,named_global_first,2
+pbmc_hao_citeseq__platelet,c24,easy,Platelet,Platelets,Circulating Platelets,True,True,pbmc_hao_citeseq,named_global_first,2
+pbmc_hao_citeseq__CD16_negative_CD56_bright_natural_killer,c04,hard,CD56-bright NK cell,Natural Killer (NK) cells,CD56bright / Memory-like NK cells,True,True,pbmc_hao_citeseq,named_global_first,2
+pbmc_hao_citeseq__innate_lymphoid_cell,c13,hard,Innate lymphoid cell,γδ T-cell,Effector γδ T-cells (Vδ1 or Vδ2),False,False,pbmc_hao_citeseq,named_global_first,2
+pbmc_hao_citeseq__effector_memory_CD8_positive_alpha_beta_,c10,hard,Effector memory CD8 T cell,CD8+ Cytotoxic T cell,CD8+ TEMRA T cells,True,True,pbmc_hao_citeseq,named_global_first,3
+pbmc_hao_citeseq__CD14_low_CD16_positive_monocyte,c02,hard,Non-classical monocyte,Monocyte,Non-classical Monocytes (CD16+),True,True,pbmc_hao_citeseq,named_global_first,3
+pbmc_hao_citeseq__B_cell,c01,easy,B cell,B cells,Atypical Memory B Cells (atypical B cells/ABCs),True,True,pbmc_hao_citeseq,named_global_first,3
+pbmc_hao_citeseq__naive_thymus_derived_CD8_positive_alpha_,c20,medium,Naive CD8 T cell,CD8+ T-cell,Naive CD8+ T-cells,True,True,pbmc_hao_citeseq,named_global_first,3
+pbmc_hao_citeseq__CD4_positive_alpha_beta_cytotoxic_T_cell,c05,hard,CD4 cytotoxic T cell,CD4+ T cell,CD4+ Cytotoxic T Lymphocytes (CD4+ CTLs),True,True,pbmc_hao_citeseq,named_global_first,3
+pbmc_hao_citeseq__naive_B_cell,c17,medium,Naive B cell,B lymphocyte,Naive B cells,True,True,pbmc_hao_citeseq,named_global_first,3
+pbmc_hao_citeseq__mucosal_invariant_T_cell,c16,hard,MAIT cell,Innate-like T cell population,MAIT cells (Mucosal-Associated Invariant T cells),True,True,pbmc_hao_citeseq,named_global_first,3
+pbmc_hao_citeseq__natural_killer_cell,c21,easy,NK cell,Natural Killer (NK) cells,CD56dim CD16+ Mature NK Cells,True,True,pbmc_hao_citeseq,named_global_first,3
+pbmc_hao_citeseq__central_memory_CD4_positive_alpha_beta_T,c06,hard,Central memory CD4 T cell,CD4+ T cell,CCR6+ Central Memory CD4+ T cells (Tcm),True,True,pbmc_hao_citeseq,named_global_first,3
+pbmc_hao_citeseq__gamma_delta_T_cell,c11,hard,Gamma-delta T cell,γδ T cell,Vγ9Vδ2 T cells (Effector Memory/Terminally Differentiated),True,True,pbmc_hao_citeseq,named_global_first,3
+pbmc_hao_citeseq__plasmacytoid_dendritic_cell,c23,medium,Plasmacytoid dendritic cell,Mixed Population (pDC-Plasma Cell Doublet-Enriched),pDC-Plasma Cell Doublets,True,True,pbmc_hao_citeseq,named_global_first,3
+pbmc_hao_citeseq__naive_thymus_derived_CD4_positive_alpha_,c19,medium,Naive CD4 T cell,CD4+ T cell,Naive CD4+ T cells,True,True,pbmc_hao_citeseq,named_global_first,3
+pbmc_hao_citeseq__CD14_positive_monocyte,c03,easy,Classical monocyte,Monocytes,Intermediate Monocytes,True,False,pbmc_hao_citeseq,named_global_first,3
+pbmc_hao_citeseq__naive_regulatory_T_cell,c18,hard,Naive regulatory T cell,Regulatory T cell (Treg),Naive/Central Memory Regulatory T cells (Treg-CM),True,True,pbmc_hao_citeseq,named_global_first,3
+pbmc_hao_citeseq__plasmablast,c22,medium,Plasmablast,Plasma Cell,IgA-secreting Plasma Cells,True,True,pbmc_hao_citeseq,named_global_first,3
+pbmc_hao_citeseq__effector_memory_CD4_positive_alpha_beta_,c09,hard,Effector memory CD4 T cell,CD4+ T cell,CD4+ Effector Memory T cells (T_EM),True,True,pbmc_hao_citeseq,named_global_first,3
+pbmc_hao_citeseq__memory_regulatory_T_cell,c15,hard,Memory regulatory T cell,Regulatory T cell (Treg),Effector Regulatory T cells (eTregs),True,False,pbmc_hao_citeseq,named_global_first,3
+pbmc_hao_citeseq__conventional_dendritic_cell,c08,medium,Conventional dendritic cell,Dendritic Cell (DC),cDC2 (Conventional Dendritic Cell type 2),True,True,pbmc_hao_citeseq,named_global_first,3
+pbmc_hao_citeseq__central_memory_CD8_positive_alpha_beta_T,c07,hard,Central memory CD8 T cell,CD8+ T cells,CD8+ Tissue-Resident Memory T cells (CD8+ TRM),True,False,pbmc_hao_citeseq,named_global_first,3
+pbmc_hao_citeseq__memory_B_cell,c14,medium,Memory B cell,B cells,Class-Switched Memory B cells,True,True,pbmc_hao_citeseq,named_global_first,3
+pbmc_hao_citeseq__hematopoietic_stem_cell,c12,hard,Hematopoietic stem cell,Hematopoietic Stem/Progenitor Cell (HSPC),HSC/MPP (Hematopoietic Stem Cell / Multipotent Progenitor),True,True,pbmc_hao_citeseq,named_global_first,3
+pbmc_hao_citeseq__platelet,c24,easy,Platelet,Platelets,Circulating Platelets,True,True,pbmc_hao_citeseq,named_global_first,3
+pbmc_hao_citeseq__CD16_negative_CD56_bright_natural_killer,c04,hard,CD56-bright NK cell,Natural Killer (NK) cells,CD56bright NK cells (Regulatory/Immature-like),True,True,pbmc_hao_citeseq,named_global_first,3
+pbmc_hao_citeseq__innate_lymphoid_cell,c13,hard,Innate lymphoid cell,γδ T-cells,Vγ9Vδ2 T-cells (Activated/Effector),False,False,pbmc_hao_citeseq,named_global_first,3
+pbmc_hao_citeseq__effector_memory_CD8_positive_alpha_beta_,c10,hard,Effector memory CD8 T cell,CD8+ Cytotoxic T cell,CD8+ TEMRA (Terminally Differentiated Effector Memory T cells),True,True,pbmc_hao_citeseq,named_no_lineage,1
+pbmc_hao_citeseq__CD14_low_CD16_positive_monocyte,c02,hard,Non-classical monocyte,Non-classical Monocytes,Non-classical Monocytes (CD16+),True,True,pbmc_hao_citeseq,named_no_lineage,1
+pbmc_hao_citeseq__B_cell,c01,easy,B cell,B Lymphocyte,Atypical Memory B Cells (DN2 B cells),True,True,pbmc_hao_citeseq,named_no_lineage,1
+pbmc_hao_citeseq__naive_thymus_derived_CD8_positive_alpha_,c20,medium,Naive CD8 T cell,Naive CD8+ T cells (with significant technical contamination/doublet signature),Naive CD8+ T cell Doublets (with stromal/non-hematopoietic cells),True,True,pbmc_hao_citeseq,named_no_lineage,1
+pbmc_hao_citeseq__CD4_positive_alpha_beta_cytotoxic_T_cell,c05,hard,CD4 cytotoxic T cell,Cytotoxic CD4+ T cell,CD4+ Cytotoxic T Lymphocytes (CD4+ CTLs),True,True,pbmc_hao_citeseq,named_no_lineage,1
+pbmc_hao_citeseq__naive_B_cell,c17,medium,Naive B cell,B lymphocyte,Naive B Cells,True,True,pbmc_hao_citeseq,named_no_lineage,1
+pbmc_hao_citeseq__mucosal_invariant_T_cell,c16,hard,MAIT cell,MAIT (Mucosal-Associated Invariant T) cells,MAIT17,True,True,pbmc_hao_citeseq,named_no_lineage,1
+pbmc_hao_citeseq__natural_killer_cell,c21,easy,NK cell,Natural Killer (NK) cell,CD56dim CD16+ Mature NK Cells,True,True,pbmc_hao_citeseq,named_no_lineage,1
+pbmc_hao_citeseq__central_memory_CD4_positive_alpha_beta_T,c06,hard,Central memory CD4 T cell,CD4+ T cell,Th17-like Memory CD4+ T Cells,True,False,pbmc_hao_citeseq,named_no_lineage,1
+pbmc_hao_citeseq__gamma_delta_T_cell,c11,hard,Gamma-delta T cell,Unconventional T cell,Vγ9Vδ2 Effector Memory T cells (TEMRA),False,False,pbmc_hao_citeseq,named_no_lineage,1
+pbmc_hao_citeseq__plasmacytoid_dendritic_cell,c23,medium,Plasmacytoid dendritic cell,Mixed-lineage population (Plasmacytoid Dendritic Cells and Plasma Cells),pDC-Plasma Cell Doublets,True,True,pbmc_hao_citeseq,named_no_lineage,1
+pbmc_hao_citeseq__naive_thymus_derived_CD4_positive_alpha_,c19,medium,Naive CD4 T cell,CD4+ T cell,Naive CD4+ T cells,True,True,pbmc_hao_citeseq,named_no_lineage,1
+pbmc_hao_citeseq__CD14_positive_monocyte,c03,easy,Classical monocyte,Monocytes,Intermediate Monocytes (CD14+CD16+),True,True,pbmc_hao_citeseq,named_no_lineage,1
+pbmc_hao_citeseq__naive_regulatory_T_cell,c18,hard,Naive regulatory T cell,Regulatory T cell (Treg),Naive Regulatory T cells (Naive Tregs),True,True,pbmc_hao_citeseq,named_no_lineage,1
+pbmc_hao_citeseq__plasmablast,c22,medium,Plasmablast,Plasma Cell,IgA-secreting Plasma Cells,True,True,pbmc_hao_citeseq,named_no_lineage,1
+pbmc_hao_citeseq__effector_memory_CD4_positive_alpha_beta_,c09,hard,Effector memory CD4 T cell,CD4+ T cell,CD4+ Effector Memory T cells (Tem) / Th17-like,True,True,pbmc_hao_citeseq,named_no_lineage,1
+pbmc_hao_citeseq__memory_regulatory_T_cell,c15,hard,Memory regulatory T cell,CD4+ Regulatory T cells (Tregs),Effector Regulatory T cells (eTregs / Activated Tregs),False,False,pbmc_hao_citeseq,named_no_lineage,1
+pbmc_hao_citeseq__conventional_dendritic_cell,c08,medium,Conventional dendritic cell,Myeloid Dendritic Cell (cDC),cDC2 (Conventional Dendritic Cell type 2),True,True,pbmc_hao_citeseq,named_no_lineage,1
+pbmc_hao_citeseq__central_memory_CD8_positive_alpha_beta_T,c07,hard,Central memory CD8 T cell,CD8+ T cell,CD8+ Tissue-Resident Memory T cells (Trm),False,False,pbmc_hao_citeseq,named_no_lineage,1
+pbmc_hao_citeseq__memory_B_cell,c14,medium,Memory B cell,B-cell lineage,Switched Memory B Cells,True,True,pbmc_hao_citeseq,named_no_lineage,1
+pbmc_hao_citeseq__hematopoietic_stem_cell,c12,hard,Hematopoietic stem cell,Myeloid-lineage cells (undetermined/activated),Activated/Stressed Myeloid Cells,True,False,pbmc_hao_citeseq,named_no_lineage,1
+pbmc_hao_citeseq__platelet,c24,easy,Platelet,Platelets,Resting/Circulating Platelets,True,True,pbmc_hao_citeseq,named_no_lineage,1
+pbmc_hao_citeseq__CD16_negative_CD56_bright_natural_killer,c04,hard,CD56-bright NK cell,Natural Killer (NK) cells,CD56bright NK cells (Naive/Transitional),True,True,pbmc_hao_citeseq,named_no_lineage,1
+pbmc_hao_citeseq__innate_lymphoid_cell,c13,hard,Innate lymphoid cell,T-cell,Naive CD4+ T cells,False,False,pbmc_hao_citeseq,named_no_lineage,1
+pbmc_hao_citeseq__effector_memory_CD8_positive_alpha_beta_,c10,hard,Effector memory CD8 T cell,CD8+ T cell,CD8+ TEMRA (Effector Memory T cells re-expressing CD45RA),True,True,pbmc_hao_citeseq,named_no_lineage,2
+pbmc_hao_citeseq__CD14_low_CD16_positive_monocyte,c02,hard,Non-classical monocyte,Monocyte,Non-classical Monocytes (CD16+),True,True,pbmc_hao_citeseq,named_no_lineage,2
+pbmc_hao_citeseq__B_cell,c01,easy,B cell,B cell,Atypical Memory B cells (ABCs/DN2),True,True,pbmc_hao_citeseq,named_no_lineage,2
+pbmc_hao_citeseq__naive_thymus_derived_CD8_positive_alpha_,c20,medium,Naive CD8 T cell,CD8+ T cell,Naive CD8+ T cells,True,True,pbmc_hao_citeseq,named_no_lineage,2
+pbmc_hao_citeseq__CD4_positive_alpha_beta_cytotoxic_T_cell,c05,hard,CD4 cytotoxic T cell,Cytotoxic CD4+ T cell (CD4+ CTL),CD4+ Cytotoxic T Lymphocytes (CD4+ CTLs),True,True,pbmc_hao_citeseq,named_no_lineage,2
+pbmc_hao_citeseq__naive_B_cell,c17,medium,Naive B cell,B-lymphocyte,Naive B cells,True,True,pbmc_hao_citeseq,named_no_lineage,2
+pbmc_hao_citeseq__mucosal_invariant_T_cell,c16,hard,MAIT cell,Unconventional T cell,MAIT cells (CD8+ effector-memory),True,True,pbmc_hao_citeseq,named_no_lineage,2
+pbmc_hao_citeseq__natural_killer_cell,c21,easy,NK cell,Natural Killer (NK) cell,CD56dim CD16+ Mature NK Cells,True,True,pbmc_hao_citeseq,named_no_lineage,2
+pbmc_hao_citeseq__central_memory_CD4_positive_alpha_beta_T,c06,hard,Central memory CD4 T cell,CD4+ Memory T cell,Th17-like Memory CD4+ T cells,True,False,pbmc_hao_citeseq,named_no_lineage,2
+pbmc_hao_citeseq__gamma_delta_T_cell,c11,hard,Gamma-delta T cell,γδ T cell,Effector-memory Vγ9Vδ2 T cells (TEMRA/Effector),True,True,pbmc_hao_citeseq,named_no_lineage,2
+pbmc_hao_citeseq__plasmacytoid_dendritic_cell,c23,medium,Plasmacytoid dendritic cell,Mixed Population (pDC + Plasma Cell Doublets),pDC + Plasma Cell Doublet,True,True,pbmc_hao_citeseq,named_no_lineage,2
+pbmc_hao_citeseq__naive_thymus_derived_CD4_positive_alpha_,c19,medium,Naive CD4 T cell,Naive CD4+ T cell,Naive CD4+ T cells,True,True,pbmc_hao_citeseq,named_no_lineage,2
+pbmc_hao_citeseq__CD14_positive_monocyte,c03,easy,Classical monocyte,Classical Monocytes,Activated Classical Monocytes,True,True,pbmc_hao_citeseq,named_no_lineage,2
+pbmc_hao_citeseq__naive_regulatory_T_cell,c18,hard,Naive regulatory T cell,Naive CD4+ T cells,Naive CD4+ T cells,True,False,pbmc_hao_citeseq,named_no_lineage,2
+pbmc_hao_citeseq__plasmablast,c22,medium,Plasmablast,Plasma Cells,IgA-secreting Plasma Cells,True,True,pbmc_hao_citeseq,named_no_lineage,2
+pbmc_hao_citeseq__effector_memory_CD4_positive_alpha_beta_,c09,hard,Effector memory CD4 T cell,CD4+ T-cell,CD4+ Effector Memory T cells (Tem),True,True,pbmc_hao_citeseq,named_no_lineage,2
+pbmc_hao_citeseq__memory_regulatory_T_cell,c15,hard,Memory regulatory T cell,CD4+ Regulatory T cells (Tregs),Effector Regulatory T cells (eTregs),False,False,pbmc_hao_citeseq,named_no_lineage,2
+pbmc_hao_citeseq__conventional_dendritic_cell,c08,medium,Conventional dendritic cell,Myeloid Dendritic Cell (cDC),cDC2 (CD1C+ Dendritic Cells),True,True,pbmc_hao_citeseq,named_no_lineage,2
+pbmc_hao_citeseq__central_memory_CD8_positive_alpha_beta_T,c07,hard,Central memory CD8 T cell,CD8+ T cell,CD8+ Tissue-Resident Memory T cells (Trm),False,False,pbmc_hao_citeseq,named_no_lineage,2
+pbmc_hao_citeseq__memory_B_cell,c14,medium,Memory B cell,Class-switched Memory B cell,Class-switched Memory B cells (Tissue-associated/Migratory),True,True,pbmc_hao_citeseq,named_no_lineage,2
+pbmc_hao_citeseq__hematopoietic_stem_cell,c12,hard,Hematopoietic stem cell,Monocytes,Activated Monocytes (High Metabolic/Stress),False,False,pbmc_hao_citeseq,named_no_lineage,2
+pbmc_hao_citeseq__platelet,c24,easy,Platelet,Platelets (Thrombocytes),Resting Platelets,True,True,pbmc_hao_citeseq,named_no_lineage,2
+pbmc_hao_citeseq__CD16_negative_CD56_bright_natural_killer,c04,hard,CD56-bright NK cell,Natural Killer (NK) cells,CD56bright NK cells (Regulatory/Immature),True,True,pbmc_hao_citeseq,named_no_lineage,2
+pbmc_hao_citeseq__innate_lymphoid_cell,c13,hard,Innate lymphoid cell,T-lymphocytes,Naive CD4+ T cells,False,False,pbmc_hao_citeseq,named_no_lineage,2
+pbmc_hao_citeseq__effector_memory_CD8_positive_alpha_beta_,c10,hard,Effector memory CD8 T cell,CD8+ Cytotoxic T cell,CD8+ TEMRA (Effector Memory T cells re-expressing CD45RA),True,True,pbmc_hao_citeseq,named_no_lineage,3
+pbmc_hao_citeseq__CD14_low_CD16_positive_monocyte,c02,hard,Non-classical monocyte,Monocyte,Non-classical Monocytes (CD16+),True,True,pbmc_hao_citeseq,named_no_lineage,3
+pbmc_hao_citeseq__B_cell,c01,easy,B cell,B lymphocyte,Atypical Memory B cells (atBCs / DN2),True,True,pbmc_hao_citeseq,named_no_lineage,3
+pbmc_hao_citeseq__naive_thymus_derived_CD8_positive_alpha_,c20,medium,Naive CD8 T cell,CD8+ T cell,Naive CD8+ T cells,True,True,pbmc_hao_citeseq,named_no_lineage,3
+pbmc_hao_citeseq__CD4_positive_alpha_beta_cytotoxic_T_cell,c05,hard,CD4 cytotoxic T cell,Cytotoxic CD4+ T cell,CD4+ Cytotoxic T Lymphocytes (CD4+ CTLs),True,True,pbmc_hao_citeseq,named_no_lineage,3
+pbmc_hao_citeseq__naive_B_cell,c17,medium,Naive B cell,B lymphocyte,Naive B Cells,True,True,pbmc_hao_citeseq,named_no_lineage,3
+pbmc_hao_citeseq__mucosal_invariant_T_cell,c16,hard,MAIT cell,Innate-like/Unconventional T cell,MAIT Cells (Mucosal-Associated Invariant T cells),True,True,pbmc_hao_citeseq,named_no_lineage,3
+pbmc_hao_citeseq__natural_killer_cell,c21,easy,NK cell,CD56dim CD16+ NK cells,NK-Mesenchymal Doublets,True,True,pbmc_hao_citeseq,named_no_lineage,3
+pbmc_hao_citeseq__central_memory_CD4_positive_alpha_beta_T,c06,hard,Central memory CD4 T cell,CD4+ T cell,Th17 Memory T cells,False,False,pbmc_hao_citeseq,named_no_lineage,3
+pbmc_hao_citeseq__gamma_delta_T_cell,c11,hard,Gamma-delta T cell,Cytotoxic Effector γδ T cell,Vγ9Vδ2 Effector Memory (TEMRA) T cells,True,True,pbmc_hao_citeseq,named_no_lineage,3
+pbmc_hao_citeseq__plasmacytoid_dendritic_cell,c23,medium,Plasmacytoid dendritic cell,pDC-Plasma Cell Doublet Population,pDC-Plasma Cell Doublets,True,True,pbmc_hao_citeseq,named_no_lineage,3
+pbmc_hao_citeseq__naive_thymus_derived_CD4_positive_alpha_,c19,medium,Naive CD4 T cell,CD4+ T cell,Naive CD4+ T cell,True,True,pbmc_hao_citeseq,named_no_lineage,3
+pbmc_hao_citeseq__CD14_positive_monocyte,c03,easy,Classical monocyte,Monocyte,Intermediate Monocytes (CD14++CD16+),True,True,pbmc_hao_citeseq,named_no_lineage,3
+pbmc_hao_citeseq__naive_regulatory_T_cell,c18,hard,Naive regulatory T cell,Regulatory T cell (Treg),Naive-like Regulatory T cells (nTregs),True,True,pbmc_hao_citeseq,named_no_lineage,3
+pbmc_hao_citeseq__plasmablast,c22,medium,Plasmablast,Plasma Cell,IgA-secreting Plasma Cells,True,True,pbmc_hao_citeseq,named_no_lineage,3
+pbmc_hao_citeseq__effector_memory_CD4_positive_alpha_beta_,c09,hard,Effector memory CD4 T cell,CD4+ Effector Memory T cell (Tem),GZMK+ Effector Memory CD4+ T cells (Tem),True,True,pbmc_hao_citeseq,named_no_lineage,3
+pbmc_hao_citeseq__memory_regulatory_T_cell,c15,hard,Memory regulatory T cell,CD4+ Regulatory T cell (Treg),Effector Regulatory T cells (eTregs),True,False,pbmc_hao_citeseq,named_no_lineage,3
+pbmc_hao_citeseq__conventional_dendritic_cell,c08,medium,Conventional dendritic cell,Myeloid Dendritic Cell (cDC2),cDC2 (Conventional Dendritic Cell Type 2),True,True,pbmc_hao_citeseq,named_no_lineage,3
+pbmc_hao_citeseq__central_memory_CD8_positive_alpha_beta_T,c07,hard,Central memory CD8 T cell,CD8+ T cell,CD8+ Tissue-Resident Memory T cells (Trm),False,False,pbmc_hao_citeseq,named_no_lineage,3
+pbmc_hao_citeseq__memory_B_cell,c14,medium,Memory B cell,Class-switched Memory B cells,Class-switched Memory B cells (IgA/IgG),True,True,pbmc_hao_citeseq,named_no_lineage,3
+pbmc_hao_citeseq__hematopoietic_stem_cell,c12,hard,Hematopoietic stem cell,Low-Quality / Stressed Cells,Stressed/Dying Cells (Technical Artifact),True,False,pbmc_hao_citeseq,named_no_lineage,3
+pbmc_hao_citeseq__platelet,c24,easy,Platelet,Platelets,Resting Platelets,True,True,pbmc_hao_citeseq,named_no_lineage,3
+pbmc_hao_citeseq__CD16_negative_CD56_bright_natural_killer,c04,hard,CD56-bright NK cell,NK cell,Naive-like/Memory-like NK cells,True,False,pbmc_hao_citeseq,named_no_lineage,3
+pbmc_hao_citeseq__innate_lymphoid_cell,c13,hard,Innate lymphoid cell,T-lymphocytes,Naive CD4+ T-cells,False,False,pbmc_hao_citeseq,named_no_lineage,3

@@ -85,6 +85,64 @@ cd8_markers <- cd8_markers %>% filter(p_val_adj < 0.05)
 write.csv(cd8_markers, "cd8_subcluster_markers.csv")
 ```
 
+### 子聚类的分层标记基因
+
+只在父群体内部计算的标记基因（子簇对比兄弟子簇）能区分亚型，但会丢失共有的谱系标记。比如把神经元单独拿出来做子聚类、只和神经元比较，神经元本身的标记基因就看不到了。CASSIA 可以为每个子簇计算三组标记基因，并一起交给模型：
+
+| 层 | 比较方式 | 反映的信息 |
+|----|----------|------------|
+| `target_vs_background` | 子簇对比父群体**之外**的细胞（排除兄弟子簇） | 谱系身份（"这是 T 细胞"） |
+| `local` | 子簇对比父群体内的**兄弟**子簇 | 亚型（"哪一种 T 细胞"） |
+| `global_relabel` | 子簇对比**所有其他**细胞 | 最终标签的标记基因 |
+
+这些函数可以直接作用于 Seurat 对象（使用 `Seurat::FindMarkers`），也接受 AnnData 对象或 `.h5ad` 路径（此时使用 Python/scanpy 实现）。请先把子簇标签写回完整对象的 metadata。
+
+单个父群体：
+
+```r
+sets <- compute_subcluster_marker_sets(
+  seurat_obj,
+  parent_col = "major_celltype",
+  parent_label = "T cell",
+  subcluster_col = "t_subcluster",
+  n_genes = 50
+)
+runCASSIA_subclusters(
+  marker = sets$combined_markers,
+  major_cluster_info = "T cell",
+  output_name = "t_subclusters_layered",
+  model = "anthropic/claude-sonnet-5.5",
+  provider = "openrouter"
+)
+```
+
+对于任意层数的完整层级（从粗到细），`compute_hierarchical_marker_sets` 会对每个父节点做上述计算。子标签只需在同一父节点下唯一：
+
+```r
+hier <- compute_hierarchical_marker_sets(
+  seurat_obj,
+  level_cols = c("major", "minor", "subtype"),   # 例如 Immune > T > CD8 Tem
+  n_genes = 50,
+  output_dir = "hierarchical_markers",
+  max.cells.per.ident = 2000                      # 传给 FindMarkers，加快大数据集的计算
+)
+level2 <- hier$by_level[["2"]]                    # 第 2 层每个节点一行
+
+runCASSIA_batch(
+  marker = level2,
+  output_name = "subtype_annotation",
+  tissue = "colon",
+  species = "human",
+  marker_layers = c("target_vs_background", "local")   # 可选；默认使用所有层
+)
+```
+
+`runCASSIA_batch` 收到分层标记表时，每个子簇的提示词中会包含合并后的标记列表和按层标注的分组。最顶层的簇没有父节点，只有簇对比其余细胞的列表（`global_relabel_markers`）。独生子节点（父节点只有一个子簇）没有 `local` 列表，它的谱系列表与全局列表相同，因此只用这一个列表注释。
+
+默认**不会**把父群体的名称写进提示词。在 7 个基准数据集上，仅分层标记列表就把 strict 准确率从 flat 的 78% 提高到 85%；正确的父群体名称只再多约 2 个百分点，而来自上一轮自动注释的父群体名称往往不够准确（例如把混合的淋巴群叫成 "T cell"），会把子簇拉向该名称，抵消大部分提升。只有当父群体标签可信且是宽泛的谱系名称（"T cell"、"Myeloid"）时才设置 `include_parent_name = TRUE`，不要用亚型名称。CLI 对应参数为 `--include-parent-name`。
+
+基因先经过过滤（log2FC ≥ 0.25、校正 p ≤ 0.05、在 ≥ 10% 的目标细胞中检测到），再按 `rank_by` 排序：`"avg_log2FC"`（默认）、`"logfc_pval"`、`"p_val_adj"` 或 `"pct_diff"`。可用 `min_log2fc`、`max_p_val_adj`、`min_pct` 调整过滤条件（设为 `None`/`NULL` 即关闭该项）。对于 Seurat 对象，`assay`、`max.cells.per.ident` 等额外参数会传给 `FindMarkers`。
+
 ## 参数
 
 ### 必需参数

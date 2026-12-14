@@ -35,6 +35,7 @@ def runCASSIA_pipeline(
     conversation_history_mode: str = "final",
     ranking_method: str = "avg_log2FC",
     ascending: bool = None,
+    marker_filters: Optional[dict] = None,
     report_style: str = "per_iteration",
     validator_involvement: str = "v1",
     output_dir: str = None,
@@ -73,8 +74,11 @@ def runCASSIA_pipeline(
         merge_model (str, optional): Override merge model. If None, uses overall_provider's default.
         merge_provider (str, optional): Override provider for merging only.
         conversation_history_mode (str): Mode for extracting conversation history ("full", "final", or "none")
-        ranking_method (str): Method to rank genes ('avg_log2FC', 'p_val_adj', 'pct_diff', 'Score')
+        ranking_method (str): Method to rank genes ('avg_log2FC', 'p_val_adj', 'pct_diff', 'Score',
+            'logfc_pval', 'rank_product', 'specificity', 'auc'); see runCASSIA_batch.
         ascending (bool): Sort direction (None uses default for each method)
+        marker_filters (dict, optional): Filters applied before ranking, e.g.
+            {'max_p_val_adj': 0.05, 'min_log2fc': 0.25, 'min_pct': 0.1}; see runCASSIA_batch.
         report_style (str): Style of report generation ("per_iteration" or "total_summary")
         validator_involvement (str): Validator involvement level
         output_dir (str): Directory where the output folder will be created. If None, uses current working directory.
@@ -266,6 +270,7 @@ def runCASSIA_pipeline(
         max_retries=max_retries,
         ranking_method=ranking_method,
         ascending=ascending,
+        marker_filters=marker_filters,
         validator_involvement=validator_involvement,
         validate_api_key_before_start=validate_api_keys_before_start,
         auto_convert_ids=auto_convert_ids,

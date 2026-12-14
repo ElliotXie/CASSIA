@@ -93,6 +93,23 @@ AGENT_BACKENDS: Dict[str, AgentBackend] = {
         description="Run OpenCode in non-interactive mode without external plugins.",
         docs_url="https://opencode.ai/docs/cli/",
     ),
+    "devin-cli": AgentBackend(
+        name="devin-cli",
+        executable="devin",
+        # The prompt goes in a file: avoids argv length limits on Windows and
+        # keeps marker lists out of the process list. "auto" permission mode
+        # only auto-approves read-only tools; workspace trust is skipped because
+        # print mode cannot show the trust prompt inside a fresh run folder.
+        argv_template=(
+            "devin",
+            "-p",
+            "--prompt-file", "{prompt_file}",
+            "--permission-mode", "auto",
+            "--respect-workspace-trust", "false",
+        ),
+        description="Run Devin CLI in non-interactive print mode (prompt via file).",
+        docs_url="https://docs.devin.ai/",
+    ),
 }
 
 
@@ -189,11 +206,11 @@ def render_shell_command(
 
 
 class AgentCLIBackend:
-    """Execute CASSIA prompts through Claude Code, Codex CLI, Cursor Agent, or shell."""
+    """Execute CASSIA prompts through Claude Code, Codex CLI, Cursor Agent, Devin, or shell."""
 
     # Backends whose CLI accepts an explicit ``--model <id>`` flag.
     _BACKENDS_SUPPORTING_MODEL_FLAG = frozenset(
-        {"cursor-agent", "codex-cli", "claude-cli", "opencode"}
+        {"cursor-agent", "codex-cli", "claude-cli", "opencode", "devin-cli"}
     )
     _BACKENDS_SUPPORTING_EFFORT_FLAG = frozenset({"codex-cli", "claude-cli"})
     _CODEX_REASONING_EFFORTS = frozenset({"minimal", "low", "medium", "high", "xhigh", "max"})
