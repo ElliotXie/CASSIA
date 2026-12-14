@@ -1,0 +1,7 @@
+include README.md
+include LICENSE
+recursive-include CASSIA/data *.csv *.json *.md
+include CASSIA/cli/AGENT_GUIDE.md
+recursive-include CASSIA/cli/agent *.md *.R
+exclude CASSIA/LLM_evaluation_test.py
+exclude CASSIA/run_full_test.py

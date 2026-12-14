@@ -1,4 +1,22 @@
-from setuptools import setup, find_packages
+from setuptools import find_packages, setup
+from setuptools.command.build_py import build_py as _build_py
+
+
+class BuildPyExcludingPrivateModules(_build_py):
+    """Keep local benchmark helpers out of public Python distributions."""
+
+    _private_modules = {
+        ("CASSIA", "LLM_evaluation_test"),
+        ("CASSIA", "run_full_test"),
+    }
+
+    def find_package_modules(self, package, package_dir):
+        # build_py collects modules per package here when packages= is used.
+        return [
+            module
+            for module in super().find_package_modules(package, package_dir)
+            if (module[0], module[1]) not in self._private_modules
+        ]
 
 setup(
     name="CASSIA",
@@ -15,6 +33,8 @@ setup(
         ],
     },
     include_package_data=True,  # This tells setuptools to include package_data
+    cmdclass={"build_py": BuildPyExcludingPrivateModules},
+    zip_safe=False,
     install_requires=[
         "numpy>=1.21.0",
         "pandas>=1.3.0",
@@ -36,11 +56,12 @@ setup(
     long_description=open("README.md").read(),
     long_description_content_type="text/markdown",
     url="https://github.com/elliotxe/CASSIA",
+    license="MIT",
+    license_files=["LICENSE"],
     classifiers=[
         "Development Status :: 3 - Alpha",
         "Intended Audience :: Science/Research",
         "Topic :: Scientific/Engineering :: Bio-Informatics",
-        "License :: OSI Approved :: MIT License",
         "Programming Language :: Python :: 3",
         "Programming Language :: Python :: 3.9",
         "Programming Language :: Python :: 3.10",

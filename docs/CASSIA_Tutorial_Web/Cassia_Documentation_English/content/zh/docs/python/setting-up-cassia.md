@@ -43,6 +43,16 @@ cassia annotate \
   --species human \
   --out runs/brain_dsh
 
+# 加入原版 CASSIA coupling validator 和 revision 循环
+cassia annotate \
+  --input markers.csv \
+  --backend cursor-agent \
+  --model composer-2.5 \
+  --mode validated \
+  --prompt-version v1 \
+  --tissue brain \
+  --out runs/brain_validated
+
 cassia boost query \
   --markers raw_findallmarkers.csv \
   --cluster 3 \
@@ -54,11 +64,27 @@ cassia boost run \
   --cluster 3 \
   --backend codex-cli
 
+# 将原版 CASSIA annotation reasoning 与主动 full-marker query 融合为一次主注释
+cassia annotate \
+  --input raw_findallmarkers.csv \
+  --cluster 3 \
+  --major-cluster-info "human brain" \
+  --mode fused-boost \
+  --backend cursor-agent \
+  --model composer-2.5 \
+  --out runs/brain_fused
+
 cassia boost auto \
   --run runs/brain_codex \
   --markers raw_findallmarkers.csv \
   --backend codex-cli \
   --max-clusters 5
+
+cassia boost auto \
+  --run runs/brain_codex \
+  --markers raw_findallmarkers.csv \
+  --backend codex-cli \
+  --clusters 3,7,12
 
 cassia subcluster run \
   --markers cd8_subcluster_markers.csv \
@@ -72,11 +98,24 @@ cassia consensus \
 ```
 
 agent CLI backend 不需要 CASSIA API key；它会复用本机工具自己的登录状态。API backend
-仍然使用下面介绍的 API key。`cassia examples` 会生成一个可直接运行的 mini project，
+仍然使用下面介绍的 API key。agent annotation 默认使用 `--mode one-shot`；指定
+`--mode validated` 后，会运行原版 CASSIA coupling validator，最多进行三次
+annotation/validation attempt（第一次回答加最多两次 revision）。`--prompt-version v1`
+使用基于原版 CASSIA 的 annotation prompt，`v2` 是
+精简版 CLI prompt。最终 JSON 由纯代码提取，不会额外调用 LLM formatter。
+`cassia annotate --mode fused-boost` 不读取之前的 one-shot annotation，而是在同一个
+session 中将原版 CASSIA annotation reasoning 与主动 full-marker query 融合起来。
+gene query 默认不设数量上限；只有显式指定 `--max-genes-per-round` 时才会限制。
+每种 agent annotation mode 完成后都会在同一次运行中写出结构化 JSON，以及由纯代码生成的
+Markdown/HTML report。所有模式共享带版本号的 `cassia.annotation.v1` 核心字段；
+Fused Boost 同时保留额外的 `final_*`、marker query 和 evidence 字段。
+`cassia report RUN_DIR` 可以只读取已有 artifact 重建两种 report，不调用 LLM。
+旧的 `--workflow` 参数继续作为 `--mode` 的兼容别名。
+`cassia examples` 会生成一个可直接运行的 mini project，
 里面包含 marker table、consensus 输入、shell 脚本和离线 toy agent。`cassia validate`
 会在 annotation 前检查 marker CSV 结构、自动识别到的列、ranking column 和每个
 cluster 准备出的 marker 数量。`cassia boost auto` 会自动优先处理低置信度、疑似混合
-或证据不明确的 cluster，并在 `RUN/boost/_auto` 下生成汇总 CSV/HTML 报告。`cassia
+或证据不明确的 cluster，并在 `RUN/boost/_auto` 下生成汇总 CSV/HTML 报告；也可以用 `--clusters 3,7,12` 直接指定要 boost 的 cluster。`cassia
 subcluster run` 会读取某个 parent cluster 内部的 subcluster marker table，输出
 subcluster 注释 CSV/HTML 报告。`cassia consensus` 会对多个 CASSIA summary/subcluster
 CSV 做本地确定性投票，并生成 CSV/HTML consensus 报告，不调用 LLM。

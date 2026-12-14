@@ -18,6 +18,7 @@
   "docs": {
     "introduction": "简介",
     "settingUpCassia": "安装配置",
+    "cassiaCLI": "CASSIA CLI 与 Agent 模式",
     "fastMode": "快速模式",
     "singleClusterAnalysis": "单细胞簇分析",
     "batchProcessing": "批量处理",

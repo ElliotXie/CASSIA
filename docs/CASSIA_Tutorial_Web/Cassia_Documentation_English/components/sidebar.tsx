@@ -19,6 +19,7 @@ const chapters = [
     items: [
       { titleKey: "introduction", slug: "introduction" },
       { titleKey: "settingUpCassia", slug: "setting-up-cassia" },
+      { titleKey: "cassiaCLI", slug: "cassia-cli", pythonOnly: true },
     ],
   },
   {
@@ -223,7 +224,9 @@ export function Sidebar() {
                   {getSectionTitle(section.titleKey)}
                 </div>
                 <ul className="space-y-1">
-                  {section.items.map((chapter) => (
+                  {section.items
+                    .filter((chapter) => !("pythonOnly" in chapter && chapter.pythonOnly) || currentProgLang === "python")
+                    .map((chapter) => (
                     <li key={chapter.slug}>
                       <Link
                         href={getNavHref(isVignettePath ? "vignette" : "docs", chapter.slug)}

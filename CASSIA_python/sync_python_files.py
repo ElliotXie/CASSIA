@@ -220,12 +220,14 @@ def verify_sync():
         "engine/tools_function.py",
         "engine/main_function_code.py",
         "agents/annotation_boost/annotation_boost.py",
+        "agents/annotation_boost/fused_annotation_boost.py",
         "agents/merging/merging_annotation.py",
         "agents/uncertainty/Uncertainty_quantification.py",
         "agents/subclustering/subclustering.py",
         "evaluation/scoring.py",
         "pipeline/pipeline.py",
         "reports/generate_reports.py",
+        "reports/fused_boost_report.py",
     ]
 
     all_good = True

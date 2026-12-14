@@ -44,6 +44,18 @@ Test/*
 !Test/27_reference_subtype/*.py
 !Test/28_cli/
 !Test/28_cli/*.py
+!Test/31_fused_annotationboost/
+!Test/31_fused_annotationboost/*.py
+!Test/31_fused_annotationboost/*.R
+!Test/32_scored_report/
+!Test/32_scored_report/*.py
+!Test/32_scored_report/*.R
+!Test/34_multi_cluster_boost/
+!Test/34_multi_cluster_boost/*.py
+!Test/34_multi_cluster_boost/*.R
+!Test/35_marker_ranking_and_hierarchy/
+!Test/35_marker_ranking_and_hierarchy/*.py
+!Test/35_marker_ranking_and_hierarchy/*.R
 
 # Social media content folder
 Social/
@@ -87,3 +99,18 @@ CASSIA_R/inst/python/CASSIA/agents/reference_agent/macrophage_test/
 Benchmark/reference_subtype/results/
 Benchmark/reference_subtype/.openrouter_key
 Benchmark/reference_subtype/source_data/
+
+# Reference agent benchmark — run outputs, secrets, and large source data
+# (suite-agnostic globs survive reorganization under suites/)
+Benchmark/reference_agent/**/results/
+Benchmark/reference_agent/**/.openrouter_key
+Benchmark/reference_agent/**/source_data/
+Benchmark/reference_agent/**/papers/downloads/
+Benchmark/reference_agent/**/papers/downloads_*/
+
+# Core runCASSIA_batch benchmark run outputs
+Benchmark/core_run_cassia_batch/results/
+Benchmark/core_run_cassia_batch/.openrouter_key
+
+# Internal layered-marker benchmark (kept local, not published)
+Benchmark/layered_markers/

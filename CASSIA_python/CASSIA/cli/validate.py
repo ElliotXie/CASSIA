@@ -47,7 +47,7 @@ GENE_COLUMN_CANDIDATES = [
 
 SEURAT_REQUIRED_COLUMNS = ["cluster", "gene", "avg_log2FC", "p_val_adj", "pct.1", "pct.2"]
 SCANPY_REQUIRED_COLUMNS = ["group", "names", "logfoldchanges", "pvals_adj"]
-VALID_RANKING_METHODS = ["avg_log2FC", "p_val_adj", "pct_diff", "Score"]
+VALID_RANKING_METHODS = ["avg_log2FC", "p_val_adj", "pct_diff", "Score", "logfc_pval", "rank_product", "specificity", "auc"]
 
 
 def _column_map(columns: Sequence[str]) -> Dict[str, str]:

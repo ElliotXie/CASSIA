@@ -18,6 +18,7 @@
   "docs": {
     "introduction": "Introduction",
     "settingUpCassia": "Setting Up CASSIA",
+    "cassiaCLI": "CASSIA CLI and Agent Mode",
     "fastMode": "Fast Mode",
     "singleClusterAnalysis": "Single Cluster Analysis",
     "batchProcessing": "Batch Processing",

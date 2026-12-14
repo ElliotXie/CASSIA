@@ -49,7 +49,7 @@ except ImportError:
 # Valid values for enumerated parameters
 VALID_PROVIDERS = {"openai", "anthropic", "openrouter"}
 VALID_MODEL_TIERS = {"best", "balanced", "fast", "recommended"}
-VALID_RANKING_METHODS = {"avg_log2FC", "p_val_adj", "pct_diff", "Score"}
+VALID_RANKING_METHODS = {"avg_log2FC", "p_val_adj", "pct_diff", "Score", "logfc_pval", "rank_product", "specificity", "auc"}
 VALID_VALIDATOR_INVOLVEMENTS = {"v0", "v1"}
 
 # Gene ID patterns for detection

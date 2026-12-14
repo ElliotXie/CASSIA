@@ -92,6 +92,7 @@ on stdin. DSH picks its model from the profile config
 
 ```bash
 cassia doctor
+cassia guide
 cassia backends list
 cassia examples --out cassia_example
 cassia validate markers.csv
@@ -155,7 +156,10 @@ cassia judge \
 ```
 
 Agent CLI backends reuse the local tool's own authentication, so they do not
-require CASSIA API keys. `one-shot` is the fast baseline; `validated` adds the
+require CASSIA API keys. `cassia examples` creates a runnable mini project with
+marker tables, consensus inputs, shell scripts, and an offline toy agent.
+`cassia guide` prints a packaged operating guide that can be read directly by
+Codex, Claude, or Cursor before it starts a CASSIA run. `one-shot` is the fast baseline; `validated` adds the
 CASSIA validator/revision loop; `fused-boost` performs primary annotation with
 active queries against a full target-vs-rest marker table. The Fused Boost
 default is `v2-compact`, selected by a paired 392-case benchmark; use

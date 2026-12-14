@@ -224,6 +224,32 @@ def render_shell_command(
     return command_template.format(**quoted_values)
 
 
+def render_shell_argv(
+    command_template: str,
+    prompt: str,
+    prompt_file: Path,
+    context: Mapping[str, object],
+) -> Sequence[str]:
+    """Render a simple command template as argv on Windows, without a shell."""
+    values = {
+        "prompt": prompt,
+        "prompt_file": str(prompt_file),
+        "input": str(context.get("input", "")),
+        "out": str(context.get("out", "")),
+        "cluster": str(context.get("cluster", "")),
+        "agent_output_file": str(context.get("agent_output_file", "")),
+    }
+    values.update({f"{key}_raw": value for key, value in values.items()})
+    tokens = shlex.split(command_template, posix=False)
+    if any(token in {"|", "&", "&&", ">", ">>", "<", ";"} for token in tokens):
+        raise ValueError("Windows shell backend requires a direct executable command template")
+    return [
+        (token[1:-1] if len(token) >= 2 and token[0] == token[-1]
+         and token[0] in {"'", '"'} else token).format(**values)
+        for token in tokens
+    ]
+
+
 class AgentCLIBackend:
     """Execute CASSIA prompts through Claude Code, Codex CLI, Cursor Agent, OpenCode, Devin, DSH, or shell."""
 
@@ -288,16 +314,21 @@ class AgentCLIBackend:
         """Run one prompt and return stdout."""
         self.last_run_metadata = {}
         if self.command_template:
-            command = render_shell_command(self.command_template, prompt, prompt_file, context)
-            completed = subprocess.run(
-                command,
-                cwd=str(cwd),
-                shell=True,
-                text=True,
-                capture_output=True,
-                timeout=self.timeout_seconds,
-            )
-            display_command = command
+            if os.name == "nt":
+                argv = render_shell_argv(self.command_template, prompt, prompt_file, context)
+                completed = subprocess.run(
+                    argv, cwd=str(cwd), text=True, capture_output=True,
+                    timeout=self.timeout_seconds,
+                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                )
+                display_command = subprocess.list2cmdline(argv)
+            else:
+                command = render_shell_command(self.command_template, prompt, prompt_file, context)
+                completed = subprocess.run(
+                    command, cwd=str(cwd), shell=True, text=True,
+                    capture_output=True, timeout=self.timeout_seconds,
+                )
+                display_command = command
         else:
             backend = AGENT_BACKENDS[self.name]
             if not backend.available:
@@ -328,6 +359,7 @@ class AgentCLIBackend:
                 input=stdin_input,
                 capture_output=True,
                 timeout=self.timeout_seconds,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             )
             display_command = " ".join(shlex.quote(part) for part in argv)
 

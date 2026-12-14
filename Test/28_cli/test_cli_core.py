@@ -270,15 +270,40 @@ def test_cli_examples_generates_runnable_project(tmp_dir):
     env["PYTHONPATH"] = str(Path(__file__).parent.parent.parent / "CASSIA_python")
     env["CASSIA_CMD"] = f"{sys.executable} -m CASSIA.cli"
     env["PYTHON_BIN"] = sys.executable
-    completed = subprocess.run(
-        ["bash", "run_offline.sh"],
-        cwd=str(out_dir),
-        env=env,
-        text=True,
-        capture_output=True,
-        timeout=120,
-    )
-    assert completed.returncode == 0, completed.stderr or completed.stdout
+    if os.name == "nt":
+        toy_agent = f'"{sys.executable}" "{out_dir / "toy_agent.py"}" {{prompt_file}}'
+        commands = [
+            ["validate", str(out_dir / "markers.csv")],
+            ["validate", str(out_dir / "raw_markers.csv"), "--celltype-column", "cluster",
+             "--gene-column", "gene", "--n-genes", "5"],
+            ["annotate", "--input", str(out_dir / "markers.csv"), "--backend", "shell",
+             "--command-template", toy_agent, "--tissue", "blood", "--species", "human",
+             "--out", str(out_dir / "runs" / "offline_annotation")],
+            ["boost", "query", "--markers", str(out_dir / "raw_markers.csv"),
+             "--cluster", "T_cell", "--genes", "CD3D,TRAC,NKG7"],
+            ["boost", "auto", "--run", str(out_dir / "runs" / "offline_annotation"),
+             "--markers", str(out_dir / "raw_markers.csv"), "--backend", "shell",
+             "--plan-only", "--max-clusters", "2"],
+            ["subcluster", "run", "--markers", str(out_dir / "subcluster_markers.csv"),
+             "--major-cluster-info", "CD8 T cell in blood", "--backend", "shell",
+             "--command-template", toy_agent,
+             "--out", str(out_dir / "runs" / "offline_subcluster")],
+            ["consensus", "--inputs", str(out_dir / "consensus_inputs" / "codex"),
+             str(out_dir / "consensus_inputs" / "claude"),
+             "--out", str(out_dir / "runs" / "example_consensus.csv")],
+        ]
+        for argv in commands:
+            assert main(argv) == 0
+    else:
+        completed = subprocess.run(
+            ["bash", "run_offline.sh"],
+            cwd=str(out_dir),
+            env=env,
+            text=True,
+            capture_output=True,
+            timeout=120,
+        )
+        assert completed.returncode == 0, completed.stderr or completed.stdout
     assert (out_dir / "runs" / "offline_annotation" / "summary.csv").exists()
     assert (out_dir / "runs" / "offline_subcluster" / "subcluster_results.csv").exists()
     assert (out_dir / "runs" / "example_consensus.csv").exists()

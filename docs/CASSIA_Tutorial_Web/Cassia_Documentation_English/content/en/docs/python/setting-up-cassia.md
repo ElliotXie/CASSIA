@@ -44,6 +44,16 @@ cassia annotate \
   --species human \
   --out runs/brain_dsh
 
+# Add the original CASSIA coupling validator/revision loop
+cassia annotate \
+  --input markers.csv \
+  --backend cursor-agent \
+  --model composer-2.5 \
+  --mode validated \
+  --prompt-version v1 \
+  --tissue brain \
+  --out runs/brain_validated
+
 cassia boost query \
   --markers raw_findallmarkers.csv \
   --cluster 3 \
@@ -55,11 +65,27 @@ cassia boost run \
   --cluster 3 \
   --backend codex-cli
 
+# Primary annotation fused with active full-marker queries
+cassia annotate \
+  --input raw_findallmarkers.csv \
+  --cluster 3 \
+  --major-cluster-info "human brain" \
+  --mode fused-boost \
+  --backend cursor-agent \
+  --model composer-2.5 \
+  --out runs/brain_fused
+
 cassia boost auto \
   --run runs/brain_codex \
   --markers raw_findallmarkers.csv \
   --backend codex-cli \
   --max-clusters 5
+
+cassia boost auto \
+  --run runs/brain_codex \
+  --markers raw_findallmarkers.csv \
+  --backend codex-cli \
+  --clusters 3,7,12
 
 cassia subcluster run \
   --markers cd8_subcluster_markers.csv \
@@ -74,11 +100,27 @@ cassia consensus \
 
 Agent CLI backends do not require CASSIA API keys; they reuse the local tool's
 own authentication. API-backed CLI runs still use the same keys described below.
+Agent annotation defaults to `--mode one-shot`. Select `--mode validated`
+to run the original CASSIA coupling validator for up to three annotation/
+validation attempts (the initial answer plus at most two revisions).
+Prompt `v1` is based on the original CASSIA annotation prompt; `v2` is the concise
+CLI prompt. Final JSON extraction is deterministic code and does not make a
+separate formatter call. `cassia annotate --mode fused-boost` does not read a
+prior one-shot annotation: it combines the original CASSIA annotation reasoning
+with active full-marker queries in one session. Gene requests have no default cap;
+`--max-genes-per-round` is an optional explicit limit.
+Each completed agent annotation mode writes structured JSON and deterministic
+Markdown/HTML reports in the same run. The versioned `cassia.annotation.v1`
+core fields are shared across modes, while Fused Boost retains its additional
+`final_*`, marker-query, and evidence fields. `cassia report RUN_DIR` rebuilds
+both reports entirely from saved artifacts without an LLM call. The legacy
+`--workflow` option remains available as an alias for `--mode`.
 `cassia examples` creates a runnable mini project with marker tables, consensus
 inputs, shell scripts, and an offline toy agent. `cassia validate` checks marker
 CSV structure, inferred columns, ranking columns, and prepared marker counts
 before annotation. `cassia boost auto` prioritizes low-confidence, mixed, or
-ambiguous clusters and writes aggregate CSV/HTML reports under `RUN/boost/_auto`.
+ambiguous clusters and writes aggregate CSV/HTML reports under `RUN/boost/_auto`;
+use `--clusters 3,7,12` to boost an explicit list of clusters instead.
 `cassia subcluster run` annotates subclusters inside one parent cluster from a
 subcluster marker table and writes CSV/HTML reports in the requested output
 directory. `cassia consensus` votes across multiple CASSIA summary/subcluster
