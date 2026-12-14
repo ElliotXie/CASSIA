@@ -58,6 +58,7 @@ from CASSIA.cli.result_schema import (
 
 @pytest.fixture
 def tmp_dir(tmp_path):
+    """Match the temporary Path used by this module's standalone runner."""
     return tmp_path
 
 

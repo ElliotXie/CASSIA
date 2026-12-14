@@ -156,23 +156,34 @@ cassia judge \
 ```
 
 Agent CLI backends reuse the local tool's own authentication, so they do not
-require CASSIA API keys. `cassia examples` creates a runnable mini project with
-marker tables, consensus inputs, shell scripts, and an offline toy agent.
-`cassia guide` prints a packaged operating guide that can be read directly by
-Codex, Claude, or Cursor before it starts a CASSIA run. `one-shot` is the fast baseline; `validated` adds the
-CASSIA validator/revision loop; `fused-boost` performs primary annotation with
-active queries against a full target-vs-rest marker table. The Fused Boost
-default is `v2-compact`, selected by a paired 392-case benchmark; use
+require CASSIA API keys. `one-shot` is the fast baseline; `validated` adds the
+original CASSIA validator/revision loop (up to three annotation/validation
+attempts: the initial answer plus at most two revisions); `fused-boost` performs
+primary annotation with active queries against a full target-vs-rest marker
+table, without reading a prior annotation. Gene requests are unlimited by
+default; set `--max-genes-per-round` only when an explicit cap is desired. The
+Fused Boost default is `v2-compact`, selected by a paired 392-case benchmark; use
 `--fused-prompt-version v2` to reproduce the legacy prompt.
+`--prompt-version v1` uses the original CASSIA-based annotation prompt, while
+`v2` selects the concise CLI prompt. The CLI extracts the final JSON with code;
+it does not add a separate LLM formatter call. Every completed agent annotation
+mode writes structured JSON plus deterministic Markdown/HTML reports in the same
+run, using the versioned `cassia.annotation.v1` core fields (Fused Boost also
+keeps its `final_*`, checked-gene, and evidence fields). `cassia report RUN_DIR`
+rebuilds both reports from saved artifacts without an LLM call.
 
 `cassia examples` creates a runnable mini project with marker tables, consensus
 inputs, shell scripts, and an offline toy agent. `cassia validate` checks marker
-CSV structure and ranking columns before annotation. `cassia guide` prints a
-packaged operating guide for coding agents. `cassia boost auto` prioritizes
-low-confidence, mixed, or ambiguous clusters. `cassia subcluster run` annotates
-subclusters inside one parent population. `cassia consensus` combines multiple
-saved runs deterministically, and `cassia judge` provides a blinded,
-top-1-first stable evaluation protocol.
+CSV structure, inferred columns, ranking columns, and prepared marker counts
+before annotation. `cassia guide` prints a packaged operating guide that Codex,
+Claude, Cursor, or another coding agent can read before it starts a CASSIA run.
+`cassia boost auto` prioritizes low-confidence, mixed, or ambiguous clusters (or
+boosts an explicit list with `--clusters 3,7,12`) and writes aggregate CSV/HTML
+reports under `RUN/boost/_auto`. `cassia subcluster run` annotates subclusters
+inside one parent population and writes CSV/HTML reports. `cassia consensus`
+combines multiple saved runs deterministically into CSV/HTML consensus reports
+without calling an LLM, and `cassia judge` provides a blinded, top-1-first
+stable evaluation protocol.
 
 For integrated Seurat clustering and annotation, `cassia agent` uses
 short-lived, transactional R commands by default. The coding agent queries
