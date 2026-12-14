@@ -19,11 +19,15 @@ compute_subcluster_marker_sets(
   tie_correct = FALSE,
   expression_threshold = 0,
   min_log2fc = 0.25,
-  max_p_val_adj = NULL
+  max_p_val_adj = 0.05,
+  rank_by = "avg_log2FC",
+  min_pct = 0.1
 )
 }
 \arguments{
-\item{data}{AnnData object from reticulate or path to a .h5ad file.}
+\item{data}{A Seurat object, an AnnData object from reticulate, or a path to a .h5ad file.
+Seurat objects are handled in R with \code{Seurat::FindMarkers} (see
+\code{compute_subcluster_marker_sets_seurat}).}
 
 \item{parent_col}{Observation column containing broad parent labels.}
 
@@ -52,7 +56,12 @@ compute_subcluster_marker_sets(
 
 \item{min_log2fc}{Optional minimum avg_log2FC filter.}
 
-\item{max_p_val_adj}{Optional maximum adjusted p-value filter.}
+\item{max_p_val_adj}{Maximum adjusted p-value kept (default: 0.05; NULL for none).}
+
+\item{rank_by}{Gene ordering after filtering: "avg_log2FC" (default),
+"logfc_pval", "p_val_adj", "pct_diff", or "score" (scanpy's own order; AnnData only).}
+
+\item{min_pct}{Minimum fraction of target cells expressing the gene (default: 0.1).}
 }
 \value{
 A Python dictionary converted by reticulate. It contains marker

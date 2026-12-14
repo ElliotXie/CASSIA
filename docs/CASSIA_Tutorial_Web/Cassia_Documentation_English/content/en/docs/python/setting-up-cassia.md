@@ -18,7 +18,7 @@ import CASSIA
 
 The Python package also installs a `cassia` command for agent-native workflows.
 It can run through the standard CASSIA API providers or through local agent CLIs
-such as Claude Code, Codex CLI, Cursor Agent, OpenCode, DeepSeek Harness (DSH),
+such as Claude Code, Codex CLI, Cursor Agent, OpenCode, Devin CLI, DeepSeek Harness (DSH),
 or a custom shell command.
 See [CASSIA CLI and Agent Subscription Mode](./cassia-cli) for every backend,
 mode, output file and the DSH setup.

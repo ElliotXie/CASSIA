@@ -70,7 +70,7 @@ cassia examples --out cassia_example
 ```
 
 安装后的 CLI 同时支持 API 后端，以及本地 Codex、Claude Code、Cursor、
-OpenCode、DeepSeek Harness（DSH，`--backend dsh-cli`）或自定义 shell agent。运行 `cassia help` 可查看 one-shot、validated、
+OpenCode、Devin、DeepSeek Harness（DSH，`--backend dsh-cli`）或自定义 shell agent。运行 `cassia help` 可查看 one-shot、validated、
 Fused Boost、subcluster、consensus、稳定 Judge 和可选 Seurat agent 工作流。
 详见 [Python CLI 指南](../CASSIA_python/README.md#cli-quick-start) 与
 [发布 benchmark 快照](../Benchmark/cli_release/README.md)。

@@ -85,6 +85,64 @@ cd8_markers <- cd8_markers %>% filter(p_val_adj < 0.05)
 write.csv(cd8_markers, "cd8_subcluster_markers.csv")
 ```
 
+### Layered Marker Sets for Subclusters
+
+Markers computed only inside the parent population (subcluster vs its siblings) show what separates the subtypes, but they lose the shared lineage markers. If you subcluster neurons and compare neurons only with neurons, the neuron markers themselves disappear. CASSIA can compute three marker lists per subcluster and give all of them to the model:
+
+| Layer | Comparison | What it shows |
+|-------|------------|---------------|
+| `target_vs_background` | subcluster vs cells **outside** the parent, sibling subclusters excluded | lineage identity ("this is a T cell") |
+| `local` | subcluster vs its **sibling** subclusters inside the parent | subtype ("which T cell") |
+| `global_relabel` | subcluster vs **all other** cells | final-label markers |
+
+These functions work directly on a Seurat object (using `Seurat::FindMarkers`). They also accept an AnnData object or `.h5ad` path, in which case the Python/scanpy implementation is used. Put the subcluster labels back into the full object's metadata first.
+
+For one parent population:
+
+```r
+sets <- compute_subcluster_marker_sets(
+  seurat_obj,
+  parent_col = "major_celltype",
+  parent_label = "T cell",
+  subcluster_col = "t_subcluster",
+  n_genes = 50
+)
+runCASSIA_subclusters(
+  marker = sets$combined_markers,
+  major_cluster_info = "T cell",
+  output_name = "t_subclusters_layered",
+  model = "anthropic/claude-sonnet-5.5",
+  provider = "openrouter"
+)
+```
+
+For a whole hierarchy with any number of levels (broadest first), `compute_hierarchical_marker_sets` runs this for every parent node. Child labels only need to be unique within their parent:
+
+```r
+hier <- compute_hierarchical_marker_sets(
+  seurat_obj,
+  level_cols = c("major", "minor", "subtype"),   # e.g. Immune > T > CD8 Tem
+  n_genes = 50,
+  output_dir = "hierarchical_markers",
+  max.cells.per.ident = 2000                      # passed to FindMarkers to speed up large objects
+)
+level2 <- hier$by_level[["2"]]                    # one row per level-2 node
+
+runCASSIA_batch(
+  marker = level2,
+  output_name = "subtype_annotation",
+  tissue = "colon",
+  species = "human",
+  marker_layers = c("target_vs_background", "local")   # optional; default uses every layer
+)
+```
+
+When `runCASSIA_batch` receives a layered table, each subcluster gets a merged marker list plus a labeled breakdown of the layers in the prompt. Top-level clusters have no parent, so they only get a cluster-vs-rest list (`global_relabel_markers`). An only child (a parent with a single child) has no `local` list, and its lineage list equals its global list, so it is annotated from that one list.
+
+By default the parent's name is **not** put in the prompt. On seven benchmark datasets the layered marker lists alone raised strict accuracy from 78% to 85% over flat markers; a correct parent name added about two more points, but a parent name taken from an earlier automatic annotation (often imprecise, e.g. calling a mixed lymphoid group "T cell") pulled subclusters toward it and erased most of the gain. Set `include_parent_name = TRUE` only when your parent labels are trusted, broad lineages ("T cell", "Myeloid"), never a subtype name. The CLI flag is `--include-parent-name`.
+
+Genes are filtered (log2FC ≥ 0.25, adjusted p ≤ 0.05, detected in ≥ 10% of the target cells) and then ordered by `rank_by`: `"avg_log2FC"` (default), `"logfc_pval"`, `"p_val_adj"` or `"pct_diff"`. Change the filters with `min_log2fc`, `max_p_val_adj` and `min_pct` (`None`/`NULL` turns one off). For Seurat objects, extra arguments such as `assay` or `max.cells.per.ident` are passed to `FindMarkers`.
+
 ## Parameters
 
 ### Required Parameters

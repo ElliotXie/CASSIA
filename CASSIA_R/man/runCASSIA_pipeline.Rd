@@ -31,7 +31,8 @@ runCASSIA_pipeline(
   validator_involvement = "v1",
   output_dir = NULL,
   validate_api_keys_before_start = TRUE,
-  n_genes = 50L
+  n_genes = 50L,
+  marker_filters = NULL
 )
 }
 \arguments{
@@ -79,7 +80,8 @@ Individual model parameters can override specific stages. (default: "openrouter"
 
 \item{report_style}{Style of report for annotation boost ("per_iteration" or "total_summary") (default: "per_iteration")}
 
-\item{ranking_method}{Method to rank genes ('avg_log2FC', 'p_val_adj', 'pct_diff', 'Score') (default: "avg_log2FC")}
+\item{ranking_method}{Method to rank genes ('avg_log2FC', 'p_val_adj', 'pct_diff', 'Score',
+'logfc_pval', 'rank_product', 'specificity', 'auc'); see \code{runCASSIA_batch} (default: "avg_log2FC")}
 
 \item{ascending}{Sort direction (NULL uses default for each method) (default: NULL)}
 
@@ -91,6 +93,8 @@ Individual model parameters can override specific stages. (default: "openrouter"
 Fails fast with clear error message if the key is invalid.}
 
 \item{n_genes}{Number of top genes to extract per cluster for annotation (default: 50)}
+
+\item{marker_filters}{Filters applied before ranking; see \code{runCASSIA_batch} (default: NULL)}
 }
 \value{
 None. Creates output files and generates reports.

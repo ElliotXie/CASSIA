@@ -138,12 +138,12 @@ except ImportError:
         from utils import safe_get, natural_sort_key, write_csv
 
 try:
-    from CASSIA.core.marker_utils import split_markers, get_top_markers, _validate_ranking_parameters, _prepare_ranking_column, _get_sort_direction
+    from CASSIA.core.marker_utils import split_markers, get_top_markers, _validate_ranking_parameters, _prepare_ranking_column, _get_sort_direction, is_layered_marker_table, _resolve_marker_layers, layered_marker_inputs
 except ImportError:
     try:
-        from ..core.marker_utils import split_markers, get_top_markers, _validate_ranking_parameters, _prepare_ranking_column, _get_sort_direction
+        from ..core.marker_utils import split_markers, get_top_markers, _validate_ranking_parameters, _prepare_ranking_column, _get_sort_direction, is_layered_marker_table, _resolve_marker_layers, layered_marker_inputs
     except ImportError:
-        from marker_utils import split_markers, get_top_markers, _validate_ranking_parameters, _prepare_ranking_column, _get_sort_direction
+        from marker_utils import split_markers, get_top_markers, _validate_ranking_parameters, _prepare_ranking_column, _get_sort_direction, is_layered_marker_table, _resolve_marker_layers, layered_marker_inputs
 
 try:
     from CASSIA.core.gene_id_converter import convert_dataframe_gene_ids
@@ -570,6 +570,9 @@ def runCASSIA_batch(
     max_retries=1,
     ranking_method="avg_log2FC",
     ascending=None,
+    marker_filters=None,
+    marker_layers=None,
+    include_parent_name=False,
     validator_involvement="v1",
     reasoning=None,
     # Reference parameters (NEW)
@@ -603,8 +606,24 @@ def runCASSIA_batch(
         max_workers (int): Maximum number of parallel workers
         provider (str): AI provider to use ('openai', 'anthropic', 'openrouter', or base URL)
         max_retries (int): Maximum number of retries for failed analyses
-        ranking_method (str): Method to rank genes ('avg_log2FC', 'p_val_adj', 'pct_diff', 'Score')
+        ranking_method (str): Method to rank genes. One of 'avg_log2FC' (default),
+            'p_val_adj', 'pct_diff', 'Score', 'logfc_pval' (avg_log2FC * -log10(p_val_adj)),
+            'rank_product' (mean rank of avg_log2FC, p_val_adj and pct_diff),
+            'specificity' (avg_log2FC down-weighted for genes that mark many clusters),
+            or 'auc' (needs an AUC column, e.g. from presto::wilcoxauc).
         ascending (bool): Sort direction (None uses default for each method)
+        marker_filters (dict): Filters applied before ranking. Keys: 'max_p_val_adj'
+            (default 0.05), 'min_log2fc' (default 0.25), 'min_pct' (default 0.1).
+            Set a key to None to switch that filter off, or pass False to rank all genes.
+        marker_layers (list): For layered marker tables (from compute_subcluster_marker_sets
+            or compute_hierarchical_marker_sets), which layers to use and in what order:
+            any of 'target_vs_background' (lineage), 'local' (subtype), 'global_relabel'.
+            Default: every layer present. Each cluster gets a merged marker list plus a
+            labeled breakdown of the layers in the prompt.
+        include_parent_name (bool): For layered marker tables, also name each
+            subcluster's parent population in the prompt (default: False). Turn on only
+            when the parent labels are trusted broad lineages; a wrong or overly specific
+            parent name pulls subclusters toward it.
         validator_involvement (str): Validator involvement level ('v1', 'v0', etc.)
         reasoning (str or dict): Optional reasoning effort for models that support it.
             Controls how much the model "thinks" before responding.
@@ -647,7 +666,9 @@ def runCASSIA_batch(
             additional_info=additional_info, celltype_column=celltype_column,
             gene_column_name=gene_column_name, max_workers=max_workers,
             provider=provider, max_retries=max_retries, ranking_method=ranking_method,
-            ascending=ascending, validator_involvement=validator_involvement,
+            ascending=ascending, marker_filters=marker_filters,
+            marker_layers=marker_layers, include_parent_name=include_parent_name,
+            validator_involvement=validator_involvement,
             reasoning=reasoning, use_reference=use_reference,
             reference_model=reference_model,
             reference_cell_type_hint=reference_cell_type_hint,
@@ -666,7 +687,8 @@ def _runCASSIA_batch_inner(
     model=None, temperature=None, tissue="lung", species="human",
     additional_info=None, celltype_column=None, gene_column_name=None,
     max_workers=10, provider="openrouter", max_retries=1,
-    ranking_method="avg_log2FC", ascending=None, validator_involvement="v1",
+    ranking_method="avg_log2FC", ascending=None, marker_filters=None,
+    marker_layers=None, include_parent_name=False, validator_involvement="v1",
     reasoning=None, use_reference=False, reference_model=None,
     reference_cell_type_hint=None, verbose=True,
     validate_api_key_before_start=True, auto_convert_ids=True
@@ -772,12 +794,29 @@ def _runCASSIA_batch_inner(
                         return True
         return False
 
+    # Layered marker tables (several labeled marker lists per cluster) get a merged
+    # marker list plus a labeled per-layer breakdown in each cluster's prompt.
+    layered_context = {}
+    if is_layered_marker_table(df):
+        layers = _resolve_marker_layers(df, marker_layers)
+        cluster_col = celltype_column or ("cluster" if "cluster" in df.columns else df.columns[0])
+        print(f"Using layered marker table with layers: {', '.join(layers)}")
+        collapsed = []
+        for _, row in df.iterrows():
+            merged, context = layered_marker_inputs(
+                row, layers, n_genes=n_genes, include_parent_name=include_parent_name
+            )
+            layered_context[str(row[cluster_col])] = context
+            collapsed.append({"cluster": row[cluster_col], "markers": ",".join(merged)})
+        df = pd.DataFrame(collapsed, columns=["cluster", "markers"])
+        celltype_column, gene_column_name = "cluster", "markers"
     # Check if dataframe needs processing or is already pre-processed
-    if _is_preformatted_markers(df):
+    elif _is_preformatted_markers(df):
         print("Using input dataframe directly as it appears to be pre-processed (cell type + markers format)")
     else:
         print("Processing input dataframe to get top markers")
-        df = get_top_markers(df, n_genes=n_genes, ranking_method=ranking_method, ascending=ascending)
+        df = get_top_markers(df, n_genes=n_genes, ranking_method=ranking_method,
+                             ascending=ascending, marker_filters=marker_filters)
 
     # If celltype_column is not specified, use the first column
     if celltype_column is None:
@@ -894,13 +933,17 @@ def _runCASSIA_batch_inner(
         tracker.start_task(cell_type)
         for attempt in range(max_retries + 1):
             try:
+                cluster_info = additional_info
+                layer_text = layered_context.get(str(cell_type))
+                if layer_text:
+                    cluster_info = f"{additional_info}\n\n{layer_text}" if additional_info else layer_text
                 result, conversation_history, ref_info = runCASSIA(
                     model=model,
                     temperature=temperature,
                     marker_list=marker_list,
                     tissue=tissue,
                     species=species,
-                    additional_info=additional_info,
+                    additional_info=cluster_info,
                     provider=provider,
                     validator_involvement=validator_involvement,
                     reasoning=reasoning,

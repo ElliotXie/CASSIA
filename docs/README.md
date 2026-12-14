@@ -71,7 +71,7 @@ cassia examples --out cassia_example
 ```
 
 The installed CLI supports API backends and local Codex, Claude Code, Cursor,
-OpenCode, DeepSeek Harness (DSH, `--backend dsh-cli`), or custom-shell agents. Run `cassia help` to see one-shot, validated, Fused
+OpenCode, Devin, DeepSeek Harness (DSH, `--backend dsh-cli`), or custom-shell agents. Run `cassia help` to see one-shot, validated, Fused
 Boost, subcluster, consensus, stable Judge, and optional Seurat agent workflows.
 See the [Python CLI guide](../CASSIA_python/README.md#cli-quick-start) and the
 [release benchmark snapshot](../Benchmark/cli_release/README.md).

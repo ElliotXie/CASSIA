@@ -13,7 +13,13 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 import pandas as pd
 
 from CASSIA import __version__
-from CASSIA.core.marker_utils import get_top_markers, split_markers
+from CASSIA.core.marker_utils import (
+    _resolve_marker_layers,
+    get_top_markers,
+    is_layered_marker_table,
+    layered_marker_inputs,
+    split_markers,
+)
 from CASSIA.engine.main_function_code import (
     construct_prompt,
     final_annotation_system_v1,
@@ -31,6 +37,9 @@ class MarkerCluster:
 
     cluster_id: str
     markers: List[str]
+    # Per-cluster prompt context, e.g. the labeled lists of a layered
+    # (hierarchical DE) marker table. Appended to the run's additional info.
+    context: Optional[str] = None
 
 
 def utc_now() -> str:
@@ -73,12 +82,25 @@ def load_marker_clusters(
     ranking_method: str = "avg_log2FC",
     ascending: Optional[bool] = None,
     limit: Optional[int] = None,
+    marker_layers: Optional[List[str]] = None,
+    include_parent_name: bool = False,
 ) -> List[MarkerCluster]:
     """Load marker data and return one marker list per cluster."""
     df = pd.read_csv(input_path)
     unnamed_cols = [col for col in df.columns if str(col).startswith("Unnamed:")]
     if unnamed_cols:
         df = df.drop(columns=unnamed_cols)
+
+    if is_layered_marker_table(df):
+        layers = _resolve_marker_layers(df, marker_layers)
+        cluster_col = celltype_column or ("cluster" if "cluster" in df.columns else df.columns[0])
+        clusters = []
+        for _, row in df.iterrows():
+            merged, context = layered_marker_inputs(
+                row, layers, n_genes, include_parent_name=include_parent_name
+            )
+            clusters.append(MarkerCluster(str(row[cluster_col]), merged, context or None))
+        return clusters[:limit] if limit is not None else clusters
 
     if len(df.columns) < 2:
         raise ValueError("Marker input must have at least two columns")
@@ -249,6 +271,20 @@ def select_annotation_prompt(
     raise ValueError(f"Unknown annotation prompt version: {prompt_version}")
 
 
+_TRAILING_COMMA_RE = re.compile(r",(\s*[\]}])")
+
+
+def _loads_lenient(candidate: str) -> Any:
+    """json.loads that also accepts trailing commas (``["a", ]``), which agents emit."""
+    try:
+        return json.loads(candidate, strict=False)
+    except json.JSONDecodeError:
+        fixed = _TRAILING_COMMA_RE.sub(r"\1", candidate)
+        if fixed == candidate:
+            raise
+        return json.loads(fixed, strict=False)
+
+
 def extract_json_object(text: str) -> Dict[str, Any]:
     """Extract a valid JSON object from agent output.
 
@@ -283,7 +319,7 @@ def extract_json_object(text: str) -> Dict[str, Any]:
     fence_matches = re.findall(r"```(?:json)?\s*(\{.*?\})\s*```", stripped, flags=re.DOTALL)
     for candidate in fence_matches:
         try:
-            value = json.loads(candidate, strict=False)
+            value = _loads_lenient(candidate)
             if isinstance(value, dict):
                 candidates.append(value)
         except json.JSONDecodeError:
@@ -313,7 +349,7 @@ def extract_json_object(text: str) -> Dict[str, Any]:
                 if depth == 0:
                     candidate = stripped[start:idx + 1]
                     try:
-                        value = json.loads(candidate, strict=False)
+                        value = _loads_lenient(candidate)
                         if isinstance(value, dict):
                             candidates.append(value)
                     except json.JSONDecodeError:
@@ -566,6 +602,7 @@ def run_api_annotation(args: Any) -> int:
             ranking_method=args.ranking_method,
             ascending=args.ascending,
             limit=args.limit,
+            marker_layers=getattr(args, "marker_layers", None),
         )
         marker_input = pd.DataFrame(
             {
@@ -592,6 +629,8 @@ def run_api_annotation(args: Any) -> int:
             max_retries=args.max_retries,
             ranking_method=args.ranking_method,
             ascending=args.ascending,
+            marker_layers=getattr(args, "marker_layers", None),
+            include_parent_name=getattr(args, "include_parent_name", False),
             validator_involvement=args.validator_involvement,
             reasoning=args.reasoning,
             use_reference=args.use_reference,
@@ -640,10 +679,14 @@ def run_agent_annotation(args: Any) -> int:
         ranking_method=args.ranking_method,
         ascending=args.ascending,
         limit=args.limit,
+        marker_layers=getattr(args, "marker_layers", None),
+        include_parent_name=getattr(args, "include_parent_name", False),
     )
 
     results: Dict[str, Dict[str, Any]] = read_json(run_dir / "results.json", {})
     errors: List[Dict[str, Any]] = read_json(run_dir / "errors.json", [])
+    # clusters that failed earlier but have a result now (resumed retry) are no longer errors
+    errors = [e for e in errors if e.get("cluster_id") not in results]
     backend = AgentCLIBackend(
         args.backend,
         command_template=args.command_template,
@@ -660,12 +703,15 @@ def run_agent_annotation(args: Any) -> int:
         if args.resume and cluster.cluster_id in completed:
             continue
 
+        cluster_info = "\n\n".join(
+            part for part in (args.additional_info, cluster.context) if part and str(part).strip()
+        ) or None
         prompt = select_annotation_prompt(
             prompt_version=prompt_version,
             cluster=cluster,
             tissue=args.tissue,
             species=args.species,
-            additional_info=args.additional_info,
+            additional_info=cluster_info,
         )
         prompt_path = run_dir / "prompts" / f"{slugify(cluster.cluster_id)}.md"
         prompt_path.write_text(prompt, encoding="utf-8")
@@ -707,7 +753,7 @@ def run_agent_annotation(args: Any) -> int:
                     marker_list=cluster.markers,
                     tissue=args.tissue,
                     call_agent=call_stage,
-                    additional_info=args.additional_info,
+                    additional_info=cluster_info,
                     involvement=getattr(args, "validator_involvement", "v1"),
                     max_attempts=validation_max_attempts,
                     species=args.species,
@@ -745,6 +791,11 @@ def run_agent_annotation(args: Any) -> int:
             }
             write_json(run_dir / "results.json", results)
             write_summary_csv(run_dir, results)
+            if any(e.get("cluster_id") == cluster.cluster_id for e in errors):
+                # a resumed retry succeeded: drop the stale failure record
+                errors = [e for e in errors if e.get("cluster_id") != cluster.cluster_id]
+                write_json(run_dir / "errors.json", errors)
+                (run_dir / "errors" / f"{slugify(cluster.cluster_id)}.txt").unlink(missing_ok=True)
         except Exception as exc:
             error_record = {
                 "cluster_id": cluster.cluster_id,
@@ -752,6 +803,7 @@ def run_agent_annotation(args: Any) -> int:
                 "prompt_file": str(prompt_path),
                 "failed_at": utc_now(),
             }
+            errors = [e for e in errors if e.get("cluster_id") != cluster.cluster_id]
             errors.append(error_record)
             write_json(run_dir / "errors.json", errors)
             (run_dir / "errors" / f"{slugify(cluster.cluster_id)}.txt").write_text(

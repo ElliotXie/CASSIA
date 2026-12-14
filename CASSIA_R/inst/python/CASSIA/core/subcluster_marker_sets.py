@@ -75,6 +75,9 @@ def _ordered_subclusters(adata, parent_mask: np.ndarray, subcluster_col: str) ->
 def _matrix_and_var_names(adata, use_raw: Optional[bool], layer: Optional[str]):
     if use_raw and layer:
         raise ValueError("use_raw and layer cannot both be set")
+    if use_raw is None:
+        # Same default as scanpy.tl.rank_genes_groups: use .raw when present.
+        use_raw = adata.raw is not None and not layer
     if use_raw:
         if adata.raw is None:
             raise ValueError("use_raw=True was requested, but adata.raw is not available")
@@ -107,22 +110,40 @@ def _expression_stats(
 ) -> Dict[str, Dict[str, float]]:
     matrix, var_names = _matrix_and_var_names(adata, use_raw=use_raw, layer=layer)
     gene_to_index = {str(gene): idx for idx, gene in enumerate(var_names)}
-    stats: Dict[str, Dict[str, float]] = {}
+    present = [str(g) for g in genes if str(g) in gene_to_index]
+    if not present:
+        return {}
+    cols = [gene_to_index[g] for g in present]
 
-    for gene in genes:
-        idx = gene_to_index.get(str(gene))
-        if idx is None:
-            continue
-        expr = _column_vector(matrix, idx)
-        group_expr = expr[group_mask]
-        ref_expr = expr[reference_mask]
-        stats[str(gene)] = {
-            "pct.1": float(np.mean(group_expr > expression_threshold)) if len(group_expr) else np.nan,
-            "pct.2": float(np.mean(ref_expr > expression_threshold)) if len(ref_expr) else np.nan,
-            "mean.1": float(np.mean(group_expr)) if len(group_expr) else np.nan,
-            "mean.2": float(np.mean(ref_expr)) if len(ref_expr) else np.nan,
-        }
-    return stats
+    def _summaries(mask: np.ndarray):
+        if not mask.any():
+            nan = np.full(len(cols), np.nan)
+            return nan, nan
+        # Slice rows first, then the needed columns once: per-gene column
+        # slicing of a CSR matrix is very slow for large candidate pools.
+        sub = matrix[np.flatnonzero(mask)][:, cols]
+        if hasattr(sub, "toarray"):
+            sub = sub.tocsc() if hasattr(sub, "tocsc") else sub
+            n = sub.shape[0]
+            mean = np.asarray(sub.sum(axis=0)).reshape(-1) / n
+            if expression_threshold >= 0:
+                above = sub.copy()
+                above.data = (above.data > expression_threshold).astype(float)
+                pct = np.asarray(above.sum(axis=0)).reshape(-1) / n
+            else:
+                pct = np.mean(sub.toarray() > expression_threshold, axis=0)
+        else:
+            dense = np.asarray(sub, dtype=float)
+            mean = dense.mean(axis=0)
+            pct = (dense > expression_threshold).mean(axis=0)
+        return pct.astype(float), mean.astype(float)
+
+    pct1, mean1 = _summaries(group_mask)
+    pct2, mean2 = _summaries(reference_mask)
+    return {
+        gene: {"pct.1": float(pct1[i]), "pct.2": float(pct2[i]), "mean.1": float(mean1[i]), "mean.2": float(mean2[i])}
+        for i, gene in enumerate(present)
+    }
 
 
 def _normalize_rank_df(
@@ -157,17 +178,71 @@ def _normalize_rank_df(
     return work
 
 
+VALID_MARKER_RANK_BY = ("avg_log2FC", "score", "p_val_adj", "logfc_pval", "pct_diff")
+
+
+def _validate_rank_by(rank_by: str) -> str:
+    if rank_by not in VALID_MARKER_RANK_BY:
+        raise ValueError(f"rank_by must be one of {list(VALID_MARKER_RANK_BY)}, got {rank_by!r}")
+    return rank_by
+
+
+def _n_test_vars(adata, use_raw: Optional[bool], layer: Optional[str]) -> int:
+    _, var_names = _matrix_and_var_names(adata, use_raw=use_raw, layer=layer)
+    return len(var_names)
+
+
+def _candidate_pool(n_genes: int, rank_by: str, n_vars: int) -> int:
+    """How many genes to ask scanpy for before re-ranking.
+
+    Scanpy orders genes by its test statistic, which favours highly expressed
+    genes (ribosomal, HLA, B2M). Re-ranking by fold change needs a wider pool.
+    """
+    if rank_by == "score":
+        return min(n_genes, n_vars)
+    return min(max(n_genes * 10, 500), n_vars)
+
+
+def _sort_ranked(work: pd.DataFrame, rank_by: str) -> pd.DataFrame:
+    if rank_by == "score" or work.empty:
+        return work.sort_values(["mode", "subcluster", "rank"], kind="mergesort")
+    lfc = pd.to_numeric(work.get("avg_log2FC"), errors="coerce")
+    padj = pd.to_numeric(work.get("p_val_adj"), errors="coerce")
+    work = work.assign(_lfc=lfc.fillna(-np.inf), _padj=padj.fillna(1.0))
+    if rank_by == "avg_log2FC":
+        keys, asc = ["_lfc", "_padj"], [False, True]
+    elif rank_by == "p_val_adj":
+        keys, asc = ["_padj", "_lfc"], [True, False]
+    elif rank_by == "logfc_pval":
+        floor = np.nextafter(0, 1)
+        work["_key"] = work["_lfc"] * -np.log10(work["_padj"].clip(lower=floor))
+        keys, asc = ["_key", "_lfc"], [False, False]
+    else:  # pct_diff
+        work["_key"] = pd.to_numeric(work.get("pct.1"), errors="coerce") - pd.to_numeric(work.get("pct.2"), errors="coerce")
+        keys, asc = ["_key", "_lfc"], [False, False]
+    order = []
+    for _, grp in work.groupby(["mode", "subcluster"], sort=False, observed=True):
+        order.append(grp.sort_values(keys, ascending=asc, kind="mergesort", na_position="last"))
+    work = pd.concat(order) if order else work
+    return work.drop(columns=[c for c in ("_lfc", "_padj", "_key") if c in work.columns])
+
+
 def _apply_filters(
     df: pd.DataFrame,
     min_log2fc: Optional[float],
     max_p_val_adj: Optional[float],
     n_genes: int,
+    min_pct: Optional[float] = None,
+    rank_by: str = "score",
 ) -> pd.DataFrame:
     work = df.copy()
     if min_log2fc is not None and "avg_log2FC" in work.columns:
         work = work[pd.to_numeric(work["avg_log2FC"], errors="coerce") >= float(min_log2fc)]
     if max_p_val_adj is not None and "p_val_adj" in work.columns:
         work = work[pd.to_numeric(work["p_val_adj"], errors="coerce") <= float(max_p_val_adj)]
+    if min_pct is not None and "pct.1" in work.columns:
+        work = work[pd.to_numeric(work["pct.1"], errors="coerce") >= float(min_pct)]
+    work = _sort_ranked(work, rank_by)
     work = work.groupby(["mode", "subcluster"], sort=False, observed=True).head(n_genes).copy()
     work["rank"] = work.groupby(["mode", "subcluster"], sort=False, observed=True).cumcount() + 1
     return work.reset_index(drop=True)
@@ -195,7 +270,7 @@ def _rank_groups(
     if not groups:
         return pd.DataFrame()
 
-    adata.obs[groupby] = adata.obs[groupby].astype(str)
+    adata.obs[groupby] = adata.obs[groupby].astype(str).astype("category")
     sc.tl.rank_genes_groups(
         adata,
         groupby=groupby,
@@ -329,8 +404,10 @@ def compute_subcluster_marker_sets(
     tie_correct: bool = False,
     expression_threshold: float = 0.0,
     min_log2fc: Optional[float] = 0.25,
-    max_p_val_adj: Optional[float] = None,
+    max_p_val_adj: Optional[float] = 0.05,
     key_prefix: str = "cassia_subcluster_marker_sets",
+    rank_by: str = "avg_log2FC",
+    min_pct: Optional[float] = 0.1,
 ) -> Dict[str, Any]:
     """
     Compute three complementary marker views for subcluster annotation.
@@ -363,6 +440,18 @@ def compute_subcluster_marker_sets(
     min_log2fc
         Optional positive log2 fold-change filter. Defaults to 0.25 to keep
         upregulated markers and drop genes that only rank because of ties.
+    max_p_val_adj
+        Keep genes with adjusted p-value at or below this value (default 0.05;
+        ``None`` disables).
+    rank_by
+        How genes are ordered after filtering: ``"avg_log2FC"`` (default, same
+        as CASSIA's batch default), ``"logfc_pval"``, ``"p_val_adj"``,
+        ``"pct_diff"``, or ``"score"`` (scanpy's own statistic order, which
+        tends to favour highly expressed housekeeping genes such as ribosomal
+        proteins).
+    min_pct
+        Keep genes detected in at least this fraction of the target group
+        (default 0.1; ``None`` disables).
 
     Returns
     -------
@@ -374,7 +463,9 @@ def compute_subcluster_marker_sets(
         raise ValueError("n_genes must be a positive integer")
 
     modes = _validate_modes(modes)
+    rank_by = _validate_rank_by(rank_by)
     adata = _load_anndata(data)
+    pool = _candidate_pool(n_genes, rank_by, _n_test_vars(adata, use_raw, layer))
     parent_labels = _obs_labels(adata, parent_col)
     parent_mask = (parent_labels == str(parent_label)).to_numpy()
     if not parent_mask.any():
@@ -400,7 +491,7 @@ def compute_subcluster_marker_sets(
                 mode="local",
                 group_to_subcluster={group: group for group in local_groups},
                 comparison_by_group={group: f"{group} vs sibling subclusters inside {parent_label}" for group in local_groups},
-                n_genes=n_genes,
+                n_genes=pool,
                 method=method,
                 use_raw=use_raw,
                 layer=layer,
@@ -435,7 +526,7 @@ def compute_subcluster_marker_sets(
                 f"{parent_label}::{subcluster}": f"{subcluster} relabeled into full object vs rest"
                 for subcluster in subclusters
             },
-            n_genes=n_genes,
+            n_genes=pool,
             method=method,
             use_raw=use_raw,
             layer=layer,
@@ -469,7 +560,7 @@ def compute_subcluster_marker_sets(
                     comparison_by_group={
                         "target": f"{subcluster} vs cells outside {parent_label}; sibling subclusters excluded"
                     },
-                    n_genes=n_genes,
+                    n_genes=pool,
                     method=method,
                     use_raw=use_raw,
                     layer=layer,
@@ -485,9 +576,13 @@ def compute_subcluster_marker_sets(
 
     for mode, table in list(mode_tables.items()):
         if not table.empty:
-            mode_tables[mode] = _apply_filters(table, min_log2fc=min_log2fc, max_p_val_adj=max_p_val_adj, n_genes=n_genes)
+            mode_tables[mode] = _apply_filters(
+                table, min_log2fc=min_log2fc, max_p_val_adj=max_p_val_adj, n_genes=n_genes,
+                min_pct=min_pct, rank_by=rank_by,
+            )
 
     combined_markers = _build_combined_marker_table(mode_tables, subclusters=subclusters, n_genes=n_genes)
+    combined_markers.insert(1, "parent", str(parent_label))
 
     metadata = {
         "parent_col": parent_col,
@@ -497,6 +592,8 @@ def compute_subcluster_marker_sets(
         "modes": list(modes),
         "n_genes": n_genes,
         "method": method,
+        "rank_by": rank_by,
+        "filters": {"min_log2fc": min_log2fc, "max_p_val_adj": max_p_val_adj, "min_pct": min_pct},
         "use_raw": use_raw,
         "layer": layer,
         "target_vs_background_reference": "cells outside parent_label; sibling subclusters excluded",
@@ -514,5 +611,247 @@ def compute_subcluster_marker_sets(
 
     if output_dir is not None:
         results["files"] = _write_outputs(Path(output_dir), results)
+
+    return results
+
+
+def _path_labels(adata, level_cols: Sequence[str], sep: str) -> List[pd.Series]:
+    """Full-path labels per level so that child names only need to be unique within a parent."""
+    paths: List[pd.Series] = []
+    current: Optional[pd.Series] = None
+    for col in level_cols:
+        labels = _obs_labels(adata, col)
+        current = labels.copy() if current is None else current + sep + labels
+        paths.append(current)
+    return paths
+
+
+def compute_hierarchical_marker_sets(
+    data: Any,
+    level_cols: Sequence[str],
+    modes: Sequence[str] = DEFAULT_SUBCLUSTER_MARKER_MODES,
+    n_genes: int = 50,
+    method: str = "wilcoxon",
+    output_dir: Optional[Any] = None,
+    use_raw: Optional[bool] = None,
+    layer: Optional[str] = None,
+    min_log2fc: Optional[float] = 0.25,
+    max_p_val_adj: Optional[float] = 0.05,
+    min_cells: int = 3,
+    path_sep: str = " > ",
+    include_top_level: bool = True,
+    rank_by: str = "avg_log2FC",
+    min_pct: Optional[float] = 0.1,
+) -> Dict[str, Any]:
+    """
+    Compute marker sets for every node of a cell-type hierarchy.
+
+    The hierarchy is given by nested label columns, broadest first, e.g.
+    ``["major", "minor", "subtype"]``. For every parent node at level ``k-1`` the
+    children at level ``k`` get the three marker views of
+    :func:`compute_subcluster_marker_sets`:
+
+    - ``local``: child vs its siblings inside the same parent
+    - ``target_vs_background``: child vs cells outside the parent, siblings excluded
+    - ``global_relabel``: child vs every other cell
+
+    Top-level clusters (when ``include_top_level``) have no parent and get a single
+    cluster-vs-rest list, stored as their ``global_relabel_markers``.
+
+    Child labels only need to be unique within their parent: nodes are tracked by
+    their full path (``"T cell > CD8 T > CD8 Tem"``). In the output, ``cluster`` is
+    the child label, or the full path when the same label occurs under different
+    parents at one level.
+
+    Parameters
+    ----------
+    data
+        AnnData object or path to a .h5ad file.
+    level_cols
+        ``adata.obs`` columns from broadest to finest level (at least two, or one
+        with ``include_top_level``).
+    min_cells
+        Children with fewer cells are skipped; parents with fewer than two
+        children are skipped for ``local``.
+    rank_by, min_pct, min_log2fc, max_p_val_adj
+        Gene filtering and ordering, as in :func:`compute_subcluster_marker_sets`
+        (defaults: rank by ``avg_log2FC`` after log2FC >= 0.25, adjusted
+        p <= 0.05 and pct.1 >= 0.1).
+
+    Returns
+    -------
+    dict
+        ``combined_markers``: one row per node (level, parent, cluster, path and the
+        per-layer marker columns), ready for ``runCASSIA_batch`` or
+        ``runCASSIA_subclusters``; ``by_level``: the same rows split per level;
+        ``long_markers``: every ranked gene with its statistics; ``metadata``.
+    """
+    level_cols = [str(col) for col in level_cols]
+    if not level_cols:
+        raise ValueError("level_cols must name at least one adata.obs column")
+    if len(level_cols) < 2 and not include_top_level:
+        raise ValueError("Need at least two levels when include_top_level=False")
+
+    modes = _validate_modes(modes)
+    rank_by = _validate_rank_by(rank_by)
+    adata = _load_anndata(data)
+    paths = _path_labels(adata, level_cols, path_sep)
+
+    work = adata.copy()
+    path_cols = []
+    for idx, path in enumerate(paths):
+        col = f"_cassia_level{idx}_path"
+        work.obs[col] = path.values
+        path_cols.append(col)
+
+    combined_frames: List[pd.DataFrame] = []
+    long_frames: List[pd.DataFrame] = []
+    skipped: List[Dict[str, Any]] = []
+
+    if include_top_level:
+        top_col = path_cols[0]
+        counts = work.obs[top_col].value_counts()
+        groups = [str(g) for g in counts.index if counts[g] >= min_cells]
+        if len(groups) >= 2:
+            top = _rank_groups(
+                work,
+                groupby=top_col,
+                groups=groups,
+                reference="rest",
+                mode="global_relabel",
+                group_to_subcluster={g: g for g in groups},
+                comparison_by_group={g: f"{g} vs all other cells" for g in groups},
+                n_genes=_candidate_pool(n_genes, rank_by, _n_test_vars(work, use_raw, layer)),
+                method=method,
+                use_raw=use_raw,
+                layer=layer,
+                rankby_abs=False,
+                tie_correct=False,
+                expression_threshold=0.0,
+                key_added="cassia_hierarchy_top",
+            )
+            if not top.empty:
+                top = _apply_filters(
+                    top, min_log2fc=min_log2fc, max_p_val_adj=max_p_val_adj, n_genes=n_genes,
+                    min_pct=min_pct, rank_by=rank_by,
+                )
+                top.insert(0, "level", 0)
+                top.insert(1, "parent", "")
+                long_frames.append(top)
+            table = _build_combined_marker_table({"global_relabel": top}, subclusters=groups, n_genes=n_genes)
+            table.insert(0, "level", 0)
+            table.insert(1, "parent", "")
+            table["path"] = table["cluster"]
+            combined_frames.append(table)
+        else:
+            skipped.append({"level": 0, "parent": "", "reason": "fewer than two top-level clusters"})
+
+    for level in range(1, len(level_cols)):
+        parent_col, child_col = path_cols[level - 1], path_cols[level]
+        for parent in pd.unique(work.obs[parent_col].astype(str)):
+            parent_mask = (work.obs[parent_col].astype(str) == parent).to_numpy()
+            child_counts = work.obs.loc[parent_mask, child_col].astype(str).value_counts()
+            keep = [str(c) for c in child_counts.index if child_counts[c] >= min_cells]
+            if not keep:
+                skipped.append({"level": level, "parent": parent, "reason": f"no child with >= {min_cells} cells"})
+                continue
+            node_modes = [m for m in modes if not (m == "local" and len(keep) < 2)]
+            if len(keep) < 2 and "local" in modes:
+                skipped.append({"level": level, "parent": parent, "reason": "single child; local markers skipped"})
+            if not node_modes:
+                continue
+
+            subset_mask = ~parent_mask | work.obs[child_col].astype(str).isin(keep).to_numpy()
+            node_data = work[subset_mask].copy()
+            result = compute_subcluster_marker_sets(
+                node_data,
+                parent_col=parent_col,
+                parent_label=parent,
+                subcluster_col=child_col,
+                modes=node_modes,
+                n_genes=n_genes,
+                method=method,
+                use_raw=use_raw,
+                layer=layer,
+                min_log2fc=min_log2fc,
+                max_p_val_adj=max_p_val_adj,
+                key_prefix=f"cassia_hierarchy_l{level}",
+                rank_by=rank_by,
+                min_pct=min_pct,
+            )
+            table = result["combined_markers"].copy()
+            table.insert(0, "level", level)
+            table["path"] = table["cluster"]
+            combined_frames.append(table)
+            for key in ("local_markers", "global_relabel_markers", "target_vs_background_markers"):
+                frame = result[key]
+                if isinstance(frame, pd.DataFrame) and not frame.empty:
+                    frame = frame.copy()
+                    frame.insert(0, "level", level)
+                    frame.insert(1, "parent", parent)
+                    long_frames.append(frame)
+
+    if not combined_frames:
+        raise ValueError("No hierarchy node had enough cells to compute markers")
+
+    combined = pd.concat(combined_frames, ignore_index=True)
+    for col in ("local_markers", "global_relabel_markers", "target_vs_background_markers"):
+        if col not in combined.columns:
+            combined[col] = ""
+    combined[["local_markers", "global_relabel_markers", "target_vs_background_markers"]] = (
+        combined[["local_markers", "global_relabel_markers", "target_vs_background_markers"]].fillna("")
+    )
+
+    # Display names: leaf label unless it is ambiguous within its level.
+    combined["parent"] = combined["parent"].astype(str)
+    leaf = combined["path"].astype(str).str.split(path_sep, regex=False).str[-1]
+    parent_leaf = combined["parent"].str.split(path_sep, regex=False).str[-1].where(combined["parent"] != "", "")
+    dup = leaf.groupby(combined["level"]).transform(lambda s: s.duplicated(keep=False))
+    combined["cluster"] = np.where(dup, combined["path"], leaf)
+    combined["parent_path"] = combined["parent"]
+    combined["parent"] = parent_leaf
+    combined = combined[
+        ["level", "parent", "cluster", "path", "parent_path", "markers",
+         "target_vs_background_markers", "local_markers", "global_relabel_markers"]
+    ]
+
+    long_markers = pd.concat(long_frames, ignore_index=True) if long_frames else pd.DataFrame()
+    by_level = {int(lvl): frame.reset_index(drop=True) for lvl, frame in combined.groupby("level")}
+
+    metadata = {
+        "level_cols": level_cols,
+        "modes": list(modes),
+        "n_genes": n_genes,
+        "method": method,
+        "rank_by": rank_by,
+        "filters": {"min_log2fc": min_log2fc, "max_p_val_adj": max_p_val_adj, "min_pct": min_pct},
+        "min_cells": min_cells,
+        "path_sep": path_sep,
+        "include_top_level": include_top_level,
+        "n_nodes": int(len(combined)),
+        "skipped": skipped,
+    }
+    results: Dict[str, Any] = {
+        "combined_markers": combined,
+        "by_level": by_level,
+        "long_markers": long_markers,
+        "metadata": metadata,
+    }
+
+    if output_dir is not None:
+        out = Path(output_dir)
+        out.mkdir(parents=True, exist_ok=True)
+        files = {"combined_markers": str(out / "hierarchical_markers.csv")}
+        combined.to_csv(files["combined_markers"], index=False)
+        if not long_markers.empty:
+            files["long_markers"] = str(out / "hierarchical_markers_long.csv")
+            long_markers.to_csv(files["long_markers"], index=False)
+        for lvl, frame in by_level.items():
+            files[f"level_{lvl}"] = str(out / f"hierarchical_markers_level{lvl}.csv")
+            frame.to_csv(files[f"level_{lvl}"], index=False)
+        meta_path = out / "hierarchical_markers_metadata.json"
+        meta_path.write_text(json.dumps(metadata, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        files["metadata"] = str(meta_path)
+        results["files"] = files
 
     return results

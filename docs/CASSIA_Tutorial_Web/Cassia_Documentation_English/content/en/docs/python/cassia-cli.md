@@ -25,6 +25,7 @@ cassia annotate -i markers.csv --backend codex-cli --tissue brain --species huma
 | `codex-cli` | OpenAI Codex CLI | `codex` | `--model`, e.g. `gpt-6-luna` |
 | `cursor-agent` | Cursor Agent | `cursor-agent` | `--model`, e.g. `composer-2.5` |
 | `opencode` | OpenCode | `opencode` | `--model`, e.g. `opencode/ling-3.0-flash-fin-free` |
+| `devin-cli` | Devin CLI | `devin` | `--model` (prompt passed as a file) |
 | `dsh-cli` | DeepSeek Harness (DSH) | `dsh` | From your DSH profile config (no `--model`) |
 | `shell` | Any command | — | Supply `--command-template` |
 

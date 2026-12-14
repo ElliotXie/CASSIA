@@ -82,8 +82,8 @@ CASSIA.runCASSIA_pipeline(
 
 The Python package installs a `cassia` command. In addition to API providers, it
 can call local agent CLIs such as Claude Code (`claude-cli`), Codex CLI
-(`codex-cli`), Cursor Agent (`cursor-agent`), OpenCode (`opencode`), DeepSeek
-Harness (`dsh-cli`), or any custom shell command (`shell`).
+(`codex-cli`), Cursor Agent (`cursor-agent`), OpenCode (`opencode`), Devin CLI
+(`devin-cli`), DeepSeek Harness (`dsh-cli`), or any custom shell command (`shell`).
 
 `dsh-cli` runs `dsh --profile headless --approval-policy never` with the prompt
 on stdin. DSH picks its model from the profile config

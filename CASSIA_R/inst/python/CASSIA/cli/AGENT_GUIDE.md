@@ -2,7 +2,7 @@
 
 Use this guide when a user asks you to annotate single-cell RNA-seq marker
 clusters with CASSIA through Codex CLI, Claude CLI, Cursor Agent, OpenCode,
-DeepSeek Harness (DSH), or another installed agent backend.
+Devin CLI, DeepSeek Harness (DSH), or another installed agent backend.
 
 ## Operating rules
 
@@ -10,7 +10,7 @@ DeepSeek Harness (DSH), or another installed agent backend.
 2. Run `cassia doctor` and `cassia validate INPUT.csv` before annotation.
 3. Use the user's existing agent subscription through the requested local
    backend. Do not request a CASSIA API key for `codex-cli`, `claude-cli`,
-   `cursor-agent`, `opencode`, or `dsh-cli`.
+   `cursor-agent`, `opencode`, `devin-cli`, or `dsh-cli`.
 4. Do not edit CASSIA annotation, validator, or Fused Boost prompts.
 5. Do not invent marker statistics. Fused Boost obtains additional evidence
    through CASSIA's marker-query loop.
@@ -63,8 +63,8 @@ cassia annotate \
   --out runs/brain_one_shot
 ```
 
-Replace `codex-cli` with `claude-cli`, `cursor-agent`, `opencode`, or `dsh-cli`
-when requested. A model can be selected with `--model`, for example
+Replace `codex-cli` with `claude-cli`, `cursor-agent`, `opencode`, `devin-cli`,
+or `dsh-cli` when requested. A model can be selected with `--model`, for example
 `--model composer-2.5` for Cursor Agent or
 `--model opencode/ling-3.0-flash-fin-free` for OpenCode when available in the
 user's installation. `dsh-cli` runs `dsh --profile headless` and takes its model

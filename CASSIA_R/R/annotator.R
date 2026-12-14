@@ -1504,6 +1504,23 @@ runCASSIA_n_times_similarity_score <- function(tissue, species, additional_info,
 
 
 
+# Convert an R marker_filters argument to what the Python side expects.
+.cassia_marker_filters <- function(marker_filters) {
+  if (is.null(marker_filters)) return(NULL)
+  if (isFALSE(marker_filters)) return(FALSE)
+  if (!is.list(marker_filters) && !is.numeric(marker_filters) && !is.logical(marker_filters)) {
+    stop("marker_filters must be NULL, FALSE, or a named list such as list(max_p_val_adj = 0.05)")
+  }
+  marker_filters <- as.list(marker_filters)
+  if (is.null(names(marker_filters)) || any(names(marker_filters) == "")) {
+    stop("marker_filters must be a named list, e.g. list(min_log2fc = 0.5, min_pct = NA)")
+  }
+  values <- lapply(marker_filters, function(v) {
+    if (is.null(v) || (length(v) == 1 && is.na(v))) reticulate::py_none() else as.numeric(v)
+  })
+  reticulate::py_dict(names(values), unname(values))
+}
+
 #' Run Cell Type Analysis Batch
 #'
 #' @param marker A data frame or path to the CSV file containing marker data.
@@ -1520,8 +1537,24 @@ runCASSIA_n_times_similarity_score <- function(tissue, species, additional_info,
 #' @param n_genes Number of top genes to use (default: 50)
 #' @param max_retries Maximum number of retries for failed analyses (default: 1)
 #' @param validator_involvement Validator involvement level: "v0" for high involvement (stronger validation), "v1" for moderate involvement (default: "v1")
-#' @param ranking_method Method used to rank marker genes: "avg_log2FC" (default), "p_val_adj", "pct_diff", or "Score".
+#' @param ranking_method Method used to rank marker genes: "avg_log2FC" (default), "p_val_adj",
+#'   "pct_diff", "Score", "logfc_pval" (avg_log2FC * -log10(p_val_adj)), "rank_product"
+#'   (mean rank of avg_log2FC, p_val_adj and pct_diff), "specificity" (avg_log2FC
+#'   down-weighted for genes that mark many clusters) or "auc" (needs an AUC column,
+#'   e.g. from presto::wilcoxauc).
 #' @param ascending Logical value indicating sort direction. If NULL (default), uses method-specific default.
+#' @param marker_filters Filters applied before ranking: a named list with any of
+#'   \code{max_p_val_adj} (default 0.05), \code{min_log2fc} (default 0.25) and
+#'   \code{min_pct} (default 0.1). Use NA to switch one filter off, or FALSE to rank
+#'   all genes. Default NULL keeps the defaults.
+#' @param marker_layers For layered marker tables (from \code{compute_subcluster_marker_sets},
+#'   \code{compute_hierarchical_marker_sets} or their Seurat versions): which layers to use,
+#'   in order. Any of "target_vs_background" (lineage), "local" (subtype) and
+#'   "global_relabel". Default NULL uses every layer present.
+#' @param include_parent_name Logical. For layered marker tables, also name each
+#'   subcluster's parent population in the prompt. Default FALSE: use only with trusted,
+#'   broad parent labels, since a wrong or overly specific parent name pulls subclusters
+#'   toward it.
 #' @param reasoning Reasoning effort level: "high", "medium", or "low". Default: NULL (no extended reasoning)
 #' @param validate_api_key_before_start Logical. If TRUE (default), validates the API key before starting
 #'   batch processing. This prevents confusing error messages when the key is invalid.
@@ -1537,7 +1570,9 @@ runCASSIA_batch <- function(marker, output_name = "cell_type_analysis_results.js
                           max_workers = 10, provider = "openrouter", n_genes = 50,
                           max_retries = 1, validator_involvement = "v1",
                           ranking_method = "avg_log2FC", ascending = NULL, reasoning = NULL,
-                          validate_api_key_before_start = TRUE, proxy = NULL) {
+                          validate_api_key_before_start = TRUE, proxy = NULL,
+                          marker_filters = NULL, marker_layers = NULL,
+                          include_parent_name = FALSE) {
   .require_python("runCASSIA_batch")
 
   execution_time <- system.time({
@@ -1574,6 +1609,9 @@ if (is.data.frame(marker)) {
       validator_involvement = validator_involvement,
       ranking_method = ranking_method,
       ascending = ascending,
+      marker_filters = .cassia_marker_filters(marker_filters),
+      marker_layers = if (is.null(marker_layers)) NULL else as.list(marker_layers),
+      include_parent_name = isTRUE(include_parent_name),
       reasoning = reasoning,
       validate_api_key_before_start = validate_api_key_before_start,
       proxy = proxy
@@ -1979,8 +2017,10 @@ runCASSIA_generate_score_report <- function(csv_path, output_name = "CASSIA_repo
 #' @param conversation_history_mode Mode for extracting conversation history ("full", "final", or "none") (default: "final")
 #' @param search_strategy Search strategy for annotation boost - "breadth" (test multiple hypotheses) or "depth" (one hypothesis at a time) (default: "breadth")
 #' @param report_style Style of report for annotation boost ("per_iteration" or "total_summary") (default: "per_iteration")
-#' @param ranking_method Method to rank genes ('avg_log2FC', 'p_val_adj', 'pct_diff', 'Score') (default: "avg_log2FC")
+#' @param ranking_method Method to rank genes ('avg_log2FC', 'p_val_adj', 'pct_diff', 'Score',
+#'   'logfc_pval', 'rank_product', 'specificity', 'auc'); see \code{runCASSIA_batch} (default: "avg_log2FC")
 #' @param ascending Sort direction (NULL uses default for each method) (default: NULL)
+#' @param marker_filters Filters applied before ranking; see \code{runCASSIA_batch} (default: NULL)
 #' @param validator_involvement Validator involvement level: "v0" for high involvement (stronger validation), "v1" for moderate involvement (default: "v1")
 #' @param output_dir Directory where the output folder will be created. If NULL, uses current working directory. (default: NULL)
 #' @param validate_api_keys_before_start Logical. If TRUE (default), validates the API key before starting.
@@ -2016,7 +2056,8 @@ runCASSIA_pipeline <- function(
     validator_involvement = "v1",
     output_dir = NULL,
     validate_api_keys_before_start = TRUE,
-    n_genes = 50L
+    n_genes = 50L,
+    marker_filters = NULL
 ) {
   .require_python("runCASSIA_pipeline")
 
@@ -2064,6 +2105,7 @@ runCASSIA_pipeline <- function(
       conversation_history_mode = conversation_history_mode,
       ranking_method = ranking_method,
       ascending = ascending,
+      marker_filters = .cassia_marker_filters(marker_filters),
       report_style = report_style,
       validator_involvement = validator_involvement,
       output_dir = output_dir,
@@ -2262,7 +2304,9 @@ symphonyCompare <- function(tissue, celltypes, marker_set, species = "human",
 #' workflow: local sibling comparison, global relabel comparison, and target
 #' subcluster versus cells outside the parent cluster.
 #'
-#' @param data AnnData object from reticulate or path to a .h5ad file.
+#' @param data A Seurat object, an AnnData object from reticulate, or a path to a .h5ad file.
+#'   Seurat objects are handled in R with \code{Seurat::FindMarkers} (see
+#'   \code{compute_subcluster_marker_sets_seurat}).
 #' @param parent_col Observation column containing broad parent labels.
 #' @param parent_label Parent population to analyze.
 #' @param subcluster_col Observation column containing subcluster IDs.
@@ -2277,7 +2321,10 @@ symphonyCompare <- function(tissue, celltypes, marker_set, species = "human",
 #' @param tie_correct Whether to use tie correction for Scanpy's Wilcoxon test.
 #' @param expression_threshold Expression threshold for pct.1/pct.2 calculation.
 #' @param min_log2fc Optional minimum avg_log2FC filter.
-#' @param max_p_val_adj Optional maximum adjusted p-value filter.
+#' @param max_p_val_adj Maximum adjusted p-value kept (default: 0.05; NULL for none).
+#' @param rank_by Gene ordering after filtering: "avg_log2FC" (default),
+#'   "logfc_pval", "p_val_adj", "pct_diff", or "score" (scanpy's own order; AnnData only).
+#' @param min_pct Minimum fraction of target cells expressing the gene (default: 0.1).
 #'
 #' @return A Python dictionary converted by reticulate. It contains marker
 #'   DataFrames for each mode plus a combined marker table.
@@ -2296,7 +2343,18 @@ compute_subcluster_marker_sets <- function(data,
                                            tie_correct = FALSE,
                                            expression_threshold = 0,
                                            min_log2fc = 0.25,
-                                           max_p_val_adj = NULL) {
+                                           max_p_val_adj = 0.05,
+                                           rank_by = "avg_log2FC",
+                                           min_pct = 0.1) {
+  if (inherits(data, "Seurat")) {
+    return(compute_subcluster_marker_sets_seurat(
+      data, parent_col = parent_col, parent_label = parent_label,
+      subcluster_col = subcluster_col, modes = modes, n_genes = n_genes,
+      test_use = .scanpy_to_seurat_test(method), min_log2fc = min_log2fc,
+      max_p_val_adj = max_p_val_adj, rank_by = rank_by, min_pct = min_pct,
+      output_dir = output_dir
+    ))
+  }
   py_cassia$compute_subcluster_marker_sets(
     data = data,
     parent_col = parent_col,
@@ -2312,7 +2370,9 @@ compute_subcluster_marker_sets <- function(data,
     tie_correct = tie_correct,
     expression_threshold = as.numeric(expression_threshold),
     min_log2fc = min_log2fc,
-    max_p_val_adj = max_p_val_adj
+    max_p_val_adj = max_p_val_adj,
+    rank_by = rank_by,
+    min_pct = min_pct
   )
 }
 

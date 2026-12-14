@@ -17,7 +17,7 @@ import CASSIA
 ## 命令行界面
 
 Python 包也会安装 `cassia` 命令，适合 Claude Code、Codex CLI、Cursor
-Agent、OpenCode、DeepSeek Harness (DSH) 这类 agent-native 工作流。CLI 可以走标准 CASSIA API provider，也可以调用本机
+Agent、OpenCode、Devin CLI、DeepSeek Harness (DSH) 这类 agent-native 工作流。CLI 可以走标准 CASSIA API provider，也可以调用本机
 agent CLI 或自定义 shell 命令。
 全部后端、模式、输出文件以及 DSH 配置请参阅
 [CASSIA CLI 与 Agent Subscription 模式](./cassia-cli)。

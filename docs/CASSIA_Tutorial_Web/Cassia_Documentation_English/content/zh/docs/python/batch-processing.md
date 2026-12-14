@@ -112,8 +112,11 @@ print(markers.head())
 | `temperature` | 0 | 输出随机性（0=确定性，1=创造性）。保持为 0 以获得可重复的结果。 |
 | `validator_involvement` | `"v1"` | 验证强度：`"v1"`（中等）或 `"v0"`（高，较慢） |
 | `reasoning` | `None` | 仅适用于通过 OpenRouter 使用的 GPT-5 系列模型的推理深度：`"low"`、`"medium"`、`"high"` |
-| `ranking_method` | `"avg_log2FC"` | 基因排序：`"avg_log2FC"`、`"p_val_adj"`、`"pct_diff"`、`"Score"` |
+| `ranking_method` | `"avg_log2FC"` | 基因排序：`"avg_log2FC"`、`"p_val_adj"`、`"pct_diff"`、`"Score"`、`"logfc_pval"`、`"rank_product"`、`"specificity"`、`"auc"`（见下文） |
 | `ascending` | `None` | 排序方向（使用方法默认值） |
+| `marker_filters` | `None` | 排序前使用的筛选条件（见下文） |
+| `marker_layers` | `None` | 使用分层标记表中的哪些层（见[子聚类分析](subclustering-analysis.md#子聚类的分层标记基因)） |
+| `include_parent_name` | `False` | 在提示词中写出子簇的父群体名称（仅分层标记表；只在父群体标签可信且为宽泛谱系时使用） |
 | `celltype_column` | `None` | 聚类 ID 的列名 |
 | `gene_column_name` | `None` | 基因符号的列名 |
 | `max_retries` | 1 | 失败 API 调用的最大重试次数 |
@@ -129,10 +132,15 @@ print(markers.head())
 - 默认：每个聚类的前 50 个基因
 - `ranking_method` 控制标记基因的排序和选择方式：
   - `"avg_log2FC"`（默认）：按平均 log2 倍数变化排序
-  - `"p_val_adj"`：按调整后的 p 值排序
-  - `"pct_diff"`：按表达百分比差异排序
-  - `"Score"`：按自定义分数排序
-- 筛选标准：调整后的 p 值 < 0.05，avg_log2FC > 0.25，最小百分比 > 0.1
+  - `"p_val_adj"`：按调整后的 p 值排序（并列时，例如大量 p = 0 的基因，按 log2 倍数变化排序）
+  - `"pct_diff"`：按表达百分比差异（`pct.1 - pct.2`）排序
+  - `"Score"`：按自定义的 `Score` 列排序
+  - `"logfc_pval"`：按 `avg_log2FC × -log10(p_val_adj)` 排序，同时考虑效应大小和显著性
+  - `"rank_product"`：对 log2 倍数变化、调整后 p 值和 `pct_diff` 分别排名后取平均，比单一指标更稳健
+  - `"specificity"`：对在很多簇中都是标记的基因降低权重，把核糖体、应激等"到处都高"的基因压到后面
+  - `"auc"`：按 AUC 列（`auc`/`AUC`）排序，例如来自 `presto::wilcoxauc`
+- 默认在排序前筛选：调整后的 p 值 < 0.05，avg_log2FC > 0.25，最小百分比 ≥ 0.1
+- 可以用 `marker_filters` 修改，例如 `marker_filters={"max_p_val_adj": 0.01, "min_pct": None}`。将某一项设为 `None` 即关闭该筛选，传入 `False` 则不做任何筛选、直接对所有基因排序（例如单纯按 p 值排序）
 - 如果通过筛选的基因少于 50 个，则使用所有通过的基因
 
 **附加上下文**

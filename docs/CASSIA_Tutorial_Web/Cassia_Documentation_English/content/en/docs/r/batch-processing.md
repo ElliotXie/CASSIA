@@ -108,8 +108,11 @@ head(markers)
 | `temperature` | 0 | Output randomness (0=deterministic, 1=creative). Keep at 0 for reproducible results. |
 | `validator_involvement` | `"v1"` | Validation intensity: `"v1"` (moderate) or `"v0"` (high, slower) |
 | `reasoning` | `NULL` | Reasoning depth for GPT-5 series via OpenRouter only: `"low"`, `"medium"`, `"high"` |
-| `ranking_method` | `"avg_log2FC"` | Gene ranking: `"avg_log2FC"`, `"p_val_adj"`, `"pct_diff"`, `"Score"` |
+| `ranking_method` | `"avg_log2FC"` | Gene ranking: `"avg_log2FC"`, `"p_val_adj"`, `"pct_diff"`, `"Score"`, `"logfc_pval"`, `"rank_product"`, `"specificity"`, `"auc"` (see below) |
 | `ascending` | `NULL` | Sort direction (uses method default) |
+| `marker_filters` | `NULL` | Filters applied before ranking (see below) |
+| `marker_layers` | `NULL` | Layers to use from a layered marker table (see [Subclustering](subclustering-analysis.md#layered-marker-sets-for-subclusters)) |
+| `include_parent_name` | `FALSE` | Also name each subcluster's parent in the prompt (layered tables only; use only with trusted, broad parent labels) |
 | `celltype_column` | `NULL` | Column name for cluster IDs |
 | `gene_column_name` | `NULL` | Column name for gene symbols |
 | `max_retries` | 1 | Max retries for failed API calls |
@@ -125,10 +128,15 @@ head(markers)
 - Default: top 50 genes per cluster
 - `ranking_method` controls how marker genes are ranked and selected:
   - `"avg_log2FC"` (default): Rank by average log2 fold change
-  - `"p_val_adj"`: Rank by adjusted p-value
-  - `"pct_diff"`: Rank by difference in percentage expression
-  - `"Score"`: Rank by custom score
-- Filtering criteria: adjusted p-value < 0.05, avg_log2FC > 0.25, min percentage > 0.1
+  - `"p_val_adj"`: Rank by adjusted p-value (ties, e.g. many genes with p = 0, are broken by log2 fold change)
+  - `"pct_diff"`: Rank by difference in percentage expression (`pct.1 - pct.2`)
+  - `"Score"`: Rank by a custom `Score` column
+  - `"logfc_pval"`: Rank by `avg_log2FC × -log10(p_val_adj)`, combining effect size and significance
+  - `"rank_product"`: Rank by the mean of each gene's ranks for log2 fold change, adjusted p-value and `pct_diff`; more robust than any single statistic
+  - `"specificity"`: log2 fold change down-weighted for genes that are markers of many clusters, which pushes housekeeping-like genes (ribosomal, stress) down the list
+  - `"auc"`: Rank by an AUC column (`auc`/`AUC`), e.g. from `presto::wilcoxauc`
+- Default filters before ranking: adjusted p-value < 0.05, avg_log2FC > 0.25, min percentage ≥ 0.1
+- Change them with `marker_filters`, e.g. `marker_filters = list(max_p_val_adj = 0.01, min_pct = NA)`. Set one to `NA` to switch it off, or pass `FALSE` to rank every gene with no filtering (for example, a plain sort by p-value)
 - If fewer than 50 genes pass filters, all passing genes are used
 
 **Additional Context**
