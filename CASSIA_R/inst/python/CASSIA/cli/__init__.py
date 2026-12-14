@@ -68,7 +68,7 @@ Other common workflows:
   cassia subcluster run --markers cd8_markers.csv --major-cluster-info "CD8 T cell in tumor" --backend codex-cli
   cassia consensus --inputs runs/codex/summary.csv runs/claude/summary.csv --out runs/consensus.csv
   cassia judge --truth truth.csv --prediction baseline:predictions.csv --backend codex-cli \\
-    --judge-model gpt-5.6-luna --judge-reasoning-effort high --out runs/judge
+    --judge-model gpt-6-luna --judge-reasoning-effort high --out runs/judge
 
 Help:
   cassia help
@@ -111,8 +111,10 @@ ANNOTATE_EPILOG = """Modes:
     unlimited unless --max-genes-per-round is explicitly set.
 
 Agent subscription backends:
-  codex-cli, claude-cli, cursor-agent, and opencode reuse the corresponding
-  locally authenticated tool. They do not require a separate CASSIA API key.
+  codex-cli, claude-cli, cursor-agent, opencode, and dsh-cli (DeepSeek Harness)
+  reuse the corresponding locally authenticated tool. They do not require a
+  separate CASSIA API key. dsh-cli takes its model from the DSH profile config,
+  so omit --model for it.
 
 Outputs:
   one-shot/validated: results.json, summary.csv, report.md, report.html,
@@ -183,7 +185,7 @@ Examples:
     --judge-model composer-2.5 --out runs/judge_composer
 
   cassia judge --truth truth.csv --prediction baseline:predictions.csv \\
-    --backend codex-cli --judge-model gpt-5.6-luna \\
+    --backend codex-cli --judge-model gpt-6-luna \\
     --judge-reasoning-effort high --max-workers 4 --out runs/judge_luna_high
 """
 
@@ -297,7 +299,7 @@ def cmd_annotate(args: argparse.Namespace) -> int:
         if not is_agent_backend(args.backend):
             raise SystemExit(
                 "--mode fused-boost requires an agent CLI backend: "
-                "codex-cli, claude-cli, cursor-agent, opencode, or shell"
+                "codex-cli, claude-cli, cursor-agent, opencode, dsh-cli, or shell"
             )
         if not args.cluster:
             raise SystemExit("--cluster is required when --mode fused-boost is used")
@@ -403,7 +405,7 @@ def cmd_boost_query(args: argparse.Namespace) -> int:
 
 def cmd_boost_run(args: argparse.Namespace) -> int:
     if not is_agent_backend(args.backend):
-        raise SystemExit("cassia boost run requires an agent CLI backend: claude-cli, codex-cli, cursor-agent, opencode, or shell")
+        raise SystemExit("cassia boost run requires an agent CLI backend: claude-cli, codex-cli, cursor-agent, opencode, dsh-cli, or shell")
     if args.backend == "shell" and not args.command_template and not args.dry_run:
         raise SystemExit("--command-template is required when --backend shell is used")
     if not args.run:
@@ -417,7 +419,7 @@ def cmd_boost_run(args: argparse.Namespace) -> int:
 
 def cmd_boost_auto(args: argparse.Namespace) -> int:
     if not is_agent_backend(args.backend):
-        raise SystemExit("cassia boost auto requires an agent CLI backend: claude-cli, codex-cli, cursor-agent, opencode, or shell")
+        raise SystemExit("cassia boost auto requires an agent CLI backend: claude-cli, codex-cli, cursor-agent, opencode, dsh-cli, or shell")
     if args.backend == "shell" and not args.command_template and not (args.plan_only or args.dry_run):
         raise SystemExit("--command-template is required when --backend shell is used")
     return run_boost_auto(args)
@@ -425,7 +427,7 @@ def cmd_boost_auto(args: argparse.Namespace) -> int:
 
 def cmd_subcluster_run(args: argparse.Namespace) -> int:
     if not is_agent_backend(args.backend):
-        raise SystemExit("cassia subcluster run requires an agent CLI backend: claude-cli, codex-cli, cursor-agent, opencode, or shell")
+        raise SystemExit("cassia subcluster run requires an agent CLI backend: claude-cli, codex-cli, cursor-agent, opencode, dsh-cli, or shell")
     if args.backend == "shell" and not args.command_template and not args.dry_run:
         raise SystemExit("--command-template is required when --backend shell is used")
     return run_subcluster(args)
@@ -451,7 +453,7 @@ def add_common_annotation_args(parser: argparse.ArgumentParser) -> None:
         default="openrouter",
         help=(
             "Backend/provider to use: openrouter, openai, anthropic, claude-cli, "
-            "codex-cli, cursor-agent, opencode, shell, or an OpenAI-compatible base URL."
+            "codex-cli, cursor-agent, opencode, dsh-cli, shell, or an OpenAI-compatible base URL."
         ),
     )
     parser.add_argument("--model", help="Model name for API or agent-CLI CASSIA runs.")
@@ -727,7 +729,7 @@ def build_parser() -> argparse.ArgumentParser:
     run_parser.add_argument("-m", "--markers", required=True, help="Raw marker table CSV.")
     run_parser.add_argument("--cluster", required=True, help="Cluster ID/name to boost.")
     run_parser.add_argument("--major-cluster-info", default="single-cell RNA-seq dataset", help="Dataset context for the boost prompt.")
-    run_parser.add_argument("--backend", default="codex-cli", help="Agent backend: codex-cli, claude-cli, cursor-agent, opencode, or shell.")
+    run_parser.add_argument("--backend", default="codex-cli", help="Agent backend: codex-cli, claude-cli, cursor-agent, opencode, dsh-cli, or shell.")
     run_parser.add_argument("--model", help="Optional model ID passed to the selected agent CLI.")
     run_parser.add_argument(
         "--command-template",
@@ -786,7 +788,7 @@ def build_parser() -> argparse.ArgumentParser:
     auto_parser.add_argument("--run", required=True, help="Existing CASSIA run directory.")
     auto_parser.add_argument("-m", "--markers", required=True, help="Raw marker table CSV.")
     auto_parser.add_argument("--major-cluster-info", default="single-cell RNA-seq dataset", help="Dataset context for the boost prompt.")
-    auto_parser.add_argument("--backend", default="codex-cli", help="Agent backend: codex-cli, claude-cli, cursor-agent, opencode, or shell.")
+    auto_parser.add_argument("--backend", default="codex-cli", help="Agent backend: codex-cli, claude-cli, cursor-agent, opencode, dsh-cli, or shell.")
     auto_parser.add_argument("--model", help="Optional model ID passed to the selected agent CLI.")
     auto_parser.add_argument(
         "--command-template",
@@ -854,7 +856,7 @@ def build_parser() -> argparse.ArgumentParser:
         required=True,
         help="Parent cluster context, e.g. 'CD8 T cell in human tumor'.",
     )
-    subcluster_run_parser.add_argument("--backend", default="codex-cli", help="Agent backend: codex-cli, claude-cli, cursor-agent, opencode, or shell.")
+    subcluster_run_parser.add_argument("--backend", default="codex-cli", help="Agent backend: codex-cli, claude-cli, cursor-agent, opencode, dsh-cli, or shell.")
     subcluster_run_parser.add_argument(
         "--model",
         help=(

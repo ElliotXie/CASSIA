@@ -1305,7 +1305,7 @@ set_proxy <- function(proxy = NULL) {
 #' @param proxy Proxy preset for regions where US API providers are blocked. Set to "china" to route through Cloudflare proxy. Default: NULL (direct connection).
 #' @return A list containing three elements: structured_output, conversation_history, and reference_info.
 #' @export
-runCASSIA <- function(model = "openai/gpt-5.6-terra", temperature = 0, marker_list, tissue, species, additional_info = NULL, provider = "openrouter", validator_involvement = "v1", use_reference = FALSE, reasoning = NULL, proxy = NULL) {
+runCASSIA <- function(model = "openai/gpt-6.1-terra", temperature = 0, marker_list, tissue, species, additional_info = NULL, provider = "openrouter", validator_involvement = "v1", use_reference = FALSE, reasoning = NULL, proxy = NULL) {
   # Convert marker_list to character vector if it's a data frame
   if (is.data.frame(marker_list)) {
     # Try common column names for gene markers
@@ -1391,7 +1391,7 @@ runCASSIA <- function(model = "openai/gpt-5.6-terra", temperature = 0, marker_li
 #' @return A list containing results from multiple runs, each with analysis_result, conversation_history, and reference_info.
 #' @export
 runCASSIA_n_times <- function(n, tissue, species, additional_info, temperature = 0.3, marker_list,
-                           model = "openai/gpt-5.6-terra", max_workers = 10, provider = "openrouter", validator_involvement = "v1", use_reference = FALSE, reasoning = NULL) {
+                           model = "openai/gpt-6.1-terra", max_workers = 10, provider = "openrouter", validator_involvement = "v1", use_reference = FALSE, reasoning = NULL) {
   tryCatch({
     result <- py_cassia$runCASSIA_n_times(
       n = as.integer(n),
@@ -1456,7 +1456,7 @@ runCASSIA_n_times <- function(n, tissue, species, additional_info, temperature =
 #'
 #' @return A list containing processed results including variance analysis.
 #' @export
-runCASSIA_n_times_similarity_score <- function(tissue, species, additional_info, temperature = 0.3, marker_list, model = "openai/gpt-5.6-terra", max_workers, n, provider = "openrouter", validator_involvement = "v1", use_reference = FALSE, generate_report = TRUE, report_output_path = NULL) {
+runCASSIA_n_times_similarity_score <- function(tissue, species, additional_info, temperature = 0.3, marker_list, model = "openai/gpt-6.1-terra", max_workers, n, provider = "openrouter", validator_involvement = "v1", use_reference = FALSE, generate_report = TRUE, report_output_path = NULL) {
   tryCatch({
     # Call the Python function with the new parameter structure
     processed_results <- py_cassia$runCASSIA_n_times_similarity_score(
@@ -1531,7 +1531,7 @@ runCASSIA_n_times_similarity_score <- function(tissue, species, additional_info,
 #' @return None. This function creates output files and prints execution time.
 #' @export
 runCASSIA_batch <- function(marker, output_name = "cell_type_analysis_results.json",
-                          model = "openai/gpt-5.6-terra", temperature = 0, tissue = "lung",
+                          model = "openai/gpt-6.1-terra", temperature = 0, tissue = "lung",
                           species = "human", additional_info = NULL,
                           celltype_column = NULL, gene_column_name = NULL,
                           max_workers = 10, provider = "openrouter", n_genes = 50,
@@ -1609,7 +1609,7 @@ if (is.data.frame(marker)) {
 #' @return None. This function creates output files and prints execution time.
 #' @export
 runCASSIA_batch_n_times <- function(n, marker, output_name = "cell_type_analysis_results",
-                                  model = "openai/gpt-5.6-terra", temperature = 0.3, tissue = "lung",
+                                  model = "openai/gpt-6.1-terra", temperature = 0.3, tissue = "lung",
                                   species = "human", additional_info = NULL,
                                   celltype_column = NULL, gene_column_name = NULL,
                                   max_workers = 10, batch_max_workers = 5,
@@ -1656,7 +1656,7 @@ runCASSIA_batch_n_times <- function(n, marker, output_name = "cell_type_analysis
 #' @param output_name Name of the output CSV file.
 #' @param celltype_column Name of the column containing cell types.
 #' @param max_workers Maximum number of workers for parallel processing.
-#' @param model Model to use for processing (default: "openai/gpt-5.6-terra")
+#' @param model Model to use for processing (default: "openai/gpt-6.1-terra")
 #' @param temperature Sampling temperature (0-1).
 #' @param provider AI provider to use ('openai', 'anthropic', or 'openrouter')
 #' @param main_weight Weight for the main cell type.
@@ -1667,7 +1667,7 @@ runCASSIA_batch_n_times <- function(n, marker, output_name = "cell_type_analysis
 #' @return None. This function processes and saves results to a CSV file and prints execution time.
 #' @export
 runCASSIA_similarity_score_batch <- function(marker, file_pattern, output_name,
-                                               celltype_column = NULL, max_workers = 10, model = "openai/gpt-5.6-terra", temperature = 0, provider = "openrouter", main_weight=0.5, sub_weight=0.5, generate_report = TRUE, report_output_path = NULL) {
+                                               celltype_column = NULL, max_workers = 10, model = "openai/gpt-6.1-terra", temperature = 0, provider = "openrouter", main_weight=0.5, sub_weight=0.5, generate_report = TRUE, report_output_path = NULL) {
   if (is.data.frame(marker)) {
     # Determine the cluster column to check
     cluster_col <- if (!is.null(celltype_column)) celltype_column else "cluster"
@@ -1722,7 +1722,7 @@ runCASSIA_similarity_score_batch <- function(marker, file_pattern, output_name,
 #' @param major_cluster_info General information about the dataset (e.g., "Human PBMC")
 #' @param output_name Name of the output HTML file
 #' @param num_iterations Number of iterations for marker analysis (default=5)
-#' @param model Model to use for analysis (default="anthropic/claude-sonnet-5")
+#' @param model Model to use for analysis (default="anthropic/claude-sonnet-5.5")
 #' @param provider AI provider to use ('openai', 'anthropic', or 'openrouter')
 #' @param temperature Sampling temperature (0-1)
 #' @param conversation_history_mode Mode for extracting conversation history ("full", "final", or "none") (default: "full")
@@ -1742,7 +1742,7 @@ runCASSIA_annotationboost <- function(full_result_path,
                                      major_cluster_info,
                                      output_name,
                                      num_iterations = 5,
-                                     model = "anthropic/claude-sonnet-5",
+                                     model = "anthropic/claude-sonnet-5.5",
                                      provider = "openrouter",
                                      temperature = 0.1,
                                      conversation_history_mode = "full",
@@ -1804,7 +1804,7 @@ runCASSIA_annotationboost <- function(full_result_path,
 #' @param major_cluster_info General information about the dataset (e.g., "Human PBMC")
 #' @param output_name Name of the output HTML file
 #' @param num_iterations Number of iterations for marker analysis (default=5)
-#' @param model Model to use for analysis (default="anthropic/claude-sonnet-5")
+#' @param model Model to use for analysis (default="anthropic/claude-sonnet-5.5")
 #' @param provider AI provider to use ('openai', 'anthropic', or 'openrouter')
 #' @param additional_task Additional task to perform during analysis
 #' @param temperature Sampling temperature (0-1)
@@ -1823,7 +1823,7 @@ runCASSIA_annotationboost_additional_task <- function(full_result_path,
                                                      major_cluster_info,
                                                      output_name,
                                                      num_iterations = 5,
-                                                     model = "anthropic/claude-sonnet-5",
+                                                     model = "anthropic/claude-sonnet-5.5",
                                                      provider = "openrouter",
                                                      additional_task = "check if this is a cancer cluster",
                                                      temperature = 0.1,
@@ -1888,7 +1888,7 @@ runCASSIA_annotationboost_additional_task <- function(full_result_path,
 runCASSIA_score_batch <- function(input_file,
                                     output_file = NULL,
                                     max_workers = 4,
-                                    model = "anthropic/claude-sonnet-5",
+                                    model = "anthropic/claude-sonnet-5.5",
                                     temperature = 0,
                                     provider = "openrouter",
                                     max_retries = 1) {
@@ -2322,7 +2322,7 @@ compute_subcluster_marker_sets <- function(data,
 #' @param marker Marker data (data frame or file path)
 #' @param major_cluster_info Description of the major cluster type
 #' @param output_name Base name for the output file (will add .csv if not present)
-#' @param model Model name for the selected provider (default: "anthropic/claude-sonnet-5")
+#' @param model Model name for the selected provider (default: "anthropic/claude-sonnet-5.5")
 #' @param temperature Temperature parameter for API calls (default: 0)
 #' @param provider AI provider to use (default: "anthropic")
 #' @param n_genes Number of top genes to use (default: 50)
@@ -2340,7 +2340,7 @@ compute_subcluster_marker_sets <- function(data,
 #' @return None. This function processes subclusters and saves results to a CSV file.
 #' @export
 runCASSIA_subclusters <- function(marker, major_cluster_info, output_name,
-                               model = "anthropic/claude-sonnet-5", temperature = 0,
+                               model = "anthropic/claude-sonnet-5.5", temperature = 0,
                                provider = "openrouter", n_genes = 50L,
                                tissue = NULL, species = NULL,
                                additional_context = NULL,
@@ -2378,7 +2378,7 @@ runCASSIA_subclusters <- function(marker, major_cluster_info, output_name,
 #' @param marker Marker data (data frame or file path)
 #' @param major_cluster_info Description of the major cluster type
 #' @param base_output_name Base name for output CSV files
-#' @param model Model name for the selected provider (default: "anthropic/claude-sonnet-5")
+#' @param model Model name for the selected provider (default: "anthropic/claude-sonnet-5.5")
 #' @param temperature Temperature parameter for API calls (default: 0)
 #' @param provider AI provider to use (default: "anthropic")
 #' @param max_workers Maximum number of workers for parallel processing (default: 5)
@@ -2397,7 +2397,7 @@ runCASSIA_subclusters <- function(marker, major_cluster_info, output_name,
 #' @return None. This function runs the analysis multiple times and saves results to CSV files.
 #' @export
 runCASSIA_n_subcluster <- function(n, marker, major_cluster_info, base_output_name,
-                                               model = "anthropic/claude-sonnet-5", temperature = 0.3,
+                                               model = "anthropic/claude-sonnet-5.5", temperature = 0.3,
                                                provider = "openrouter", max_workers = 5, n_genes = 50L,
                                                tissue = NULL, species = NULL,
                                                additional_context = NULL,

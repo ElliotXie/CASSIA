@@ -18,7 +18,10 @@ import CASSIA
 
 The Python package also installs a `cassia` command for agent-native workflows.
 It can run through the standard CASSIA API providers or through local agent CLIs
-such as Claude Code, Codex CLI, Cursor Agent, or a custom shell command.
+such as Claude Code, Codex CLI, Cursor Agent, OpenCode, DeepSeek Harness (DSH),
+or a custom shell command.
+See [CASSIA CLI and Agent Subscription Mode](./cassia-cli) for every backend,
+mode, output file and the DSH setup.
 
 ```bash
 cassia doctor
@@ -32,6 +35,14 @@ cassia annotate \
   --tissue brain \
   --species human \
   --out runs/brain_codex
+
+# Same run through DeepSeek Harness (DSH); the model comes from your DSH profile
+cassia annotate \
+  --input markers.csv \
+  --backend dsh-cli \
+  --tissue brain \
+  --species human \
+  --out runs/brain_dsh
 
 cassia boost query \
   --markers raw_findallmarkers.csv \
@@ -112,25 +123,33 @@ There are three providers to choose from: `openrouter`, `openai`, and `anthropic
 
 OpenRouter is a platform that offers access to almost all the models supported by major providers. It is recommended to use OpenRouter due to its higher rate limits and access to a variety of models including open source options.
 
-- `anthropic/claude-sonnet-4.6`: Current default high-performance model.
-- `openai/gpt-5.4`: Balanced option.
-- `google/gemini-3-flash-preview`: One of the best-performed low-cost models.
+- `anthropic/claude-sonnet-5.5`: Current default high-performance model.
+- `openai/gpt-6.1-terra`: Balanced option.
+- `google/gemini-4-carbon`: Google's frontier Gemini 4 model for the hardest reasoning and agentic work.
+- `google/gemini-4-neon`: Fast, mid-priced Gemini 4 model.
+- `google/gemini-4-hydrogen`: High-efficiency Gemini 4 workhorse at lower cost.
+- `google/gemini-3.8-flash`: One of the best-performed low-cost models.
+- `deepseek/deepseek-v4.1-flash-1017`: Very low cost, strong open-weight model.
 
 ### OpenAI
 
-- `gpt-5.4`: High-performance model.
+- `gpt-6.1-terra`: Balanced default (recommended).
+- `gpt-6.3-astra`: Flagship model, highest cost.
+- `gpt-6-luna`: Fastest and cheapest.
 
 ### Anthropic
 
-- `claude-sonnet-4.6`: High-performance model.
+- `claude-sonnet-5-5`: High-performance model (recommended).
+- `claude-opus-5-5`: Highest-capability Claude model.
+- `claude-haiku-5-5`: Fast and low-cost.
 
 ### Other Providers
 
 These models can be used via their own APIs. See **[Custom API Providers](#custom-api-providers)** for setup.
 
-- `deepseek-chat` (DeepSeek v3.2): High performance, very affordable. Provider: `https://api.deepseek.com`
-- `glm-5` (GLM 4.6): Fast and cost-effective. Provider: `https://api.z.ai/api/paas/v4/`
-- `kimi-k2.5` (Kimi K2): Strong reasoning capabilities. Provider: `https://api.moonshot.cn/v1`
+- `deepseek-v4-pro` (DeepSeek V4 Pro): High performance, very affordable. Provider: `https://api.deepseek.com`
+- `glm-5.4` (GLM 5.4): Fast and cost-effective. Provider: `https://api.z.ai/api/paas/v4/`
+- `kimi-k3.1-pro` (Kimi K3.1 Pro): Strong reasoning capabilities. Provider: `https://api.moonshot.cn/v1`
 
 ### Local LLMs
 
@@ -143,9 +162,9 @@ CASSIA includes a smart model selection system that allows you to use simple ali
 ### Tier Shortcuts
 You can use these shortcuts with any provider to get the appropriate model for your needs:
 
-- `"best"`: Selects the highest performing model (e.g., `gpt-5.4`, `claude-opus-4.6`)
-- `"balanced"`: Selects a good balance of performance and cost (e.g., `gpt-4o`, `claude-sonnet-4.6`)
-- `"fast"`: Selects the fastest/cheapest model (e.g., `gpt-5.4-mini`, `claude-haiku-4.5`)
+- `"best"`: Selects the highest performing model (e.g., `gpt-6.3-astra`, `claude-opus-5-5`)
+- `"balanced"`: Selects a good balance of performance and cost (e.g., `gpt-6.1-terra`, `claude-sonnet-5-5`)
+- `"fast"`: Selects the fastest/cheapest model (e.g., `gpt-6-luna`, `claude-haiku-5-5`)
 
 Example:
 ```python
@@ -156,9 +175,9 @@ CASSIA.runCASSIA_pipeline(..., model = "best", provider = "openai")
 ### Fuzzy Matching & Aliases
 You can also use common names, and CASSIA will resolve them to the correct version:
 
-- `"gpt"` -> resolves to `gpt-5.4` (for OpenAI)
-- `"claude"` -> resolves to `claude-sonnet-4.6` (for Anthropic)
-- `"gemini"` -> resolves to `google/gemini-3-flash-preview` (for OpenRouter)
+- `"gpt"` -> resolves to `gpt-6.1-terra` (for OpenAI)
+- `"claude"` -> resolves to `claude-sonnet-5-5` (for Anthropic)
+- `"gemini"` -> resolves to `google/gemini-3.8-flash` (for OpenRouter)
 
 ## Custom API Providers
 
@@ -197,7 +216,7 @@ CASSIA.runCASSIA_pipeline(
     output_file_name="analysis",
     marker=markers,
     annotation_provider="https://api.deepseek.com",
-    annotation_model="deepseek-chat",
+    annotation_model="deepseek-v4-pro",
     tissue="brain",
     species="human"
 )
@@ -230,7 +249,7 @@ CASSIA.runCASSIA_batch(
 
 ## Reasoning Effort Parameter
 
-**Note:** This parameter is only meaningful for OpenAI GPT-5 series models (e.g., `gpt-5.4`). Use via OpenRouter (recommended) or as a verified OpenAI user.
+**Note:** This parameter is only meaningful for OpenAI GPT-5 series models (e.g., `gpt-6.1-terra`). Use via OpenRouter (recommended) or as a verified OpenAI user.
 
 The `reasoning` parameter controls the model's reasoning depth for compatible models.
 
@@ -269,7 +288,7 @@ Example:
 CASSIA.runCASSIA_batch(
     marker=markers,
     output_name="results",
-    model="openai/gpt-5.4",
+    model="openai/gpt-6.1-terra",
     provider="openrouter",
     reasoning="medium",  # Recommended for balanced speed/quality
     tissue="brain",

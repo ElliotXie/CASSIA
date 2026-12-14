@@ -17,8 +17,10 @@ import CASSIA
 ## 命令行界面
 
 Python 包也会安装 `cassia` 命令，适合 Claude Code、Codex CLI、Cursor
-Agent 这类 agent-native 工作流。CLI 可以走标准 CASSIA API provider，也可以调用本机
+Agent、OpenCode、DeepSeek Harness (DSH) 这类 agent-native 工作流。CLI 可以走标准 CASSIA API provider，也可以调用本机
 agent CLI 或自定义 shell 命令。
+全部后端、模式、输出文件以及 DSH 配置请参阅
+[CASSIA CLI 与 Agent Subscription 模式](./cassia-cli)。
 
 ```bash
 cassia doctor
@@ -32,6 +34,14 @@ cassia annotate \
   --tissue brain \
   --species human \
   --out runs/brain_codex
+
+# 通过 DeepSeek Harness (DSH) 运行同样的注释；模型由 DSH 配置文件决定
+cassia annotate \
+  --input markers.csv \
+  --backend dsh-cli \
+  --tissue brain \
+  --species human \
+  --out runs/brain_dsh
 
 cassia boost query \
   --markers raw_findallmarkers.csv \
@@ -112,25 +122,33 @@ CASSIA.validate_api_keys("openai", force_revalidate=True)
 
 OpenRouter 是一个平台，提供对主要提供商支持的几乎所有模型的访问。建议使用 OpenRouter，因为它具有更高的速率限制，并且可以访问包括开源选项在内的各种模型。
 
-- `anthropic/claude-sonnet-4.6`: 当前默认的高性能模型。
-- `openai/gpt-5.4`: 平衡的选项。
-- `google/gemini-3-flash-preview`: 性能最好的低成本模型之一。
+- `anthropic/claude-sonnet-5.5`: 当前默认的高性能模型。
+- `openai/gpt-6.1-terra`: 平衡的选项。
+- `google/gemini-4-carbon`: Google 最强的 Gemini 4 模型，适合最复杂的推理和智能体任务。
+- `google/gemini-4-neon`: 速度快、价格适中的 Gemini 4 模型。
+- `google/gemini-4-hydrogen`: 高性价比的 Gemini 4 主力模型。
+- `google/gemini-3.8-flash`: 性能最好的低成本模型之一。
+- `deepseek/deepseek-v4.1-flash-1017`: 价格极低的强大开源权重模型。
 
 ### OpenAI
 
-- `gpt-5.4`: 高性能模型。
+- `gpt-6.1-terra`: 均衡默认（推荐）。
+- `gpt-6.3-astra`: 旗舰模型，费用最高。
+- `gpt-6-luna`: 最快、最便宜。
 
 ### Anthropic
 
-- `claude-sonnet-4.6`: 高性能模型。
+- `claude-sonnet-5-5`: 高性能模型（推荐）。
+- `claude-opus-5-5`: 能力最强的 Claude 模型。
+- `claude-haiku-5-5`: 快速、低成本。
 
 ### 其他提供商
 
 这些模型可以通过其自有 API 使用。设置方法请参阅 **[自定义 API 提供商](#自定义-api-提供商)**。
 
-- `deepseek-chat` (DeepSeek v3.2): 高性能，价格实惠。提供商：`https://api.deepseek.com`
-- `glm-5` (GLM 4.6): 快速且经济实惠。提供商：`https://api.z.ai/api/paas/v4/`
-- `kimi-k2.5` (Kimi K2): 强大的推理能力。提供商：`https://api.moonshot.cn/v1`
+- `deepseek-v4-pro` (DeepSeek V4 Pro): 高性能，价格实惠。提供商：`https://api.deepseek.com`
+- `glm-5.4` (GLM 5.4): 快速且经济实惠。提供商：`https://api.z.ai/api/paas/v4/`
+- `kimi-k3.1-pro` (Kimi K3.1 Pro): 强大的推理能力。提供商：`https://api.moonshot.cn/v1`
 
 ### 本地 LLM
 
@@ -143,9 +161,9 @@ CASSIA 包含一个智能模型选择系统，允许您使用简单的别名或�
 ### 层级快捷方式
 您可以将这些快捷方式与任何提供商一起使用，以获取适合您需求的模型：
 
-- `"best"`: 选择性能最高的模型（例如，`gpt-5.4`，`claude-opus-4.6`）
-- `"balanced"`: 选择性能和成本平衡良好的模型（例如，`gpt-4o`，`claude-sonnet-4.6`）
-- `"fast"`: 选择最快/最便宜的模型（例如，`gpt-5.4-mini`，`claude-haiku-4.5`）
+- `"best"`: 选择性能最高的模型（例如，`gpt-6.3-astra`，`claude-opus-5-5`）
+- `"balanced"`: 选择性能和成本平衡良好的模型（例如，`gpt-6.1-terra`，`claude-sonnet-5-5`）
+- `"fast"`: 选择最快/最便宜的模型（例如，`gpt-6-luna`，`claude-haiku-5-5`）
 
 示例：
 ```python
@@ -156,9 +174,9 @@ CASSIA.runCASSIA_pipeline(..., model = "best", provider = "openai")
 ### 模糊匹配和别名
 您也可以使用常用名称，CASSIA 将把它们解析为正确的版本：
 
-- `"gpt"` -> 解析为 `gpt-5.4` (用于 OpenAI)
-- `"claude"` -> 解析为 `claude-sonnet-4.6` (用于 Anthropic)
-- `"gemini"` -> 解析为 `google/gemini-3-flash-preview` (用于 OpenRouter)
+- `"gpt"` -> 解析为 `gpt-6.1-terra` (用于 OpenAI)
+- `"claude"` -> 解析为 `claude-sonnet-5-5` (用于 Anthropic)
+- `"gemini"` -> 解析为 `google/gemini-3.8-flash` (用于 OpenRouter)
 
 ## 自定义 API 提供商
 
@@ -199,7 +217,7 @@ CASSIA.runCASSIA_pipeline(
     output_file_name="analysis",
     marker=markers,
     annotation_provider="https://api.deepseek.com",
-    annotation_model="deepseek-chat",
+    annotation_model="deepseek-v4-pro",
     tissue="brain",
     species="human"
 )
@@ -232,7 +250,7 @@ CASSIA.runCASSIA_batch(
 
 ## 推理深度参数
 
-**注意：** 此参数仅对 OpenAI GPT-5 系列模型（如 `gpt-5.4`）有效。推荐通过 OpenRouter 使用，或作为已验证的 OpenAI 用户使用。
+**注意：** 此参数仅对 OpenAI GPT-5 系列模型（如 `gpt-6.1-terra`）有效。推荐通过 OpenRouter 使用，或作为已验证的 OpenAI 用户使用。
 
 `reasoning` 参数控制兼容模型的推理深度。
 
@@ -271,7 +289,7 @@ reasoning=None  # 或省略该参数
 CASSIA.runCASSIA_batch(
     marker=markers,
     output_name="results",
-    model="openai/gpt-5.4",
+    model="openai/gpt-6.1-terra",
     provider="openrouter",
     reasoning="medium",  # 推荐用于平衡速度/质量
     tissue="brain",

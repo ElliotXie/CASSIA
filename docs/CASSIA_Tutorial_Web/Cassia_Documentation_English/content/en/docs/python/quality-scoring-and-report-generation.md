@@ -14,7 +14,7 @@ Quality scoring evaluates the reliability of cell type annotations by analyzing 
 CASSIA.runCASSIA_score_batch(
     input_file = "my_annotation_summary.csv",  # JSON auto-detected
     output_file = "my_annotation_scored.csv",
-    model = "openai/gpt-5.4",
+    model = "openai/gpt-6.1-terra",
     provider = "openrouter"
 )
 ```
@@ -57,7 +57,7 @@ Keep the JSON beside the summary CSV with the matching base name (for example, `
 ### Parameter Details
 
 **Model Selection**
-- Highly recommended: `openai/gpt-5.4` or `anthropic/claude-sonnet-4.6` for best accuracy
+- Highly recommended: `openai/gpt-6.1-terra` or `anthropic/claude-sonnet-5.5` for best accuracy
 - Scoring requires strong reasoning capabilities to evaluate annotation quality
 
 ---

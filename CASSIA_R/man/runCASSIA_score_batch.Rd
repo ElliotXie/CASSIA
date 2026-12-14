@@ -8,7 +8,7 @@ runCASSIA_score_batch(
   input_file,
   output_file = NULL,
   max_workers = 4,
-  model = "anthropic/claude-sonnet-5",
+  model = "anthropic/claude-sonnet-5.5",
   temperature = 0,
   provider = "openrouter",
   max_retries = 1

@@ -70,8 +70,8 @@ CASSIA.runCASSIA_pipeline(
     marker=unprocessed_markers,
     max_workers=4,
     overall_provider="openrouter",
-    annotation_model="anthropic/claude-sonnet-5",
-    score_model="anthropic/claude-sonnet-5",
+    annotation_model="anthropic/claude-sonnet-5.5",
+    score_model="anthropic/claude-sonnet-5.5",
     score_threshold=75
 )
 ```
@@ -81,8 +81,14 @@ CASSIA.runCASSIA_pipeline(
 ## CLI Quick Start
 
 The Python package installs a `cassia` command. In addition to API providers, it
-can call local agent CLIs such as Claude Code, Codex CLI, Cursor Agent,
-OpenCode, or any custom shell command.
+can call local agent CLIs such as Claude Code (`claude-cli`), Codex CLI
+(`codex-cli`), Cursor Agent (`cursor-agent`), OpenCode (`opencode`), DeepSeek
+Harness (`dsh-cli`), or any custom shell command (`shell`).
+
+`dsh-cli` runs `dsh --profile headless --approval-policy never` with the prompt
+on stdin. DSH picks its model from the profile config
+(`@deepseek-ai/dsh-agent-default-model`, e.g. `deepseek-v4-pro`) and reads
+`DEEPSEEK_API_KEY`, so do not pass `--model` with this backend.
 
 ```bash
 cassia doctor
@@ -143,7 +149,7 @@ cassia judge \
   --prediction baseline:runs/baseline/summary.csv \
   --prediction candidate:runs/candidate/summary.csv \
   --backend codex-cli \
-  --judge-model gpt-5.6-luna \
+  --judge-model gpt-6-luna \
   --judge-reasoning-effort high \
   --out runs/judge
 ```
@@ -175,7 +181,7 @@ cassia agent auto object.rds \
   --out runs/object_conservative \
   --strategy conservative \
   --backend codex-cli \
-  --model gpt-6-astra \
+  --model gpt-6.3-astra \
   --reasoning-effort high
 
 cassia agent compare runs/fixed runs/object_conservative runs/adaptive
@@ -199,14 +205,17 @@ You can choose any model for annotation and scoring. CASSIA also supports custom
 
 | Provider | Model | Notes |
 |----------|-------|-------|
-| OpenRouter | `anthropic/claude-sonnet-5` | Balanced default (Recommended) |
-| OpenRouter | `openai/gpt-6-astra` | Current OpenAI flagship |
+| OpenRouter | `anthropic/claude-sonnet-5.5` | Balanced default (Recommended) |
+| OpenRouter | `openai/gpt-6.3-astra` | Current OpenAI flagship |
+| OpenRouter | `google/gemini-4-carbon` | Google's frontier Gemini 4 model |
+| OpenRouter | `google/gemini-4-neon` | Fast, mid-priced Gemini 4 option |
+| OpenRouter | `google/gemini-4-hydrogen` | High-efficiency Gemini 4 option |
 | OpenRouter | `google/gemini-3.8-flash` | Fast, low-cost option |
-| OpenRouter | `deepseek/deepseek-v4-flash-0731` | Very low-cost option |
-| OpenAI | `gpt-5.6-terra` | Balanced default |
-| OpenAI | `gpt-6-astra` | Current flagship; availability may vary |
-| Anthropic | `claude-sonnet-5` | Balanced default |
-| Anthropic | `claude-opus-5` | Current flagship |
+| OpenRouter | `deepseek/deepseek-v4.1-flash-1017` | Very low-cost option |
+| OpenAI | `gpt-6.1-terra` | Balanced default |
+| OpenAI | `gpt-6.3-astra` | Current flagship; availability may vary |
+| Anthropic | `claude-sonnet-5-5` | Balanced default |
+| Anthropic | `claude-opus-5-5` | Current flagship |
 | DeepSeek | `deepseek-v4-flash` | Very affordable direct-provider option |
 | Local | Any Ollama model | Zero cost, full privacy |
 

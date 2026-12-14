@@ -10,7 +10,7 @@ runCASSIA_similarity_score_batch(
   output_name,
   celltype_column = NULL,
   max_workers = 10,
-  model = "openai/gpt-5.6-terra",
+  model = "openai/gpt-6.1-terra",
   temperature = 0,
   provider = "openrouter",
   main_weight = 0.5,
@@ -30,7 +30,7 @@ runCASSIA_similarity_score_batch(
 
 \item{max_workers}{Maximum number of workers for parallel processing.}
 
-\item{model}{Model to use for processing (default: "openai/gpt-5.6-terra")}
+\item{model}{Model to use for processing (default: "openai/gpt-6.1-terra")}
 
 \item{temperature}{Sampling temperature (0-1).}
 

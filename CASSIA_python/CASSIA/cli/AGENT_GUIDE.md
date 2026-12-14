@@ -1,8 +1,8 @@
 # CASSIA CLI Guide for Coding Agents
 
 Use this guide when a user asks you to annotate single-cell RNA-seq marker
-clusters with CASSIA through Codex CLI, Claude CLI, Cursor Agent, OpenCode, or
-another installed agent backend.
+clusters with CASSIA through Codex CLI, Claude CLI, Cursor Agent, OpenCode,
+DeepSeek Harness (DSH), or another installed agent backend.
 
 ## Operating rules
 
@@ -10,7 +10,7 @@ another installed agent backend.
 2. Run `cassia doctor` and `cassia validate INPUT.csv` before annotation.
 3. Use the user's existing agent subscription through the requested local
    backend. Do not request a CASSIA API key for `codex-cli`, `claude-cli`,
-   `cursor-agent`, or `opencode`.
+   `cursor-agent`, `opencode`, or `dsh-cli`.
 4. Do not edit CASSIA annotation, validator, or Fused Boost prompts.
 5. Do not invent marker statistics. Fused Boost obtains additional evidence
    through CASSIA's marker-query loop.
@@ -63,11 +63,13 @@ cassia annotate \
   --out runs/brain_one_shot
 ```
 
-Replace `codex-cli` with `claude-cli`, `cursor-agent`, or `opencode` when
-requested. A model can be selected with `--model`, for example
+Replace `codex-cli` with `claude-cli`, `cursor-agent`, `opencode`, or `dsh-cli`
+when requested. A model can be selected with `--model`, for example
 `--model composer-2.5` for Cursor Agent or
 `--model opencode/ling-3.0-flash-fin-free` for OpenCode when available in the
-user's installation.
+user's installation. `dsh-cli` runs `dsh --profile headless` and takes its model
+from the DSH profile config (`@deepseek-ai/dsh-agent-default-model`, for example
+`deepseek-v4-pro`), so do not pass `--model` with it.
 
 ## Run validated annotation
 
@@ -121,7 +123,7 @@ cassia agent auto object.rds \
   --out runs/object_conservative \
   --strategy conservative \
   --backend codex-cli \
-  --model gpt-6-astra \
+  --model gpt-6.3-astra \
   --reasoning-effort high
 ```
 
@@ -215,7 +217,7 @@ cassia judge \
   --prediction candidate:runs/candidate/summary.csv \
   --truth-marker-column marker_list \
   --backend codex-cli \
-  --judge-model gpt-5.6-luna \
+  --judge-model gpt-6-luna \
   --judge-reasoning-effort high \
   --out runs/judge_luna_high
 ```

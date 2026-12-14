@@ -20,7 +20,7 @@ def run_full_pipeline_test():
     species = "human"
     tissue = "bone marrow"
     num_runs = 3
-    generator_model_name = "openai/gpt-5.6-terra"
+    generator_model_name = "openai/gpt-6.1-terra"
     formatter_model_name = "google/gemini-3.8-flash"
     # -----------------------
 

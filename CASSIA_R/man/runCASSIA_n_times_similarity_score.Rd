@@ -10,7 +10,7 @@ runCASSIA_n_times_similarity_score(
   additional_info,
   temperature = 0.3,
   marker_list,
-  model = "openai/gpt-5.6-terra",
+  model = "openai/gpt-6.1-terra",
   max_workers,
   n,
   provider = "openrouter",

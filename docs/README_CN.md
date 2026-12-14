@@ -70,7 +70,7 @@ cassia examples --out cassia_example
 ```
 
 安装后的 CLI 同时支持 API 后端，以及本地 Codex、Claude Code、Cursor、
-OpenCode 或自定义 shell agent。运行 `cassia help` 可查看 one-shot、validated、
+OpenCode、DeepSeek Harness（DSH，`--backend dsh-cli`）或自定义 shell agent。运行 `cassia help` 可查看 one-shot、validated、
 Fused Boost、subcluster、consensus、稳定 Judge 和可选 Seurat agent 工作流。
 详见 [Python CLI 指南](../CASSIA_python/README.md#cli-quick-start) 与
 [发布 benchmark 快照](../Benchmark/cli_release/README.md)。
@@ -79,7 +79,7 @@ Fused Boost、subcluster、consensus、稳定 Judge 和可选 Seurat agent 工�
 短生命周期、带版本的 R 事务，不需要 daemon；支持 `fixed`、`conservative`
 和 `adaptive` 三种拓扑策略。例如：`cassia agent auto object.rds --out
 runs/conservative --strategy conservative --backend codex-cli --model
-gpt-6-astra --reasoning-effort high`。使用 `cassia agent compare RUN...` 可在
+gpt-6.3-astra --reasoning-effort high`。使用 `cassia agent compare RUN...` 可在
 不再次调用 LLM 的情况下比较已审计的编辑次数、碎片化、QA 和细胞注释覆盖率。
 
 ### R
@@ -162,7 +162,7 @@ runCASSIA_batch(
     output_name = "cassia_results",              # 输出文件名
     tissue = "Large Intestine",                  # 组织类型
     species = "Human",                           # 物种
-    model = "anthropic/claude-sonnet-5",         # 使用的模型
+    model = "anthropic/claude-sonnet-5.5",         # 使用的模型
     provider = "openrouter",                     # API 提供商
     max_workers = 4                              # 并行工作线程数
 )
@@ -174,36 +174,39 @@ runCASSIA_batch(
 
 您可以为注释和评分选择任何模型。CASSIA 还支持自定义提供商（如 DeepSeek）和本地开源模型（如通过 Ollama 运行的 `gpt-oss:20b`）。
 
-下面列出当前默认与兼容性推荐。这些不是新的 CASSIA 基准测试结果；上方带日期的基准信息仍作为历史记录保留。
+下面列出当前默认与兼容性推荐（2026 年 12 月更新）。这些不是新的 CASSIA 基准测试结果；上方带日期的基准信息仍作为历史记录保留。
 
 ### OpenAI
 
-- `gpt-6-astra`: 当前旗舰，适合最复杂任务（可用范围可能受限）
-- `gpt-5.6-terra`: 均衡默认（推荐）
-- `gpt-5.6-luna`: 快速、低成本选项
+- `gpt-6.3-astra`: 当前旗舰，适合最复杂任务（可用范围可能受限）
+- `gpt-6.1-terra`: 均衡默认（推荐）
+- `gpt-6-luna`: 快速、低成本选项
 - `gpt-4o`: 用于文章的基准测试
 
 ### OpenRouter
 
-- `anthropic/claude-sonnet-5`: 均衡默认（推荐）
-- `openai/gpt-6-astra`: 当前 OpenAI 旗舰
-- `openai/gpt-5.6-terra`: OpenAI 均衡选项
+- `anthropic/claude-sonnet-5.5`: 均衡默认（推荐）
+- `openai/gpt-6.3-astra`: 当前 OpenAI 旗舰
+- `openai/gpt-6.1-terra`: OpenAI 均衡选项
+- `google/gemini-4-carbon`: Google 最强的 Gemini 4 模型
+- `google/gemini-4-neon`: 速度快、价格适中的 Gemini 4 选项
+- `google/gemini-4-hydrogen`: 高性价比的 Gemini 4 选项
 - `google/gemini-3.8-flash`: 快速、低成本选项
-- `deepseek/deepseek-v4-flash-0731`: 极低成本选项
-- 同时支持 `x-ai/grok-4.6`、`moonshotai/kimi-k3` 和 `meta-llama/llama-4-maverick`
+- `deepseek/deepseek-v4.1-flash-1017`: 极低成本选项
+- 同时支持 `x-ai/grok-4.7`、`moonshotai/kimi-k3.1-pro` 和 `meta-llama/llama-4-maverick`
 
 ### Anthropic
 
-- `claude-sonnet-5`: 均衡默认（推荐）
-- `claude-opus-5`: 当前旗舰
-- `claude-haiku-4-5`: 快速选项
+- `claude-sonnet-5-5`: 均衡默认（推荐）
+- `claude-opus-5-5`: 当前旗舰
+- `claude-haiku-5-5`: 快速选项
 
 ### 其他提供商
 
 这些模型可以通过其自有 API 使用。设置方法请参阅 [自定义 API 提供商](https://docs.cassia.bio/zh/docs/r/setting-up-cassia/#自定义-api-提供商)。
 
 - `deepseek-v4-flash` 或 `deepseek-v4-pro`（DeepSeek V4）。提供商：`https://api.deepseek.com`
-- `glm-5.1`（GLM 5.1）。提供商：`https://api.z.ai/api/paas/v4/`
+- `glm-5.4`（GLM 5.4）。提供商：`https://api.z.ai/api/paas/v4/`
 
 ### 本地 LLM
 

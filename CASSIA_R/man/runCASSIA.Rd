@@ -5,7 +5,7 @@
 \title{Run Cell Type Analysis}
 \usage{
 runCASSIA(
-  model = "openai/gpt-5.6-terra",
+  model = "openai/gpt-6.1-terra",
   temperature = 0,
   marker_list,
   tissue,

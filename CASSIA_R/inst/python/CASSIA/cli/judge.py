@@ -27,7 +27,7 @@ DEFAULT_JUDGE_BACKENDS = ("cursor-agent",)
 DEFAULT_JUDGE_MODELS = {
     "cursor-agent": "composer-2.5",
     "claude-cli": "claude-sonnet-4-6",
-    "codex-cli": "gpt-5.6-luna",
+    "codex-cli": "gpt-6-luna",
 }
 DEFAULT_BATCH_SIZE = 4
 VALID_VERDICTS = {"correct", "partial", "wrong", "missing"}

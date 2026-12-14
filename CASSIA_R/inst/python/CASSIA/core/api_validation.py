@@ -31,7 +31,7 @@ def _get_validation_models():
         from .model_settings import get_model_settings
         return get_model_settings().get_validation_models()
     except Exception:
-        return {"openai": "gpt-5-nano", "anthropic": "claude-haiku-4-5", "openrouter": "google/gemini-3.5-flash-lite"}
+        return {"openai": "gpt-6-luna", "anthropic": "claude-haiku-5-5", "openrouter": "google/gemini-3.5-flash-lite"}
 
 VALIDATION_MODELS = _get_validation_models()
 
@@ -185,8 +185,8 @@ def _validate_single_provider(
 
         model = _get_validation_model(provider)
 
-        # gpt-5-nano only supports temperature=1.0
-        test_temperature = 1.0 if "gpt-5-nano" in model.lower() else VALIDATION_TEMPERATURE
+        # Small OpenAI reasoning models (gpt-5-nano, gpt-6-luna) accept only temperature=1.0
+        test_temperature = 1.0 if any(m in model.lower() for m in ("gpt-5-nano", "gpt-6-luna")) else VALIDATION_TEMPERATURE
 
         # Make minimal test call
         response = call_llm(
@@ -253,8 +253,8 @@ def validate_api_keys(
 
     The validation makes a minimal test call using the cheapest model for each
     provider (costing ~$0.000001 per validation):
-    - OpenAI: gpt-5-nano
-    - Anthropic: claude-haiku-4-5
+    - OpenAI: gpt-6-luna
+    - Anthropic: claude-haiku-5-5
     - OpenRouter: google/gemini-3.5-flash-lite
 
     Args:
@@ -280,8 +280,8 @@ def validate_api_keys(
         >>> # Validate all configured providers
         >>> CASSIA.validate_api_keys()
         Validating API keys...
-        OpenAI (gpt-5-nano): Testing... OK ✓
-        Anthropic (claude-haiku-4-5): Testing... OK ✓
+        OpenAI (gpt-6-luna): Testing... OK ✓
+        Anthropic (claude-haiku-5-5): Testing... OK ✓
         {'openai': True, 'anthropic': True}
         >>>
         >>> # Validate specific provider
@@ -291,13 +291,13 @@ def validate_api_keys(
         >>>
         >>> # Validate a key without setting it in environment
         >>> CASSIA.validate_api_keys("openai", api_key="sk-test...")
-        OpenAI (gpt-5-nano): Testing... Failed
+        OpenAI (gpt-6-luna): Testing... Failed
         False
         >>>
         >>> # Force revalidation (skip cache)
         >>> CASSIA.validate_api_keys("openai", force_revalidate=True)
         Validating API keys...
-        OpenAI (gpt-5-nano): Testing... OK ✓
+        OpenAI (gpt-6-luna): Testing... OK ✓
         True
 
     Notes:

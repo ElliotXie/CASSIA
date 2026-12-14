@@ -933,7 +933,7 @@ def test_full_pipeline_providers(marker_data):
         original_model = globals()['model_name']
         
         globals()['provider'] = "openai"
-        globals()['model_name'] = "gpt-5.6-terra"
+        globals()['model_name'] = "gpt-6.1-terra"
         
         print("Running full pipeline with OpenAI...")
         runCASSIA_pipeline(
@@ -942,15 +942,15 @@ def test_full_pipeline_providers(marker_data):
             species=species,
             marker_path=marker_data,
             max_workers=3,  # Reduced for testing
-            annotation_model="gpt-5.6-terra",
+            annotation_model="gpt-6.1-terra",
             annotation_provider="openai",
-            score_model="gpt-5.6-terra",
+            score_model="gpt-6.1-terra",
             score_provider="openai",
             score_threshold=97,
-            annotationboost_model="gpt-5.6-terra",
+            annotationboost_model="gpt-6.1-terra",
             annotationboost_provider="openai",
             merge_annotations=True,
-            merge_model="gpt-5.6-terra",
+            merge_model="gpt-6.1-terra",
             merge_provider="openai"
         )
         print("✅ Full pipeline with OpenAI completed successfully")
@@ -965,7 +965,7 @@ def test_full_pipeline_providers(marker_data):
     print("\n----- Testing Full Pipeline with Anthropic provider -----")
     try:
         globals()['provider'] = "anthropic"
-        globals()['model_name'] = "claude-sonnet-5"
+        globals()['model_name'] = "claude-sonnet-5-5"
         
         print("Running full pipeline with Anthropic...")
         runCASSIA_pipeline(
@@ -974,15 +974,15 @@ def test_full_pipeline_providers(marker_data):
             species=species,
             marker_path=marker_data,
             max_workers=3,
-            annotation_model="claude-sonnet-5",
+            annotation_model="claude-sonnet-5-5",
             annotation_provider="anthropic",
-            score_model="claude-sonnet-5",
+            score_model="claude-sonnet-5-5",
             score_provider="anthropic",
             score_threshold=97,
-            annotationboost_model="claude-sonnet-5",
+            annotationboost_model="claude-sonnet-5-5",
             annotationboost_provider="anthropic",
             merge_annotations=True,
-            merge_model="claude-sonnet-5",
+            merge_model="claude-sonnet-5-5",
             merge_provider="anthropic"
         )
         print("✅ Full pipeline with Anthropic completed successfully")
@@ -996,7 +996,7 @@ def test_full_pipeline_providers(marker_data):
     print("\n----- Testing Full Pipeline with OpenRouter provider -----")
     try:
         globals()['provider'] = "openrouter"
-        globals()['model_name'] = "anthropic/claude-sonnet-5"
+        globals()['model_name'] = "anthropic/claude-sonnet-5.5"
         
         print("Running full pipeline with OpenRouter...")
         runCASSIA_pipeline(
@@ -1005,15 +1005,15 @@ def test_full_pipeline_providers(marker_data):
             species=species,
             marker_path=marker_data,
             max_workers=3,
-            annotation_model="anthropic/claude-sonnet-5",
+            annotation_model="anthropic/claude-sonnet-5.5",
             annotation_provider="openrouter",
-            score_model="anthropic/claude-sonnet-5",
+            score_model="anthropic/claude-sonnet-5.5",
             score_provider="openrouter",
             score_threshold=97,
-            annotationboost_model="anthropic/claude-sonnet-5",
+            annotationboost_model="anthropic/claude-sonnet-5.5",
             annotationboost_provider="openrouter",
             merge_annotations=True,
-            merge_model="anthropic/claude-sonnet-5",
+            merge_model="anthropic/claude-sonnet-5.5",
             merge_provider="openrouter"
         )
         print("✅ Full pipeline with OpenRouter completed successfully")
@@ -1445,9 +1445,9 @@ def test_llm_image_processing():
     
     # Test providers to check
     test_providers = [
-        {"name": "OpenAI", "provider": "openai", "model": "gpt-5.6-terra"},
-        {"name": "Anthropic", "provider": "anthropic", "model": "claude-sonnet-5"},
-        {"name": "OpenRouter", "provider": "openrouter", "model": "openai/gpt-5.6-terra"}
+        {"name": "OpenAI", "provider": "openai", "model": "gpt-6.1-terra"},
+        {"name": "Anthropic", "provider": "anthropic", "model": "claude-sonnet-5-5"},
+        {"name": "OpenRouter", "provider": "openrouter", "model": "openai/gpt-6.1-terra"}
     ]
     
     # Create test results directory
@@ -1599,7 +1599,7 @@ result = call_llm_with_image(
     prompt="What medical conditions can you identify?",
     image_input="medical_scan.png",
     provider="anthropic",
-    model="claude-sonnet-5"
+    model="claude-sonnet-5-5"
 )
 
 # OCR text extraction
@@ -1672,7 +1672,7 @@ maintaining control over API keys. Key features:
         ("recommended", "openai"),
         ("recommended", "anthropic"),
         ("recommended", "openrouter"),
-        ("gpt-5.6-terra", "openai"),  # exact model name
+        ("gpt-6.1-terra", "openai"),  # exact model name
     ]
     
     print("Testing model name resolution (Provider REQUIRED):")
@@ -1720,8 +1720,8 @@ maintaining control over API keys. Key features:
     # Test 6: Using exact model names
     print("\n=== Test 6: Exact Model Names ===")
     exact_tests = [
-        ("gpt-5.6-terra", "openai"),
-        ("claude-sonnet-5", "anthropic"),
+        ("gpt-6.1-terra", "openai"),
+        ("claude-sonnet-5-5", "anthropic"),
         ("google/gemini-3.8-flash", "openrouter"),
     ]
     for model, provider in exact_tests:
@@ -1751,20 +1751,20 @@ HOW TO USE MODEL SETTINGS IN YOUR CODE:
    runCASSIA_batch(
        marker=markers,
        model="best",          # Best model for provider
-       provider="anthropic"   # -> claude-opus-5
+       provider="anthropic"   # -> claude-opus-5-5
    )
 
 4. BALANCED ANALYSIS:
    runCASSIA_batch(
        marker=markers,
        model="balanced",      # Good balance of cost/quality
-       provider="openrouter"  # -> openai/gpt-5.6-terra
+       provider="openrouter"  # -> openai/gpt-6.1-terra
    )
 
 5. EXACT MODEL NAME:
    runCASSIA_batch(
        marker=markers,
-       model="gpt-5.6-terra",        # Use exact model name
+       model="gpt-6.1-terra",        # Use exact model name
        provider="openai"
    )
 """)
@@ -1783,22 +1783,22 @@ HOW TO USE MODEL SETTINGS IN YOUR CODE:
 Available tiers: best, balanced, fast, recommended
 
 OPENAI:
-  best        -> gpt-6-astra
-  balanced    -> gpt-5.6-terra
-  fast        -> gpt-5.6-luna
-  recommended -> gpt-5.6-terra
+  best        -> gpt-6.3-astra
+  balanced    -> gpt-6.1-terra
+  fast        -> gpt-6-luna
+  recommended -> gpt-6.1-terra
 
 ANTHROPIC:
-  best        -> claude-opus-5
-  balanced    -> claude-sonnet-5
-  fast        -> claude-haiku-4-5
-  recommended -> claude-sonnet-5
+  best        -> claude-opus-5-5
+  balanced    -> claude-sonnet-5-5
+  fast        -> claude-haiku-5-5
+  recommended -> claude-sonnet-5-5
 
 OPENROUTER:
-  best        -> openai/gpt-6-astra
-  balanced    -> openai/gpt-5.6-terra
+  best        -> openai/gpt-6.3-astra
+  balanced    -> openai/gpt-6.1-terra
   fast        -> google/gemini-3.8-flash
-  recommended -> anthropic/claude-sonnet-5
+  recommended -> anthropic/claude-sonnet-5.5
 """)
     
     # Test 9: Create comprehensive test results

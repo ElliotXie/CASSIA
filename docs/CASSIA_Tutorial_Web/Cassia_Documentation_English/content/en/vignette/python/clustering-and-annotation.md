@@ -158,14 +158,14 @@ results = CASSIA.runCASSIA_pipeline(
     species = "Human",
     marker = markers,
     max_workers = 6,
-    annotation_model = "openai/gpt-5.4",
+    annotation_model = "openai/gpt-6.1-terra",
     annotation_provider = "openrouter",
-    score_model = "anthropic/claude-sonnet-4.6",
+    score_model = "anthropic/claude-sonnet-5.5",
     score_provider = "openrouter",
     score_threshold = 75,
-    annotationboost_model = "openai/gpt-5.4",
+    annotationboost_model = "openai/gpt-6.1-terra",
     annotationboost_provider = "openrouter",
-    merge_model = "google/gemini-3-flash-preview",
+    merge_model = "google/gemini-3.8-flash",
     merge_provider = "openrouter"
 )
 ```

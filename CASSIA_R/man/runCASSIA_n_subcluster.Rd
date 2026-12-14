@@ -9,7 +9,7 @@ runCASSIA_n_subcluster(
   marker,
   major_cluster_info,
   base_output_name,
-  model = "anthropic/claude-sonnet-5",
+  model = "anthropic/claude-sonnet-5.5",
   temperature = 0.3,
   provider = "openrouter",
   max_workers = 5,
@@ -35,7 +35,7 @@ runCASSIA_n_subcluster(
 
 \item{base_output_name}{Base name for output CSV files}
 
-\item{model}{Model name for the selected provider (default: "anthropic/claude-sonnet-5")}
+\item{model}{Model name for the selected provider (default: "anthropic/claude-sonnet-5.5")}
 
 \item{temperature}{Temperature parameter for API calls (default: 0)}
 

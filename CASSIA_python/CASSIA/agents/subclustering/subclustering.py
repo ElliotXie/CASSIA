@@ -273,7 +273,8 @@ _REASONING_MODEL_HINTS = (
     "gpt-5", "gpt5", "gpt-6", "gpt6",
     "claude-opus-4-5", "claude-opus-4-6", "claude-opus-4-7",
     "claude-sonnet-4-5", "claude-sonnet-4-6", "claude-sonnet-4-7",
-    "claude-opus-5", "claude-sonnet-5",
+    "claude-opus-5", "claude-sonnet-5", "claude-haiku-5", "claude-fable",
+    "gemini-4", "kimi-k3",
     "gemini-3", "gemini-3.8", "gemini-2.5-pro",
 )
 

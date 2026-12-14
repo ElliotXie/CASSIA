@@ -128,7 +128,7 @@ def _validate_run_args(args: Any) -> tuple[Path, Path]:
     if args.backend == "codex-cli":
         # The integrated controller is benchmarked with Astra/high, while
         # keeping both values explicitly overridable for reproduction.
-        args.model = args.model or "gpt-6-astra"
+        args.model = args.model or "gpt-6.3-astra"
         args.reasoning_effort = args.reasoning_effort or "high"
     strategy_policy(
         args.strategy,

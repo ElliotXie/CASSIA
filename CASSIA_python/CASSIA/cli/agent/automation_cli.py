@@ -52,7 +52,7 @@ def add_automation_subparsers(subparsers: argparse._SubParsersAction) -> None:
             "Examples:\n"
             "  cassia agent auto obj.rds --out runs/fixed --strategy fixed\n"
             "  cassia agent auto obj.rds --out runs/adaptive --strategy adaptive \\\n"
-            "    --model gpt-6-astra --reasoning-effort high --max-topology-edits 4\n"
+            "    --model gpt-6.3-astra --reasoning-effort high --max-topology-edits 4\n"
             "  cassia agent auto obj.rds --out runs/preview --dry-run"
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -73,7 +73,7 @@ def add_automation_subparsers(subparsers: argparse._SubParsersAction) -> None:
     )
     auto.add_argument(
         "--model",
-        help="Agent model. Codex defaults to gpt-6-astra for this command.",
+        help="Agent model. Codex defaults to gpt-6.3-astra for this command.",
     )
     auto.add_argument(
         "--reasoning-effort",

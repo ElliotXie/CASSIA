@@ -1,3 +1,4 @@
+import re
 import os
 import json
 import requests
@@ -15,6 +16,18 @@ logger = get_logger(__name__)
 
 _LLM_USAGE_LOG = []
 
+
+
+_CLAUDE5_PATTERN = re.compile(r"claude-(?:(?:sonnet|opus|haiku)-5(?:[-.]\d+)?(?![\d])|fable|mythos)")
+
+
+def _is_claude5_model(model_lower: str) -> bool:
+    """Claude 5.x generation (Sonnet/Opus/Haiku 5, 5.5, Fable, Mythos).
+
+    These models take effort via ``output_config`` on the standard Messages
+    API and do not need an explicit sampling temperature.
+    """
+    return bool(_CLAUDE5_PATTERN.search(model_lower or ""))
 
 def _is_deepseek_endpoint(provider: str) -> bool:
     """Return whether *provider* is DeepSeek's official API endpoint."""
@@ -270,7 +283,7 @@ def _handle_api_error(exc: Exception, provider: str, model: str) -> None:
         logger.error(
             f"Model '{model}' not found for {provider}. "
             f"Run CASSIA.print_available_models('{provider}') to see available models. "
-            f"Or try a current model like 'gpt-5.6-terra' or 'claude-sonnet-5'."
+            f"Or try a current model like 'gpt-6.1-terra' or 'claude-sonnet-5-5'."
         )
 
     # Insufficient quota/credits
@@ -323,7 +336,7 @@ def call_llm(
     Args:
         prompt: The user prompt to send to the LLM
         provider: One of "openai", "anthropic", or "openrouter"
-        model: Specific model from the provider to use (e.g., "gpt-5.6-terra" for OpenAI)
+        model: Specific model from the provider to use (e.g., "gpt-6.1-terra" for OpenAI)
         api_key: API key for the provider (if None, gets from environment)
         temperature: Sampling temperature (0-1)
         max_tokens: Maximum tokens to generate
@@ -616,7 +629,7 @@ def call_llm(
         }
 
         model_lower = model.lower() if model else ""
-        if "claude-sonnet-5" not in model_lower and "claude-opus-5" not in model_lower:
+        if not _is_claude5_model(model_lower):
             message_params["temperature"] = temperature
 
         # Add system prompt if provided (Anthropic uses separate system parameter)
@@ -632,7 +645,7 @@ def call_llm(
         # models keep the beta path for backwards compatibility.
         if reasoning and reasoning.get("effort"):
             try:
-                if "claude-sonnet-5" in model_lower or "claude-opus-5" in model_lower:
+                if _is_claude5_model(model_lower):
                     message_params["output_config"] = {"effort": reasoning["effort"]}
                     response = client.messages.create(**message_params)
                 else:
@@ -697,7 +710,7 @@ def call_llm(
         uses_max_completion_tokens = any(m in model_lower for m in ["gpt-5", "gpt5", "gpt-6", "gpt6", "o1", "o3", "o4"])
 
         # Auto-default reasoning to "medium" for GPT-5 series models if not explicitly set
-        # Covers: gpt-5, gpt5, gpt-5.6-terra, openai/gpt-5.6-terra, etc.
+        # Covers: gpt-5, gpt5, gpt-6.1-terra, openai/gpt-6.1-terra, etc. (GPT-6 handled below)
         if reasoning is None and ("gpt-5" in model_lower or "gpt5" in model_lower):
             reasoning = {"effort": "medium"}
         elif reasoning is None and ("gpt-6" in model_lower or "gpt6" in model_lower):
@@ -715,7 +728,7 @@ def call_llm(
             "messages": api_messages,
         }
 
-        omits_sampling = any(m in model_lower for m in ["gpt-6-astra", "claude-sonnet-5", "claude-opus-5"])
+        omits_sampling = "-astra" in model_lower or _is_claude5_model(model_lower)
         if not omits_sampling:
             data["temperature"] = temperature
 

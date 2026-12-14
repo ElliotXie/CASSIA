@@ -93,6 +93,25 @@ AGENT_BACKENDS: Dict[str, AgentBackend] = {
         description="Run OpenCode in non-interactive mode without external plugins.",
         docs_url="https://opencode.ai/docs/cli/",
     ),
+    "dsh-cli": AgentBackend(
+        name="dsh-cli",
+        executable="dsh",
+        # DeepSeek Harness one-shot mode: `dsh --profile headless` reads the
+        # task from stdin when no positional task is given and prints only the
+        # final answer on stdout (reasoning goes to stderr). Headless runs have
+        # no approval channel, so `--approval-policy never` rejects any tool
+        # call that would need a human instead of hanging. The model is chosen
+        # by the DSH profile config (@deepseek-ai/dsh-agent-default-model),
+        # not by a CLI flag.
+        argv_template=(
+            "dsh",
+            "--profile", "headless",
+            "--approval-policy", "never",
+        ),
+        description="Run DeepSeek Harness (DSH) in headless one-shot mode (prompt via stdin).",
+        docs_url="https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/bundle/headless/README.md",
+        prompt_via_stdin=True,
+    ),
 }
 
 
@@ -189,7 +208,7 @@ def render_shell_command(
 
 
 class AgentCLIBackend:
-    """Execute CASSIA prompts through Claude Code, Codex CLI, Cursor Agent, or shell."""
+    """Execute CASSIA prompts through Claude Code, Codex CLI, Cursor Agent, OpenCode, DSH, or shell."""
 
     # Backends whose CLI accepts an explicit ``--model <id>`` flag.
     _BACKENDS_SUPPORTING_MODEL_FLAG = frozenset(
@@ -214,6 +233,12 @@ class AgentCLIBackend:
             raise ValueError(f"Unknown agent CLI backend: {name}")
         if name == "shell" and not command_template:
             raise ValueError("--command-template is required when --backend shell is used")
+        if model and name == "dsh-cli":
+            raise ValueError(
+                "dsh-cli does not accept --model: DeepSeek Harness reads the model from its "
+                "profile config (@deepseek-ai/dsh-agent-default-model, e.g. model: "
+                "deepseek-v4-pro). Set it in DSH and omit --model."
+            )
         if reasoning_effort and name not in self._BACKENDS_SUPPORTING_EFFORT_FLAG:
             raise ValueError("reasoning_effort is supported only by codex-cli and claude-cli")
         if reasoning_effort and name == "codex-cli" and reasoning_effort not in self._CODEX_REASONING_EFFORTS:
