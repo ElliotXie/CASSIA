@@ -19,6 +19,11 @@
 
 ## 📰 News
 
+> **2026-12-28**
+> 🔧 **CASSIA v1.4.5 — complete cell type names and a faster CLI.**
+> - Cell type names with a comma inside brackets, such as "Enteric glia (mature, PLP1+)", are no longer cut off in consensus, merging, uncertainty scoring and reports.
+> - `cassia` commands and `import CASSIA` start faster, because plotting and Scanpy libraries now load only when needed.
+
 > **2026-12-27**
 > 🔧 **CASSIA v1.4.4 — uncertainty scoring fixes.**
 > - `runCASSIA_n_times_similarity_score()` works again; it failed on every call in v1.4.3.

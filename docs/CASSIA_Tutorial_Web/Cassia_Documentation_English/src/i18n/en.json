@@ -64,7 +64,7 @@
     "toggleTheme": "Toggle theme"
   },
   "common": {
-    "version": "CASSIA v1.4.4",
+    "version": "CASSIA v1.4.5",
     "notFound": "Not Found",
     "contentNotFound": "The requested document could not be found.",
     "translationNotAvailable": "This page is not yet translated. Showing English version."
