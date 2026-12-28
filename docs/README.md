@@ -20,21 +20,13 @@
 ## 📰 News
 
 > **2026-12-28**
-> 🔧 **CASSIA v1.4.5 — complete cell type names and a faster CLI.**
-> - Cell type names with a comma inside brackets, such as "Enteric glia (mature, PLP1+)", are no longer cut off in consensus, merging, uncertainty scoring and reports.
-> - `cassia` commands and `import CASSIA` start faster, because plotting and Scanpy libraries now load only when needed.
-
-> **2026-12-27**
-> 🔧 **CASSIA v1.4.4 — uncertainty scoring fixes.**
-> - `runCASSIA_n_times_similarity_score()` works again; it failed on every call in v1.4.3.
-> - Uncertainty scoring now uses a Cell Ontology name only when it matches exactly (label or synonym). Before, a near match could turn one cell type into another, such as "NK cell" into "mature NK T cell". Similarity scores can differ slightly from earlier versions.
-
-> **2026-12-27**
-> 🔧 **CASSIA v1.4.3 — current models and bug fixes.**
+> 🔧 **CASSIA v1.4.5 — latest models and bug fixes.**
 > Update with `pip install --upgrade cassia` or `remotes::install_github("ElliotXie/CASSIA/CASSIA_R", force = TRUE, upgrade = "never")`.
-> - **Latest models**: defaults and aliases now use Claude Opus 5.6 / Sonnet 5.6 and Gemini Helium. Reasoning models get a larger output limit, so long thinking no longer leaves an empty answer.
-> - **R fixes**: `runCASSIA()` works again, `symphonyCompare()` has a valid default preset, `runCASSIA_n_times()` accepts `reasoning`, and `runCASSIA_pipeline()` applies `search_strategy`.
-> - **Python fixes**: merging respects `temperature`, subclustering accepts a CSV path, and score reports work with current batch output.
+> - **Latest models**: defaults now use Claude Opus 5.6 / Sonnet 5.6 and Gemini Helium.
+> - **Fixes**: `runCASSIA()` in R and single-cluster uncertainty scoring work again, cell type names are no longer cut off, and the `cassia` command starts faster.
+
+<details>
+<summary>📜 Previous Updates (click to expand)</summary>
 
 > **2026-12-13**
 > 🚀 **CASSIA v1.4.2 — new models, more agent backends, and new annotation workflows.**
@@ -45,9 +37,6 @@
 > - **Direct Fused Boost in R and Python**: `runCASSIA(mode = "fused_boost", cluster_name = ...)` annotates a cluster while actively querying the full marker table.
 > - **Marker ranking and layered markers**: new ranking methods (`logfc_pval`, `rank_product`, `specificity`, `auc`), adjustable `marker_filters`, and `compute_hierarchical_marker_sets()` for layered marker tables in batch and subclustering runs.
 > - **Fix** ([#25](https://github.com/ElliotXie/CASSIA/issues/25)): the scored analysis HTML report now shows the full analysis history.
-
-<details>
-<summary>📜 Previous Updates (click to expand)</summary>
 
 > **2026-04-08**
 > 🐛 **Bug fix released — please update to the latest version (v1.3.7).**

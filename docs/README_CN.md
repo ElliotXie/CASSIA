@@ -19,21 +19,13 @@
 ## 📰 更新
 
 > **2026-12-28**
-> 🔧 **CASSIA v1.4.5 发布：细胞类型名称完整显示，命令行启动更快。**
-> - 括号内带逗号的细胞类型名称（例如 "Enteric glia (mature, PLP1+)"）在共识、合并、不确定性打分和报告中不再被截断。
-> - `cassia` 命令和 `import CASSIA` 启动更快：绘图库和 Scanpy 只在需要时才加载。
-
-> **2026-12-27**
-> 🔧 **CASSIA v1.4.4 发布：修复不确定性打分。**
-> - `runCASSIA_n_times_similarity_score()` 恢复可用；v1.4.3 中每次调用都会报错。
-> - 不确定性打分只在名称完全匹配（标准名或同义词）时才采用细胞本体的标准名。此前的近似匹配可能把一种细胞换成另一种，例如把 "NK cell" 换成 "mature NK T cell"。相似度分数可能与旧版本略有不同。
-
-> **2026-12-27**
-> 🔧 **CASSIA v1.4.3 发布：更新到最新模型并修复问题。**
+> 🔧 **CASSIA v1.4.5 发布：最新模型与问题修复。**
 > 更新方式：`pip install --upgrade cassia` 或 `remotes::install_github("ElliotXie/CASSIA/CASSIA_R", force = TRUE, upgrade = "never")`。
-> - **最新模型**：默认模型与别名已更新为 Claude Opus 5.6 / Sonnet 5.6 和 Gemini Helium。推理模型的输出上限已调大，不会再因思考过长而返回空答案。
-> - **R 修复**：`runCASSIA()` 恢复可用，`symphonyCompare()` 的默认预设有效，`runCASSIA_n_times()` 支持 `reasoning`，`runCASSIA_pipeline()` 的 `search_strategy` 会生效。
-> - **Python 修复**：合并时 `temperature` 会生效，亚群分析可直接传入 CSV 路径，评分报告支持当前的批量注释输出。
+> - **最新模型**：默认模型已更新为 Claude Opus 5.6 / Sonnet 5.6 和 Gemini Helium。
+> - **问题修复**：R 的 `runCASSIA()` 和单个 cluster 的不确定性打分恢复可用，细胞类型名称不再被截断，`cassia` 命令启动更快。
+
+<details>
+<summary>📜 历史更新 (点击展开)</summary>
 
 > **2026-12-13**
 > 🚀 **CASSIA v1.4.2 发布：新模型、更多智能体后端和新的注释流程。**
@@ -44,9 +36,6 @@
 > - **R 与 Python 均支持直接 Fused Boost**：`runCASSIA(mode = "fused_boost", cluster_name = ...)` 在注释的同时主动查询完整标记基因表。
 > - **标记基因排序与分层标记**：新增排序方法（`logfc_pval`、`rank_product`、`specificity`、`auc`）、可调的 `marker_filters`，以及用于批量注释和亚群分析的分层标记基因函数 `compute_hierarchical_marker_sets()`。
 > - **问题修复**（[#25](https://github.com/ElliotXie/CASSIA/issues/25)）：打分分析的 HTML 报告现在会完整显示分析过程。
-
-<details>
-<summary>📜 历史更新 (点击展开)</summary>
 
 > **2026-04-08**
 > 🐛 **Bug 修复版本发布 — 请更新到最新版本（v1.3.7）。**
