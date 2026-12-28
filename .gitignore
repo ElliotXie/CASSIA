@@ -56,7 +56,11 @@ Test/*
 !Test/35_marker_ranking_and_hierarchy/
 !Test/35_marker_ranking_and_hierarchy/*.py
 !Test/35_marker_ranking_and_hierarchy/*.R
-
+!Test/36_r_python_interface/
+!Test/36_r_python_interface/*.py
+!Test/36_r_python_interface/*.R
+!Test/37_current_models/
+!Test/37_current_models/*.py
 # Social media content folder
 Social/
 

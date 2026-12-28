@@ -13,3 +13,26 @@ export function rowsForCluster(marker: Row[], cluster: string) {
     const wanted = String(cluster).trim().toLowerCase();
     return marker.filter(row => String(row[column] ?? '').trim().toLowerCase() === wanted);
 }
+
+/** Annotation columns as this site names them, and as the Python and R packages do. */
+const RESULT_COLUMNS = {
+    cluster: ['True Cell Type', 'Cluster ID'],
+    general_annotation: ['Predicted Main Cell Type', 'Predicted General Cell Type'],
+    subtype_annotation: ['Predicted Sub Cell Types', 'Predicted Detailed Cell Type'],
+};
+
+/** Find the annotation columns of a CASSIA results row; throws when one is missing. */
+export function resultColumns(row: Row | undefined) {
+    const find = (names: string[]) => {
+        const name = names.find(candidate => row && candidate in row);
+        if (!name) {
+            throw new Error(`Required column not found: ${names.join(' or ')}. Available columns: ${Object.keys(row ?? {}).join(', ')}`);
+        }
+        return name;
+    };
+    return {
+        cluster: find(RESULT_COLUMNS.cluster),
+        general_annotation: find(RESULT_COLUMNS.general_annotation),
+        subtype_annotation: find(RESULT_COLUMNS.subtype_annotation),
+    };
+}

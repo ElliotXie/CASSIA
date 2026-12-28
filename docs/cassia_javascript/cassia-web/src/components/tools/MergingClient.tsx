@@ -1,3 +1,4 @@
+import { resultColumns } from '@/lib/cassia/markerRows'
 import { ToolPage } from '@/components/layout/ToolPage'
 import type { Row } from '@/lib/cassia/types';
 import { useState, useEffect, useCallback } from 'react';
@@ -74,13 +75,7 @@ export default function MergingClient() {
         throw new Error('CSV file is empty');
       }
 
-      const firstRow = parsed[0];
-      const requiredColumns = ['True Cell Type', 'Predicted Main Cell Type', 'Predicted Sub Cell Types'];
-      const missingColumns = requiredColumns.filter(col => !firstRow.hasOwnProperty(col));
-
-      if (missingColumns.length > 0) {
-        throw new Error(`Missing required columns for CASSIA results: ${missingColumns.join(', ')}`);
-      }
+      resultColumns(parsed[0]);
 
       setCsvData(parsed);
       setUploadedFile(file);
@@ -270,7 +265,7 @@ export default function MergingClient() {
     }
   };
 
-  const previewColumns = ['True Cell Type', 'Predicted Main Cell Type', 'Merged_Grouping_1', 'Merged_Grouping_2', 'Merged_Grouping_3']
+  const previewColumns = ['True Cell Type', 'Cluster ID', 'Predicted Main Cell Type', 'Predicted General Cell Type', 'Merged_Grouping_1', 'Merged_Grouping_2', 'Merged_Grouping_3']
     .filter(key => results?.[0] && key in results[0]);
 
   const downloadResults = () => {
@@ -351,7 +346,7 @@ export default function MergingClient() {
 
                 <div className="text-xs text-dim space-y-1">
                   <div className="flex items-center gap-1"><FileText className="h-3 w-3" /> Supported format: CSV</div>
-                  <div className="flex items-center gap-1"><BarChart3 className="h-3 w-3" /> Expected columns: "True Cell Type", "Predicted Main Cell Type", "Predicted Sub Cell Types"</div>
+                  <div className="flex items-center gap-1"><BarChart3 className="h-3 w-3" /> A results CSV from this site or the CASSIA Python and R packages</div>
                 </div>
 
                 <div className="pt-4 border-t border-line">

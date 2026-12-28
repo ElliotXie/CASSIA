@@ -1466,7 +1466,8 @@ def extract_cell_types_from_results_single(results):
 
 
 def parse_results_to_dict_single(results):
-    return {f"result{i+1}": result for i, result in enumerate(results)}
+    """Map a list of (general, sub) pairs to result1, result2, ..."""
+    return {f"result{i+1}": tuple(result) for i, result in enumerate(results)}
 
 def extract_celltypes_from_llm_single(llm_response, provider="openai"):
     """
@@ -1562,8 +1563,9 @@ def get_cell_type_info_single(cell_type_name, ontology="CL"):
         return None, None
 
 def standardize_cell_types_single(results):
+    """Return (general, sub) pairs with ontology names where a match exists."""
     standardized_results = []
-    for i, (general_type, specific_type) in enumerate(results, 1):
+    for general_type, specific_type in results:
         # Search for standardized names
         _, general_label = get_cell_type_info_single(general_type)
         _, specific_label = get_cell_type_info_single(specific_type)
@@ -1572,9 +1574,14 @@ def standardize_cell_types_single(results):
         general_label = general_label or general_type
         specific_label = specific_label or specific_type
         
-        standardized_results.append(f"result{i}:('{general_label}', '{specific_label}')")
-    
-    return ",".join(standardized_results)
+        standardized_results.append((general_label, specific_label))
+
+    return standardized_results
+
+
+def format_results_single(results):
+    """Write (general, sub) pairs as the text shown to the consensus model."""
+    return ",".join(f"result{i}:('{general}', '{sub}')" for i, (general, sub) in enumerate(results, 1))
 
 
 def runCASSIA_n_times_similarity_score(tissue, species, additional_info, temperature, marker_list, model=None, max_workers=10, n=3, provider="openrouter", main_weight=0.5, sub_weight=0.5, validator_involvement="v1", use_reference=False, generate_report=True, report_output_path=None):
@@ -1629,7 +1636,8 @@ Output in JSON format:
     results = extract_cell_types_from_results_single(results)
     
     # Standardize cell types
-    standardized_results = standardize_cell_types_single(results)
+    standardized_pairs = standardize_cell_types_single(results)
+    standardized_results = format_results_single(standardized_pairs)
     
     # Get consensus judgment using the unified function
     result_consensus = agent_judgement_single(
@@ -1646,7 +1654,7 @@ Output in JSON format:
     )
 
     # Calculate similarity score on standardized results
-    parsed_results = parse_results_to_dict_single(standardized_results)
+    parsed_results = parse_results_to_dict_single(standardized_pairs)
     consensus_score, consensus_1, consensus_2 = consensus_similarity_flexible_single(parsed_results,main_weight=main_weight,sub_weight=sub_weight)
 
     final_results = {

@@ -1,3 +1,4 @@
+import { resultColumns } from './markerRows'
 import type { CallModel, Log, Row } from './types'
 import { extractJsonObject } from './fusedBoost';
 
@@ -62,19 +63,7 @@ export async function mergeAnnotations({
     };
     const resultColumn = resultColumnMap[detailLevel];
 
-    // Column mapping for the expected CSV structure
-    const columnMapping = {
-        "cluster": "True Cell Type",
-        "general_annotation": "Predicted Main Cell Type",
-        "subtype_annotation": "Predicted Sub Cell Types"
-    };
-
-    // Validate required columns exist
-    const availableColumns = Object.keys(csvData[0] || {});
-    const missingColumns = Object.values(columnMapping).filter(col => !availableColumns.includes(col));
-    if (missingColumns.length > 0) {
-        throw new Error(`Required columns not found: ${missingColumns.join(', ')}. Available columns: ${availableColumns.join(', ')}`);
-    }
+    const columnMapping = resultColumns(csvData[0]);
 
     // Create working copy of data
     const workingData = csvData.map(row => ({ ...row }));

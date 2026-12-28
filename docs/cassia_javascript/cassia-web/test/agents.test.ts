@@ -124,3 +124,12 @@ test('the semaphore never runs more tasks than allowed', async () => {
     }));
     assert.equal(peak, 2);
 });
+
+test('merges a results file from the Python and R packages', async () => {
+    const rows = [{ 'Cluster ID': '0', 'Predicted General Cell Type': 'T cell', 'Predicted Detailed Cell Type': 'CD4, CD8' }];
+    const prompts: string[] = [];
+    const merged = await mergeAnnotations({ csvData: rows, apiKey: 'k', callModel: async (prompt: string) => { prompts.push(prompt); return '{"0": "Lymphoid"}'; } });
+    assert.match(prompts[0], /Cluster 0: General annotation: T cell, Subtype: CD4/);
+    assert.equal(merged[0].Merged_Grouping_1, 'Lymphoid');
+    await assert.rejects(mergeAnnotations({ csvData: [{ a: 1 }], apiKey: 'k' }), /Cluster ID/);
+});
