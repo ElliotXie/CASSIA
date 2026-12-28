@@ -813,35 +813,47 @@ def agent_unification_deplural(prompt, model=None, provider="openrouter", temper
 
 
 
+def _lookup_cell_ontology(cell_type_name, ontology="CL"):
+    """Find the ontology term whose label or synonym is exactly *cell_type_name*.
+
+    A fuzzy search returns the nearest term, which can be a different cell type
+    ("NK cell" became "mature NK T cell"), so anything but an exact match
+    (ignoring case) is dropped and the caller keeps the original name.
+
+    Returns:
+        tuple: (obo_id, label), or (None, None) without an exact match
+    """
+    name = " ".join(str(cell_type_name).split()).lower()
+    if not name:
+        return None, None
+    params = {
+        "q": cell_type_name,
+        "ontology": ontology,
+        "rows": 10,
+        "exact": "true",
+        "fieldList": "obo_id,label,synonym",
+    }
+    try:
+        response = requests.get("https://www.ebi.ac.uk/ols4/api/search", params=params, timeout=20)
+        response.raise_for_status()
+        docs = response.json().get("response", {}).get("docs", [])
+    except (requests.RequestException, ValueError):
+        return None, None
+
+    for doc in docs:
+        if (doc.get("label") or "").lower() == name:
+            return doc.get("obo_id"), doc["label"]
+    for doc in docs:
+        if doc.get("label") and name in [str(x).lower() for x in doc.get("synonym") or []]:
+            return doc.get("obo_id"), doc["label"]
+    return None, None
+
+
 def get_cell_type_info(cell_type_name, ontology="CL"):
     # Check if the cell type name contains "mixed" (case-insensitive)
     if "mixed" in cell_type_name.lower():
         return "mixed cell population", "mixed cell population"
-
-    base_url = "https://www.ebi.ac.uk/ols/api/search"
-    params = {
-        "q": cell_type_name,
-        "ontology": ontology,
-        "rows": 1
-    }
-    
-    try:
-        response = requests.get(base_url, params=params)
-        response.raise_for_status()
-        data = response.json()
-        
-        if 'response' in data and 'docs' in data['response'] and data['response']['docs']:
-            first_doc = data['response']['docs'][0]
-            obo_id = first_doc.get('obo_id')
-            label = first_doc.get('label')
-            return obo_id, label
-        else:
-            return None, None
-    
-    except requests.RequestException:
-        return None, None
-
-
+    return _lookup_cell_ontology(cell_type_name, ontology)
 
 
 def standardize_cell_types(input_string):
@@ -1539,28 +1551,7 @@ def agent_judgement_single(prompt, system_prompt, model=None, provider="openrout
     )
 
 def get_cell_type_info_single(cell_type_name, ontology="CL"):
-    base_url = "https://www.ebi.ac.uk/ols/api/search"
-    params = {
-        "q": cell_type_name,
-        "ontology": ontology,
-        "rows": 1
-    }
-    
-    try:
-        response = requests.get(base_url, params=params)
-        response.raise_for_status()
-        data = response.json()
-        
-        if 'response' in data and 'docs' in data['response'] and data['response']['docs']:
-            first_doc = data['response']['docs'][0]
-            obo_id = first_doc.get('obo_id')
-            label = first_doc.get('label')
-            return obo_id, label
-        else:
-            return None, None
-    
-    except requests.RequestException:
-        return None, None
+    return _lookup_cell_ontology(cell_type_name, ontology)
 
 def standardize_cell_types_single(results):
     """Return (general, sub) pairs with ontology names where a match exists."""

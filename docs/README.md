@@ -20,6 +20,11 @@
 ## 📰 News
 
 > **2026-12-27**
+> 🔧 **CASSIA v1.4.4 — uncertainty scoring fixes.**
+> - `runCASSIA_n_times_similarity_score()` works again; it failed on every call in v1.4.3.
+> - Uncertainty scoring now uses a Cell Ontology name only when it matches exactly (label or synonym). Before, a near match could turn one cell type into another, such as "NK cell" into "mature NK T cell". Similarity scores can differ slightly from earlier versions.
+
+> **2026-12-27**
 > 🔧 **CASSIA v1.4.3 — current models and bug fixes.**
 > Update with `pip install --upgrade cassia` or `remotes::install_github("ElliotXie/CASSIA/CASSIA_R", force = TRUE, upgrade = "never")`.
 > - **Latest models**: defaults and aliases now use Claude Opus 5.6 / Sonnet 5.6 and Gemini Helium. Reasoning models get a larger output limit, so long thinking no longer leaves an empty answer.

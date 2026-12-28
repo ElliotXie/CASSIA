@@ -20,7 +20,7 @@ class BuildPyExcludingPrivateModules(_build_py):
 
 setup(
     name="CASSIA",
-    version="1.4.3",
+    version="1.4.4",
     packages=find_packages(),
     package_data={
         'CASSIA': [

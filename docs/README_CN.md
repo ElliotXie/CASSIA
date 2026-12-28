@@ -19,6 +19,11 @@
 ## 📰 更新
 
 > **2026-12-27**
+> 🔧 **CASSIA v1.4.4 发布：修复不确定性打分。**
+> - `runCASSIA_n_times_similarity_score()` 恢复可用；v1.4.3 中每次调用都会报错。
+> - 不确定性打分只在名称完全匹配（标准名或同义词）时才采用细胞本体的标准名。此前的近似匹配可能把一种细胞换成另一种，例如把 "NK cell" 换成 "mature NK T cell"。相似度分数可能与旧版本略有不同。
+
+> **2026-12-27**
 > 🔧 **CASSIA v1.4.3 发布：更新到最新模型并修复问题。**
 > 更新方式：`pip install --upgrade cassia` 或 `remotes::install_github("ElliotXie/CASSIA/CASSIA_R", force = TRUE, upgrade = "never")`。
 > - **最新模型**：默认模型与别名已更新为 Claude Opus 5.6 / Sonnet 5.6 和 Gemini Helium。推理模型的输出上限已调大，不会再因思考过长而返回空答案。

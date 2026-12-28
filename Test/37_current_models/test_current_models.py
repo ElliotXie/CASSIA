@@ -161,3 +161,21 @@ def test_similarity_score_compares_cell_types(monkeypatch, tmp_path):
     assert result["consensus_types"] == ("T cell", "Naive CD4")
     assert result["similarity_score"] == pytest.approx((3 * 0.5 + 2 * 0.5) / 4)
     assert (tmp_path / "uq.html").exists()
+
+
+@pytest.mark.parametrize("name,docs,expected", [
+    ("NK cell", [{"label": "mature NK T cell", "obo_id": "1"},
+                 {"label": "natural killer cell", "synonym": ["NK cell"], "obo_id": "2"}], "natural killer cell"),
+    ("Monocyte", [{"label": "CD14-positive monocyte", "synonym": ["monocyte"], "obo_id": "1"},
+                  {"label": "monocyte", "obo_id": "2"}], "monocyte"),
+    ("CD4+ T cell", [{"label": "x", "synonym": ["CD4- T cell"], "obo_id": "1"}], None),
+    ("CD4+ T cell", [], None),
+])
+def test_ontology_names_need_an_exact_match(monkeypatch, name, docs, expected):
+    from types import SimpleNamespace as NS
+    from CASSIA.agents.uncertainty import Uncertainty_quantification as uq
+
+    monkeypatch.setattr(uq.requests, "get", lambda *a, **k: NS(
+        raise_for_status=lambda: None, json=lambda: {"response": {"docs": docs}}))
+    assert uq.get_cell_type_info(name)[1] == expected
+    assert uq.get_cell_type_info_single(name)[1] == expected

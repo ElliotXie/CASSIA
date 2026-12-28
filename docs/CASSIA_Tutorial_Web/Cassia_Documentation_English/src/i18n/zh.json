@@ -64,7 +64,7 @@
     "toggleTheme": "切换主题"
   },
   "common": {
-    "version": "CASSIA v1.4.3",
+    "version": "CASSIA v1.4.4",
     "notFound": "未找到",
     "contentNotFound": "请求的文档未找到。",
     "translationNotAvailable": "此页面暂无中文翻译，显示英文版本。"
