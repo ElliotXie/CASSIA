@@ -19,6 +19,7 @@ except ImportError:
         from llm_utils import call_llm
         from progress_tracker import BatchProgressTracker
         from model_settings import get_agent_default
+from CASSIA.core.label_utils import split_labels
 
 def merge_annotations(
     csv_path: str,
@@ -100,7 +101,7 @@ def merge_annotations(
     if working_df[subtype_col].dtype == 'object':  # Check if the column contains strings
         # Extract the first subtype from comma-separated list
         working_df["processed_subtype"] = working_df[subtype_col].apply(
-            lambda x: x.split(',')[0].strip() if isinstance(x, str) and ',' in x else x
+            lambda x: split_labels(x)[0] if isinstance(x, str) and ',' in x else x
         )
     else:
         working_df["processed_subtype"] = working_df[subtype_col]

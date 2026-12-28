@@ -13,6 +13,8 @@ from typing import Union, Optional, List, Dict, Any
 import pandas as pd
 import numpy as np
 
+from .label_utils import split_labels
+
 # Column name mappings (mirrors R implementation in utils.R)
 COLUMN_MAPPING = {
     'general_celltype': ['Predicted General Cell Type', 'Predicted Main Cell Type',
@@ -212,7 +214,7 @@ def _parse_sub_celltypes(value: str) -> List[Optional[str]]:
     clean = re.sub(r'^\s*\[?\s*|\s*\]?\s*$', '', str(value))
 
     # Split by comma and trim
-    parts = [p.strip() for p in clean.split(',')]
+    parts = split_labels(clean)
 
     # Pad to 3 elements
     while len(parts) < 3:

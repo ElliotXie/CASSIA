@@ -1,4 +1,4 @@
-import { resultColumns } from './markerRows'
+import { resultColumns, splitLabels } from './markerRows'
 import type { CallModel, Log, Row } from './types'
 import { extractJsonObject } from './fusedBoost';
 
@@ -73,7 +73,7 @@ export async function mergeAnnotations({
     workingData.forEach(row => {
         const subtypeValue = row[subtypeCol];
         if (typeof subtypeValue === 'string' && subtypeValue.includes(',')) {
-            row["processed_subtype"] = subtypeValue.split(',')[0].trim();
+            row["processed_subtype"] = splitLabels(subtypeValue)[0];
         } else {
             row["processed_subtype"] = subtypeValue;
         }

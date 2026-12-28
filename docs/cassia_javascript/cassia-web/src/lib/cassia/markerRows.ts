@@ -36,3 +36,16 @@ export function resultColumns(row: Row | undefined) {
         subtype_annotation: find(RESULT_COLUMNS.subtype_annotation),
     };
 }
+
+/** Split a comma-separated list of cell types, leaving commas inside brackets alone. */
+export function splitLabels(text: string): string[] {
+    const parts = [''];
+    let depth = 0;
+    for (const char of text) {
+        if ('([{'.includes(char)) depth++;
+        else if (')]}'.includes(char) && --depth < 0) break;
+        if (char === ',' && depth === 0) parts.push('');
+        else parts[parts.length - 1] += char;
+    }
+    return (depth === 0 ? parts : text.split(',')).map(part => part.trim());
+}

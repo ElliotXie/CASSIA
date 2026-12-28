@@ -9,7 +9,7 @@ import {
     buildFusedBoostPrompt, extractCheckGenes, extractJsonObject, getTopMarkers, listClusters,
     prepareMarkerTable, runFusedBoost,
 } from '@/lib/cassia/fusedBoost';
-import { rowsForCluster } from '@/lib/cassia/markerRows';
+import { rowsForCluster, splitLabels } from '@/lib/cassia/markerRows';
 import { runCASSIABatch } from '@/lib/cassia/runCASSIA_batch';
 import { Semaphore } from '@/lib/cassia/semaphore';
 import { mergeAnnotations, mergeAnnotationsAll } from '@/lib/cassia/mergingAnnotation';
@@ -132,4 +132,9 @@ test('merges a results file from the Python and R packages', async () => {
     assert.match(prompts[0], /Cluster 0: General annotation: T cell, Subtype: CD4/);
     assert.equal(merged[0].Merged_Grouping_1, 'Lymphoid');
     await assert.rejects(mergeAnnotations({ csvData: [{ a: 1 }], apiKey: 'k' }), /Cluster ID/);
+});
+
+test('keeps commas inside brackets when splitting cell types', () => {
+    assert.deepEqual(splitLabels('Enteric glia (mature, PLP1+), Schwann cell'), ['Enteric glia (mature, PLP1+)', 'Schwann cell']);
+    assert.deepEqual(splitLabels('A (x, B'), ['A (x', 'B']);
 });

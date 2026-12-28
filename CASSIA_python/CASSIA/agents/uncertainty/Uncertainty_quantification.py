@@ -3,6 +3,8 @@ import time
 import re
 import requests
 
+from CASSIA.core.label_utils import split_labels
+
 # Lazy imports to avoid circular import issues
 # runCASSIA and runCASSIA_batch are imported inside functions that need them
 
@@ -1001,7 +1003,7 @@ def organize_batch_results(marker, file_pattern, celltype_column=None):
                 matched_celltypes.add(celltype)
                 predicted_general = row.iloc[0, 1]
                 predicted_subtypes = row.iloc[0, 2]
-                first_subtype = predicted_subtypes.split(',')[0].strip() if pd.notna(predicted_subtypes) else 'N/A'
+                first_subtype = split_labels(predicted_subtypes)[0] if pd.notna(predicted_subtypes) else 'N/A'
                 results[celltype].append((predicted_general, first_subtype))
 
         # For any unmatched clusters, fall back to positional matching
@@ -1014,7 +1016,7 @@ def organize_batch_results(marker, file_pattern, celltype_column=None):
                 if celltype not in matched_celltypes and i < len(df):
                     predicted_general = df.iloc[i, 1]
                     predicted_subtypes = df.iloc[i, 2]
-                    first_subtype = predicted_subtypes.split(',')[0].strip() if pd.notna(predicted_subtypes) else 'N/A'
+                    first_subtype = split_labels(predicted_subtypes)[0] if pd.notna(predicted_subtypes) else 'N/A'
                     results[celltype].append((predicted_general, first_subtype))
 
     # Convert the defaultdict to a regular dict for easier handling

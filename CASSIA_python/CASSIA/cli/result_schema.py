@@ -11,6 +11,8 @@ from __future__ import annotations
 import json
 from typing import Any, Dict, Iterable, List, Optional, Sequence
 
+from CASSIA.core.label_utils import split_labels
+
 
 ANNOTATION_SCHEMA_VERSION = "cassia.annotation.v1"
 
@@ -46,7 +48,7 @@ def _string_list(value: Any) -> List[str]:
     if value is None or value == "":
         return []
     if isinstance(value, str):
-        candidates: Iterable[Any] = value.split(",")
+        candidates: Iterable[Any] = split_labels(value)
     elif isinstance(value, (list, tuple, set)):
         candidates = value
     else:

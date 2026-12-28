@@ -99,6 +99,7 @@ CASSIA/core/api_validation.py
 CASSIA/core/exceptions.py
 CASSIA/core/free_api.py
 CASSIA/core/gene_id_converter.py
+CASSIA/core/label_utils.py
 CASSIA/core/llm_utils.py
 CASSIA/core/logging_config.py
 CASSIA/core/marker_utils.py

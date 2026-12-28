@@ -13,6 +13,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
+from CASSIA.core.label_utils import split_labels
+
 
 CLUSTER_COLUMNS = [
     "Cluster ID",
@@ -148,8 +150,7 @@ def _as_list(value: Any) -> List[str]:
             if isinstance(parsed, (list, tuple, set)):
                 return [_clean_text(item) for item in parsed if _clean_text(item)]
 
-    normalized = text.replace(";", ",").replace("|", ",")
-    return [item.strip() for item in normalized.split(",") if item.strip()]
+    return [item for item in split_labels(text, ",;|") if item]
 
 
 def _primary_label(value: Any) -> str:

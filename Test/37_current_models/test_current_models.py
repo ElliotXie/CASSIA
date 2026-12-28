@@ -179,3 +179,23 @@ def test_ontology_names_need_an_exact_match(monkeypatch, name, docs, expected):
         raise_for_status=lambda: None, json=lambda: {"response": {"docs": docs}}))
     assert uq.get_cell_type_info(name)[1] == expected
     assert uq.get_cell_type_info_single(name)[1] == expected
+
+
+def test_split_labels_keeps_brackets_together():
+    from CASSIA.cli.consensus import _primary_label
+    from CASSIA.core.label_utils import split_labels
+
+    text = "Enteric glia (mature, PLP1+/SOX10+), Schwann cell"
+    assert split_labels(text) == ["Enteric glia (mature, PLP1+/SOX10+)", "Schwann cell"]
+    assert split_labels("A; B (x; y) | C", ",;|") == ["A", "B (x; y)", "C"]
+    assert split_labels("A (x, B, C") == ["A (x", "B", "C"]
+    assert split_labels("") == [""]
+    assert _primary_label(text) == "Enteric glia (mature, PLP1+/SOX10+)"
+
+
+def test_importing_cassia_does_not_load_scanpy():
+    import subprocess
+
+    code = "import sys, CASSIA; print([m for m in ('scanpy', 'torch', 'sklearn') if m in sys.modules])"
+    done = subprocess.run([sys.executable, "-c", code], cwd=REPO / "CASSIA_python", text=True, capture_output=True)
+    assert done.stdout.strip().endswith("[]"), done.stdout + done.stderr

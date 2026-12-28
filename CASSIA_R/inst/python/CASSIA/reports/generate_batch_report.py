@@ -24,6 +24,8 @@ except ImportError:
     except ImportError:
         from logging_config import get_logger
 
+from CASSIA.core.label_utils import split_labels
+
 logger = get_logger(__name__)
 
 
@@ -271,7 +273,7 @@ def generate_cluster_card(row: Dict[str, Any], index: int) -> str:
     # Format sub types as list with ranked colors (deeper = more likely)
     sub_types_html = ""
     if sub_types and sub_types.strip():
-        sub_list = [s.strip() for s in sub_types.split(',')]
+        sub_list = split_labels(sub_types)
         rank_classes = ['rank-1', 'rank-2', 'rank-3']
         sub_types_html = '<ul class="sub-types-list">' + ''.join(
             f'<li class="{rank_classes[i]}">{html.escape(s)}</li>'

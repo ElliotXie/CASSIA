@@ -1,4 +1,5 @@
 import type { Row } from './types';
+import { splitLabels } from './markerRows';
 
 interface ConversationSections { annotations: string[]; validators: string[]; formatting: string; scoring: string }
 
@@ -302,7 +303,7 @@ function generateClusterCard(row: Row, index: number): string {
     // Format sub types as list with ranked colors
     let subTypesHtml = '';
     if (subTypes && subTypes.trim()) {
-        const subList = subTypes.split(',').map(s => s.trim());
+        const subList = splitLabels(subTypes);
         const rankClasses = ['rank-1', 'rank-2', 'rank-3'];
         subTypesHtml = '<ul class="sub-types-list">' +
             subList.slice(0, 3).map((s, i) =>

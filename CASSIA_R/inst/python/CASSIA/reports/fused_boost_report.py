@@ -9,6 +9,8 @@ from typing import Any, Mapping, Optional, Sequence
 
 import pandas as pd
 
+from CASSIA.core.label_utils import split_labels
+
 
 def _escape(value: Any, fallback: str = "Not available") -> str:
     if value is None or value == "":
@@ -22,7 +24,7 @@ def _items(values: Any) -> list[str]:
     if values is None or values == "":
         return []
     if isinstance(values, str):
-        values = values.split(",")
+        values = split_labels(values)
     if not isinstance(values, (list, tuple, set)):
         values = [values]
     return [str(value).strip() for value in values if str(value).strip()]

@@ -439,8 +439,8 @@ add_cassia_to_seurat <- function(seurat_obj, cassia_results_path, cluster_col = 
       # Remove any brackets, clean up the string
       clean_x <- gsub("^\\s*\\[?\\s*|\\s*\\]?\\s*$", "", x)
       
-      # Split by comma and trim whitespace
-      parts <- trimws(strsplit(clean_x, ",")[[1]])
+      # Split by comma, except inside parentheses, and trim whitespace
+      parts <- trimws(strsplit(clean_x, ",(?![^()]*\\))", perl = TRUE)[[1]])
       
       # Return three parts (padded with NA if fewer)
       if (length(parts) >= 3) {

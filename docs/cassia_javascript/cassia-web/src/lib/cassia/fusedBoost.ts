@@ -1,4 +1,5 @@
 import type { CallModel, ChatMessage, Row } from './types'
+import { splitLabels } from './markerRows'
 /**
  * Fused Boost: annotate one cluster while querying its full marker table.
  *
@@ -190,7 +191,7 @@ export function extractJsonObject(text: string): Row | null {
 const toText = (value: unknown): string => value === null || value === undefined ? '' : typeof value === 'object' ? JSON.stringify(value) : String(value).trim();
 
 function toList(value: unknown): string[] {
-    const items = Array.isArray(value) ? value : typeof value === 'string' ? value.split(',') : value ? [value] : [];
+    const items = Array.isArray(value) ? value : typeof value === 'string' ? splitLabels(value) : value ? [value] : [];
     const seen = new Set();
     return items.map(toText).filter(item => item && !seen.has(item.toLowerCase()) && seen.add(item.toLowerCase()));
 }

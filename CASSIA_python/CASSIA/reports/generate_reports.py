@@ -2,8 +2,6 @@ import os
 import pandas as pd
 import numpy as np
 from datetime import datetime
-import matplotlib.pyplot as plt
-import seaborn as sns
 import base64
 from io import BytesIO
 import re
@@ -61,6 +59,9 @@ def generate_html_report(result_df: pd.DataFrame,
     
     # Generate a larger, more beautiful histogram and encode as base64 (do not show on screen)
     buf1 = BytesIO()
+    import matplotlib.pyplot as plt  # slow to load, and only this plot needs them
+    import seaborn as sns
+
     plt.figure(figsize=(14, 7))
     sns.set_theme(style="whitegrid")
     palette = sns.color_palette("crest", 6)
