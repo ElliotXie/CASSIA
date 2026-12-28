@@ -21,7 +21,7 @@ result <- runCASSIA(
     species = "human",
     mode = "fused_boost",
     cluster_name = "0",
-    model = "anthropic/claude-sonnet-5.5",
+    model = "anthropic/claude-sonnet-5.6",
     provider = "openrouter"
 )
 
@@ -30,7 +30,7 @@ print(result$final_result)
 
 当 `mode = "fused_boost"` 时，请把未过滤的 target-vs-rest 差异表达表传给 `marker_list`，其中应包含 `gene`、`cluster`，以及可用的 `avg_log2FC`、`pct.1`、`pct.2`、`p_val_adj` 等统计量。Fused Boost 必须至少查询一次 marker 表后才能生成最终结果，并且不限制每轮查询的基因数，与 benchmark 配置一致。`output_name` 可省略，`boost_iterations` 默认为 5。默认的 `mode = "standard"` 保持原有 `runCASSIA()` 行为。
 
-函数会返回结构化注释、所有输出路径、LLM 调用次数、token usage，以及 provider 可提供时的单 cluster 成本；同时生成 transcript、query 表、final JSON、Markdown 报告和 `{output_name}_fused_boost/summary.html`。Fused Boost 专用报告会把结果作为主注释展示，包括最终 call、排序后的备选 subtype、证据汇总、主动 marker-query 时间线与运行 provenance。HTML 完全由确定性的代码 formatter 生成，不增加 LLM 调用，也不会改变 annotation 结果。
+函数会返回结构化注释、所有输出路径、LLM 调用次数、token usage，以及 provider 可提供时的单 cluster 成本；同时生成 Markdown transcript、query 表、final JSON 和 `{output_name}_fused_boost/summary.html`。Fused Boost 专用报告会把结果作为主注释展示，包括最终 call、排序后的备选 subtype、证据汇总、主动 marker-query 时间线与运行 provenance。HTML 完全由确定性的代码 formatter 生成，不增加 LLM 调用，也不会改变 annotation 结果。
 
 如果你明确需要检查或修正已有的 CASSIA 注释，仍可使用下面原有的 `runCASSIA_annotationboost()`。
 
@@ -43,7 +43,7 @@ runCASSIA_annotationboost(
     cluster_name = "CD4+ T cell",
     major_cluster_info = "Human PBMC",
     output_name = "Cluster1_report",
-    model = "anthropic/claude-sonnet-5.5",
+    model = "anthropic/claude-sonnet-5.6",
     provider = "openrouter",
 )
 ```
@@ -59,7 +59,7 @@ result <- runCASSIA_annotationboost(
     cluster_name = c("3", "7", "12"),
     major_cluster_info = "Human PBMC",
     output_name = "boost/pbmc",
-    model = "anthropic/claude-sonnet-5.5",
+    model = "anthropic/claude-sonnet-5.6",
     provider = "openrouter",
     max_workers = 3
 )
@@ -79,7 +79,7 @@ runCASSIA_annotationboost(
     major_cluster_info = "Human PBMC",
     output_name = "boost/low_score",
     score_threshold = 75,
-    model = "anthropic/claude-sonnet-5.5",
+    model = "anthropic/claude-sonnet-5.6",
     provider = "openrouter"
 )
 ```
@@ -113,16 +113,20 @@ runCASSIA_annotationboost(
 | 参数 | 默认值 | 描述 |
 |------|--------|------|
 | `num_iterations` | 5 | 验证轮数 |
-| `model` | - | 使用的 LLM 模型。推荐：`anthropic/claude-sonnet-5.5` 或更好的模型 |
+| `model` | - | 使用的 LLM 模型。推荐：`anthropic/claude-sonnet-5.6` 或更好的模型 |
 | `provider` | - | 模型的 API 提供商 |
 | `conversations_json_path` | `"auto"` | 对话 JSON 文件路径，或 `"auto"` 从 `full_result_path` 自动检测（例如，`batch_summary.csv` → `batch_conversations.json`） |
 | `conversation_history_mode` | `"full"` | 如何使用先前的对话历史：`"full"`、`"final"` 或 `"none"` |
 | `search_strategy` | `"breadth"` | 探索假设的策略：`"breadth"` 或 `"depth"` |
 | `report_style` | `"per_iteration"` | 最终报告的格式：`"per_iteration"` 或 `"total_summary"` |
-| `reasoning` | - | 推理深度级别：`"low"`、`"medium"`、`"high"`。仅支持 OpenAI GPT-5 系列模型 |
+| `reasoning` | - | 推理深度级别：`"low"`、`"medium"`、`"high"`。适用于支持该参数的模型，如 OpenAI GPT-6 系列 |
 | `max_workers` | 4 | `cluster_name` 包含多个 cluster 时，最多同时 boost 的 cluster 数 |
 | `score_threshold` | - | 代替 `cluster_name`：boost 所有质量评分低于该值（0-100）的 cluster |
 | `scored_result_path` | - | `runCASSIA_score_batch()` 输出的评分 CSV，配合 `score_threshold` 使用。默认使用 `full_result_path` 旁边的 `{base}_scored.csv` |
+| `temperature` | 0.1 | 采样温度 (0-1) |
+| `species` | `"human"` | 用于基因 ID 转换的物种（`"human"` 或 `"mouse"`） |
+| `auto_convert_ids` | `TRUE` | 将 Ensembl/Entrez 基因 ID 转换为基因符号 |
+| `additional_task` | `"check if this is a cancer cluster"` | 需要额外回答的问题。仅适用于 `runCASSIA_annotationboost_additional_task()` |
 
 ## 输出
 

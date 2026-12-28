@@ -1,6 +1,6 @@
 {
-  "version": "4.1.0",
-  "last_updated": "2026-12-13",
+  "version": "4.2.0",
+  "last_updated": "2026-12-27",
   "providers": {
     "openai": {
       "best": "gpt-6.3-astra",
@@ -9,16 +9,16 @@
       "recommended": "gpt-6.1-terra"
     },
     "anthropic": {
-      "best": "claude-opus-5-5",
-      "balanced": "claude-sonnet-5-5",
+      "best": "claude-opus-5-6",
+      "balanced": "claude-sonnet-5-6",
       "fast": "claude-haiku-5-5",
-      "recommended": "claude-sonnet-5-5"
+      "recommended": "claude-sonnet-5-6"
     },
     "openrouter": {
       "best": "openai/gpt-6.3-astra",
-      "balanced": "anthropic/claude-sonnet-5.5",
-      "fast": "google/gemini-3.8-flash",
-      "recommended": "anthropic/claude-sonnet-5.5"
+      "balanced": "anthropic/claude-sonnet-5.6",
+      "fast": "google/gemini-helium",
+      "recommended": "anthropic/claude-sonnet-5.6"
     }
   },
   "aliases": {
@@ -42,28 +42,28 @@
         "nano": "gpt-6-luna"
       },
       "anthropic": {
-        "claude": "claude-sonnet-5-5",
-        "sonnet": "claude-sonnet-5-5",
+        "claude": "claude-sonnet-5-6",
+        "sonnet": "claude-sonnet-5-6",
         "sonnet4": "claude-sonnet-4-6",
         "sonnet-4": "claude-sonnet-4-6",
         "sonnet4.5": "claude-sonnet-4-6",
-        "opus": "claude-opus-5-5",
+        "opus": "claude-opus-5-6",
         "opus4": "claude-opus-4-6",
         "opus-4": "claude-opus-4-6",
         "opus4.5": "claude-opus-4-6",
         "haiku": "claude-haiku-5-5",
         "haiku4": "claude-haiku-5-5",
         "haiku-4": "claude-haiku-5-5",
-        "claude3": "claude-sonnet-5-5",
-        "claude-3": "claude-sonnet-5-5",
+        "claude3": "claude-sonnet-5-6",
+        "claude-3": "claude-sonnet-5-6",
         "claude4": "claude-sonnet-4-6",
         "claude-4": "claude-sonnet-4-6",
-        "sonnet5": "claude-sonnet-5-5",
-        "sonnet-5": "claude-sonnet-5-5",
-        "opus5": "claude-opus-5-5",
-        "opus-5": "claude-opus-5-5",
-        "claude5": "claude-sonnet-5-5",
-        "claude-5": "claude-sonnet-5-5",
+        "sonnet5": "claude-sonnet-5-6",
+        "sonnet-5": "claude-sonnet-5-6",
+        "opus5": "claude-opus-5-6",
+        "opus-5": "claude-opus-5-6",
+        "claude5": "claude-sonnet-5-6",
+        "claude-5": "claude-sonnet-5-6",
         "haiku5": "claude-haiku-5-5",
         "haiku-5": "claude-haiku-5-5",
         "fable": "claude-fable-5-2"
@@ -78,29 +78,29 @@
         "gpt-5": "openai/gpt-6.1-terra",
         "mini": "openai/gpt-6-luna",
         "gpt-mini": "openai/gpt-6-luna",
-        "claude": "anthropic/claude-sonnet-5.5",
-        "sonnet": "anthropic/claude-sonnet-5.5",
+        "claude": "anthropic/claude-sonnet-5.6",
+        "sonnet": "anthropic/claude-sonnet-5.6",
         "sonnet4": "anthropic/claude-sonnet-4.6",
         "sonnet-4": "anthropic/claude-sonnet-4.6",
         "sonnet4.5": "anthropic/claude-sonnet-4.6",
-        "opus": "anthropic/claude-opus-5.5",
+        "opus": "anthropic/claude-opus-5.6",
         "opus4": "anthropic/claude-opus-4.6",
         "opus-4": "anthropic/claude-opus-4.6",
         "opus4.5": "anthropic/claude-opus-4.6",
         "haiku": "anthropic/claude-haiku-5.5",
         "haiku4": "anthropic/claude-haiku-5.5",
         "haiku-4": "anthropic/claude-haiku-5.5",
-        "gemini": "google/gemini-3.8-flash",
-        "flash": "google/gemini-3.8-flash",
-        "gemini-flash": "google/gemini-3.8-flash",
-        "gemini3": "google/gemini-3.8-flash",
-        "gemini-3": "google/gemini-3.8-flash",
-        "gemini2.5": "google/gemini-3.8-flash",
-        "gemini-2.5": "google/gemini-3.8-flash",
+        "gemini": "google/gemini-helium",
+        "flash": "google/gemini-helium",
+        "gemini-flash": "google/gemini-helium",
+        "gemini3": "google/gemini-helium",
+        "gemini-3": "google/gemini-helium",
+        "gemini2.5": "google/gemini-helium",
+        "gemini-2.5": "google/gemini-helium",
         "pro": "google/gemini-4-carbon",
         "gemini-pro": "google/gemini-4-carbon",
-        "deepseek": "deepseek/deepseek-v4.1-flash-1017",
-        "deepseek-chat": "deepseek/deepseek-v4.1-flash-1017",
+        "deepseek": "deepseek/deepseek-v4.1-flash-1214",
+        "deepseek-chat": "deepseek/deepseek-v4.1-flash-1214",
         "llama": "meta-llama/llama-4-maverick",
         "llama3": "meta-llama/llama-3.1-70b-instruct",
         "llama-3": "meta-llama/llama-3.1-70b-instruct",
@@ -119,10 +119,10 @@
         "sol": "openai/gpt-6.2-sol",
         "terra": "openai/gpt-6.1-terra",
         "luna": "openai/gpt-6-luna",
-        "sonnet5": "anthropic/claude-sonnet-5.5",
-        "sonnet-5": "anthropic/claude-sonnet-5.5",
-        "opus5": "anthropic/claude-opus-5.5",
-        "opus-5": "anthropic/claude-opus-5.5",
+        "sonnet5": "anthropic/claude-sonnet-5.6",
+        "sonnet-5": "anthropic/claude-sonnet-5.6",
+        "opus5": "anthropic/claude-opus-5.6",
+        "opus-5": "anthropic/claude-opus-5.6",
         "deepseek-pro": "deepseek/deepseek-v4-pro-0813",
         "kimi-k3": "moonshotai/kimi-k3.1-pro",
         "grok": "x-ai/grok-4.7",
@@ -134,7 +134,7 @@
         "gemini4": "google/gemini-4-carbon",
         "gemini-4": "google/gemini-4-carbon",
         "argon": "google/gemini-4-carbon",
-        "deepseek-flash": "deepseek/deepseek-v4.1-flash-1017",
+        "deepseek-flash": "deepseek/deepseek-v4.1-flash-1214",
         "kimi-k3.1": "moonshotai/kimi-k3.1-pro",
         "qwen": "qwen/qwen4-max",
         "qwen4": "qwen/qwen4-max",
@@ -144,12 +144,15 @@
         "neon": "google/gemini-4-neon",
         "gemini-neon": "google/gemini-4-neon",
         "hydrogen": "google/gemini-4-hydrogen",
-        "gemini-hydrogen": "google/gemini-4-hydrogen"
+        "gemini-hydrogen": "google/gemini-4-hydrogen",
+        "helium": "google/gemini-helium",
+        "gemini-helium": "google/gemini-helium",
+        "kimi-flash": "moonshotai/kimi-k3.2-flash"
       }
     },
     "global": {
-      "sonnet": "claude-sonnet-5-5",
-      "opus": "claude-opus-5-5",
+      "sonnet": "claude-sonnet-5-6",
+      "opus": "claude-opus-5-6",
       "haiku": "claude-haiku-5-5"
     }
   },
@@ -161,16 +164,16 @@
       "annotationboost": "gpt-6.1-terra"
     },
     "anthropic": {
-      "annotation": "claude-sonnet-5-5",
-      "score": "claude-sonnet-5-5",
+      "annotation": "claude-sonnet-5-6",
+      "score": "claude-sonnet-5-6",
       "merge": "claude-haiku-5-5",
-      "annotationboost": "claude-sonnet-5-5"
+      "annotationboost": "claude-sonnet-5-6"
     },
     "openrouter": {
       "annotation": "openai/gpt-6.1-terra",
-      "score": "anthropic/claude-sonnet-5.5",
-      "merge": "google/gemini-3.8-flash",
-      "annotationboost": "anthropic/claude-sonnet-5.5"
+      "score": "anthropic/claude-sonnet-5.6",
+      "merge": "google/gemini-helium",
+      "annotationboost": "anthropic/claude-sonnet-5.6"
     }
   },
   "agent_defaults": {
@@ -180,23 +183,23 @@
         "temperature": 0
       },
       "scoring": {
-        "model": "anthropic/claude-sonnet-5.5",
+        "model": "anthropic/claude-sonnet-5.6",
         "temperature": 0
       },
       "merging": {
-        "model": "google/gemini-3.8-flash",
+        "model": "google/gemini-helium",
         "temperature": 0
       },
       "subclustering": {
-        "model": "anthropic/claude-sonnet-5.5",
+        "model": "anthropic/claude-sonnet-5.6",
         "temperature": 0
       },
       "subclustering_n": {
-        "model": "anthropic/claude-sonnet-5.5",
+        "model": "anthropic/claude-sonnet-5.6",
         "temperature": 0.3
       },
       "annotation_boost": {
-        "model": "anthropic/claude-sonnet-5.5",
+        "model": "anthropic/claude-sonnet-5.6",
         "temperature": 0.1
       },
       "uncertainty": {
@@ -236,11 +239,11 @@
     },
     "anthropic": {
       "annotation": {
-        "model": "claude-sonnet-5-5",
+        "model": "claude-sonnet-5-6",
         "temperature": 0
       },
       "scoring": {
-        "model": "claude-sonnet-5-5",
+        "model": "claude-sonnet-5-6",
         "temperature": 0
       },
       "merging": {
@@ -248,19 +251,19 @@
         "temperature": 0
       },
       "subclustering": {
-        "model": "claude-sonnet-5-5",
+        "model": "claude-sonnet-5-6",
         "temperature": 0
       },
       "subclustering_n": {
-        "model": "claude-sonnet-5-5",
+        "model": "claude-sonnet-5-6",
         "temperature": 0.3
       },
       "annotation_boost": {
-        "model": "claude-sonnet-5-5",
+        "model": "claude-sonnet-5-6",
         "temperature": 0.1
       },
       "uncertainty": {
-        "model": "claude-sonnet-5-5",
+        "model": "claude-sonnet-5-6",
         "temperature": 0
       }
     }
@@ -268,30 +271,30 @@
   "symphony_presets": {
     "premium": [
       "google/gemini-4-carbon",
-      "anthropic/claude-opus-5.5",
+      "anthropic/claude-opus-5.6",
       "openai/gpt-6.3-astra",
       "x-ai/grok-4.7"
     ],
     "budget": [
-      "deepseek/deepseek-v4.1-flash-1017",
+      "deepseek/deepseek-v4.1-flash-1214",
       "openai/gpt-6-luna",
-      "meta-llama/llama-4-maverick",
-      "google/gemini-3.5-flash-lite"
+      "anthropic/claude-haiku-5.5",
+      "z-ai/glm-5.3-flash"
     ]
   },
   "model_personas": {
     "google/gemini-4-carbon": "Dr. Emmy Noether",
-    "anthropic/claude-opus-5.5": "Dr. Claude Shannon",
+    "anthropic/claude-opus-5.6": "Dr. Claude Shannon",
     "openai/gpt-6.3-astra": "Dr. Albert Einstein",
     "x-ai/grok-4.7": "Dr. Marie Curie",
-    "deepseek/deepseek-v4.1-flash-1017": "Dr. Alan Turing",
+    "deepseek/deepseek-v4.1-flash-1214": "Dr. Alan Turing",
     "openai/gpt-6-luna": "Dr. Nikola Tesla",
-    "meta-llama/llama-4-maverick": "Dr. Ada Lovelace",
-    "google/gemini-3.5-flash-lite": "Dr. Rosalind Franklin"
+    "anthropic/claude-haiku-5.5": "Dr. Rosalind Franklin",
+    "z-ai/glm-5.3-flash": "Dr. Ada Lovelace"
   },
   "validation_models": {
     "openai": "gpt-6-luna",
     "anthropic": "claude-haiku-5-5",
-    "openrouter": "google/gemini-3.5-flash-lite"
+    "openrouter": "deepseek/deepseek-v4.1-flash-1214"
   }
 }

@@ -1,0 +1,10 @@
+---
+import Base from '@/layouts/Base.astro'
+import BatchClient from '@/components/tools/BatchClient'
+---
+<Base title="Batch Processing - CASSIA" description="Parallel batch analysis for large single-cell RNA-seq datasets with CASSIA.">
+  {/* The tool depends on files and keys that only exist in the browser. */}
+  <BatchClient client:only="react">
+    <div slot="fallback" class="mx-auto max-w-[1160px] px-[max(20px,3vw)] py-14"><h1 class="text-4xl font-medium md:text-5xl">Batch</h1><p class="mt-3 text-lg text-dim">Loading…</p></div>
+  </BatchClient>
+</Base>

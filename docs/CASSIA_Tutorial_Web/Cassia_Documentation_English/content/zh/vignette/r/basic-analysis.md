@@ -87,18 +87,18 @@ head(markers)
 
 ```r
 # 以快速模式运行完整的CASSIA流程
-results <- runCASSIA_pipeline(
+runCASSIA_pipeline(
     output_file_name = "MyAnalysis",
     tissue = "blood", # 指定样本的组织类型
     species = "human", # 指定"human"或"mouse"
     marker = markers,
     max_workers = 4, # 根据您计算机的性能调整
-    annotation_model = "anthropic/claude-sonnet-5.5", # 用于初始注释的模型
+    annotation_model = "anthropic/claude-sonnet-5.6", # 用于初始注释的模型
     annotation_provider = "openrouter",
-    score_model = "anthropic/claude-sonnet-5.5", # 用于质量评分的模型
+    score_model = "anthropic/claude-sonnet-5.6", # 用于质量评分的模型
     score_provider = "openrouter",
     score_threshold = 75, # 高质量注释的最低分数
-    annotationboost_model = "anthropic/claude-sonnet-5.5", # 用于注释增强的模型
+    annotationboost_model = "anthropic/claude-sonnet-5.6", # 用于注释增强的模型
     annotationboost_provider = "openrouter",
     do_merge_annotations = TRUE, # 启用注释合并
     validator_involvement = "v1" # 验证器参与级别 (v0=高, v1=中等)
@@ -111,10 +111,10 @@ results <- runCASSIA_pipeline(
 
 ```r
 # 步骤1：初始注释
-batch_results <- runCASSIA_batch(
+runCASSIA_batch(
     marker = markers,
     output_name = "StepByStep",
-    model = "anthropic/claude-sonnet-5.5",
+    model = "anthropic/claude-sonnet-5.6",
     tissue = "blood",
     species = "human",
     max_workers = 4,
@@ -128,20 +128,16 @@ quality_scores <- runCASSIA_score_batch(
     input_file = "StepByStep_summary.csv",  # JSON 自动检测
     output_file = "StepByStep_scored.csv",
     max_workers = 4,
-    model = "anthropic/claude-sonnet-5.5",
+    model = "anthropic/claude-sonnet-5.6",
     provider = "openrouter"
 )
 
-# 步骤3：生成报告
-runCASSIA_generate_score_report(
-    csv_path = "StepByStep_scored.csv",
-    output_name = "StepByStep_report.html"
-)
+# 评分步骤会同时生成 HTML 报告：StepByStep_scored_report.html
 ```
 
 ## 4. 解读结果
 
-CASSIA生成多个输出文件：
+CASSIA生成多个输出文件。分步运行时写入当前工作目录；快速模式则写入 `CASSIA_Pipeline_{tissue}_{species}_{timestamp}/`，详见[快速模式](/zh/docs/r/fast-mode)。
 
 ### 4.1 摘要结果CSV
 
@@ -149,15 +145,19 @@ CASSIA生成多个输出文件：
 
 ```r
 # 读取摘要结果文件
-results <- read.csv("MyAnalysis_summary.csv")
+results <- read.csv("StepByStep_summary.csv", check.names = FALSE)
 head(results)
 ```
 
 主要列包括：
-- `cluster`：细胞簇标识符
-- `celltype_1`、`celltype_2`、`celltype_3`：预测的前三个细胞类型
-- `reasoning`：模型对注释的解释
-- `confidence`：模型对注释的置信度
+- `Cluster ID`：细胞簇标识符
+- `Predicted General Cell Type`：一般细胞类型
+- `Predicted Detailed Cell Type`：预测的具体细胞类型，最可能的在前
+- `Possible Mixed Cell Types`：可能的混合群体
+- `Marker Number`、`Marker List`：使用的标记基因
+- `Iterations`、`Model`、`Provider`、`Tissue`、`Species`：运行信息
+
+模型的完整推理过程保存在 `_conversations.json` 和 HTML 报告中。
 
 ### 4.2 评分结果CSV
 
@@ -165,14 +165,13 @@ head(results)
 
 ```r
 # 读取评分结果文件
-scored <- read.csv("MyAnalysis_scored.csv")
+scored <- read.csv("StepByStep_scored.csv", check.names = FALSE)
 head(scored)
 ```
 
 主要附加列：
-- `score`：0-100的质量评分
-- `score_reasoning`：评分说明
-- `score_category`：基于评分阈值的分类
+- `Score`：0-100的质量评分
+- `Scoring_Reasoning`：评分说明
 
 ### 4.3 HTML报告
 
@@ -189,7 +188,7 @@ HTML报告提供注释的可视化摘要，包括：
 
 ```r
 # 调整最大工作进程数以避免速率限制
-results <- runCASSIA_pipeline(
+runCASSIA_pipeline(
     # ... 其他参数 ...
     max_workers = 2, # 减少以避免速率限制
     # ... 其他参数 ...
@@ -202,7 +201,7 @@ results <- runCASSIA_pipeline(
 
 ```r
 # 减少每个细胞簇处理的基因数量
-results <- runCASSIA_pipeline(
+runCASSIA_pipeline(
     # ... 其他参数 ...
     n_genes = 30, # 从默认的50减少
     # ... 其他参数 ...
@@ -214,8 +213,8 @@ results <- runCASSIA_pipeline(
 完成基础分析后，可以考虑：
 
 - 使用 `runCASSIA_annotationboost()` 处理低置信度分数的细胞簇
-- 尝试 `compareCelltypes()` 解决模糊的注释
+- 尝试 `symphonyCompare()` 解决模糊的注释
 - 实施 `runCASSIA_batch_n_times()` 进行不确定性量化
 - 探索 `runCASSIA_subclusters()` 对特定细胞群体进行详细分析
 
-有关这些高级技术的详细信息，请参阅"完整CASSIA工作流程"教程。
+有关这些高级技术的详细信息，请参阅[扩展分析](extended-analysis.md)教程。

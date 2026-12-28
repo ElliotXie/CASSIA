@@ -30,8 +30,8 @@ calculate_accuracies <- function(min_runs, max_runs, base_accuracy) {
   
   for (i in 1:nrow(results)) {
     runs <- results$runs[i]
-    # Standard majority threshold (more than half)
-    majority_threshold <- ceiling(runs / 2)
+    # Standard majority threshold (strictly more than half)
+    majority_threshold <- floor(runs / 2) + 1
     
     # Calculate accuracy with standard majority threshold
     results$accuracy[i] <- prob_at_least_k(runs, majority_threshold, base_accuracy)

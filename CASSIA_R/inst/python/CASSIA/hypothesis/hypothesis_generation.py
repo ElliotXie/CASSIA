@@ -82,7 +82,7 @@ def generate_hypothesis(
     generator_api_key: Optional[str] = None,
     formatter_api_key: Optional[str] = None,
     generator_model: Optional[str] = "openai/gpt-6.1-terra",
-    formatter_model: Optional[str] = "google/gemini-3.8-flash",
+    formatter_model: Optional[str] = "google/gemini-helium",
     generator_temp: float = 0.5,
     formatter_temp: float = 0.0,
     max_tokens: int = 4096,
@@ -317,7 +317,7 @@ if __name__ == '__main__':
     tissue = "bone marrow"
     num_runs = 3 # Set to 1 to disable multi-run and manifest generation.
     generator_model_name = "openai/gpt-6.1-terra"
-    formatter_model_name = "google/gemini-3.8-flash"
+    formatter_model_name = "google/gemini-helium"
     # --------------------------
 
     run_multi_analysis(

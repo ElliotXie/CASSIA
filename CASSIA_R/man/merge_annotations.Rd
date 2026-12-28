@@ -8,7 +8,7 @@ merge_annotations(
   csv_path,
   output_path = NULL,
   provider = "openrouter",
-  model = "google/gemini-3.8-flash",
+  model = "google/gemini-helium",
   temperature = 0,
   api_key = NULL,
   additional_context = NULL,

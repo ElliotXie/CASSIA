@@ -1,0 +1,44 @@
+---
+import '@fontsource-variable/source-sans-3'
+import '@fontsource-variable/source-serif-4'
+import '@fontsource-variable/source-code-pro'
+import '@/styles/globals.css'
+import '@/styles/home.css'
+import { ClientRouter } from 'astro:transitions'
+import SiteHeader from '@/components/layout/SiteHeader.astro'
+import { AuthInit } from '@/components/auth/AuthInit'
+
+interface Props {
+  title: string
+  description: string
+}
+
+const { title, description } = Astro.props
+const canonical = new URL(Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/'), Astro.site)
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content="CASSIA Team" />
+    <meta name="keywords" content="single-cell, RNA-seq, cell annotation, bioinformatics, AI, machine learning" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {/* Client-side navigation keeps a running analysis alive when the user looks at another page. */}
+    <ClientRouter />
+  </head>
+  <body>
+    <SiteHeader />
+    <slot />
+    <AuthInit client:load />
+  </body>
+</html>

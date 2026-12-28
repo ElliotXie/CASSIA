@@ -69,7 +69,7 @@ or `dsh-cli` when requested. A model can be selected with `--model`, for example
 `--model opencode/ling-3.0-flash-fin-free` for OpenCode when available in the
 user's installation. `dsh-cli` runs `dsh --profile headless` and takes its model
 from the DSH profile config (`@deepseek-ai/dsh-agent-default-model`, for example
-`deepseek-v4-pro`), so do not pass `--model` with it.
+`deepseek-flash`), so do not pass `--model` with it.
 
 ## Run validated annotation
 

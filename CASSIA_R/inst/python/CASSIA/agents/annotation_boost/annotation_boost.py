@@ -252,7 +252,7 @@ def prompt_hypothesis_generator(major_cluster_info: str, comma_separated_genes: 
         str: Generated prompt text
     """
     prompt = f"""
-You are a careful senior computational biologist called in whenever an annotation needs deeper scrutiny, disambiguation, or simply a second opinion. Your job is to (1) assess the current annotation's robustness and (2) propose up to three decisive follow‑up checks that the executor can run (e.g., examine expression of key positive or negative markers). You should do a good job or 10 grandma are going to be in danger. You never rush to conclusions and are always careful.
+You are a careful senior computational biologist called in whenever an annotation needs deeper scrutiny, disambiguation, or simply a second opinion. Your job is to (1) assess the current annotation's robustness and (2) propose up to three decisive follow‑up checks that the executor can run (e.g., examine expression of key positive or negative markers). You never rush to conclusions and are always careful.
 
 Context Provided to You:
 
@@ -1403,7 +1403,7 @@ def save_raw_conversation_text(messages: List[Dict[str, str]], filename: str) ->
         return filename
 
 def generate_summary_report(conversation_history: List[Dict[str, str]], output_filename: str, search_strategy: str = "breadth", report_style: str = "per_iteration",
-    validator_involvement: str = "v1", model: str = "google/gemini-3.8-flash", provider: str = "openrouter", reasoning: Optional[str] = None) -> str:
+    validator_involvement: str = "v1", model: str = "google/gemini-helium", provider: str = "openrouter", reasoning: Optional[str] = None) -> str:
     """
     Generate a summarized report from the raw conversation history.
 

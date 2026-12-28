@@ -12,7 +12,7 @@ CASSIA (Collaborative Agent System for Single-cell Interpretable Annotation) is 
 | `CASSIA_R/R/` | R package wrappers (GitHub) |
 | `CASSIA_R/inst/python/` | Python code synced to R package |
 | `Test/` | Test suite with `shared/` utilities |
-| `docs/cassia_javascript/cassia-web` | Next.js web app for online use: cassia.bio |
+| `docs/cassia_javascript/cassia-web` | Astro + TypeScript web app for online use (Cloudflare Workers): cassia.bio |
 | `docs/CASSIA_Tutorial_Web/` | Documentation and vignettes: doc.cassia.bio |
 | `docs/README.md`, `README_CN.md` | English/Chinese READMEs |
 | `docs/CASSIA-Benchmark/` | CASSIA Benchmark |

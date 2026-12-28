@@ -14,7 +14,7 @@ Batch processing allows you to annotate all clusters in your single-cell dataset
 runCASSIA_batch(
     marker = markers,
     output_name = "my_annotation",
-    model = "anthropic/claude-sonnet-5.5",
+    model = "anthropic/claude-sonnet-5.6",
     tissue = "brain",
     species = "human",
     provider = "openrouter"
@@ -102,12 +102,12 @@ head(markers)
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
-| `max_workers` | 4 | Number of parallel workers. Recommend ~75% of CPU cores. |
+| `max_workers` | 10 | Number of parallel workers. Recommend ~75% of CPU cores. |
 | `n_genes` | 50 | Top marker genes per cluster |
 | `additional_info` | `NULL` | Extra experimental context (see below) |
 | `temperature` | 0 | Output randomness (0=deterministic, 1=creative). Keep at 0 for reproducible results. |
 | `validator_involvement` | `"v1"` | Validation intensity: `"v1"` (moderate) or `"v0"` (high, slower) |
-| `reasoning` | `NULL` | Reasoning depth for GPT-5 series via OpenRouter only: `"low"`, `"medium"`, `"high"` |
+| `reasoning` | `NULL` | Reasoning depth for models that support it, such as the GPT-6 series: `"low"`, `"medium"`, `"high"` |
 | `ranking_method` | `"avg_log2FC"` | Gene ranking: `"avg_log2FC"`, `"p_val_adj"`, `"pct_diff"`, `"Score"`, `"logfc_pval"`, `"rank_product"`, `"specificity"`, `"auc"` (see below) |
 | `ascending` | `NULL` | Sort direction (uses method default) |
 | `marker_filters` | `NULL` | Filters applied before ranking (see below) |
@@ -116,12 +116,13 @@ head(markers)
 | `celltype_column` | `NULL` | Column name for cluster IDs |
 | `gene_column_name` | `NULL` | Column name for gene symbols |
 | `max_retries` | 1 | Max retries for failed API calls |
+| `validate_api_key_before_start` | `TRUE` | Test the API key with one small call before starting (skipped for custom base URLs) |
 
 ### Parameter Details
 
 **Model Selection**
-- Default is `anthropic/claude-sonnet-5.5` for best performance
-- Use `google/gemini-3.8-flash` for faster, preliminary analysis
+- Default on OpenRouter is `openai/gpt-6.1-terra`; `anthropic/claude-sonnet-5.6` is a high-performance alternative
+- Use `google/gemini-helium` for faster, preliminary analysis
 - For detailed model recommendations, see [How to Select Models and Providers](setting-up-cassia.md#how-to-select-models-and-providers)
 
 **Marker Gene Selection**
@@ -167,14 +168,16 @@ seurat_obj <- add_cassia_to_seurat(
     seurat_obj = seurat_obj,
     cassia_results_path = "my_annotation_summary.csv",
     cluster_col = "seurat_clusters",
-    cassia_cluster_col = "Cluster"
+    cassia_cluster_col = "Cluster ID",
+    columns_to_include = 2  # 1 = merged groupings only (default), 2 = all metrics
 )
 ```
 
 This adds columns to your Seurat object:
-- `Cluster ID`: The cluster identifier
-- `Predicted General Cell Type`: The broad cell type category
-- `Predicted Detailed Cell Type`: The specific cell type prediction
-- `Possible Mixed Cell Types`: Information on potential mixed populations
-- `Marker List`: The marker genes used for annotation
-- Additional metadata columns: `Iterations`, `Model`, `Provider`, `Tissue`, `Species`
+- `CASSIA_general_celltype`: The broad cell type
+- `CASSIA_sub_celltype`: The most likely specific cell type
+- `CASSIA_sub_celltype_all`: The full list of specific cell types
+- `CASSIA_sub_celltype_1`, `CASSIA_sub_celltype_2`, `CASSIA_sub_celltype_3`: The ranked specific cell types
+- `CASSIA_mixed_celltype`: Information on potential mixed populations
+- `CASSIA_combined_celltype`: The broad and most likely specific cell type, as "General :: Subtype"
+- `CASSIA_score` and `CASSIA_merged_grouping_1/2/3`: Only if the CSV contains scores or merged groupings (e.g., `{name}_FINAL_RESULTS.csv` from [Fast Mode](fast-mode.md))

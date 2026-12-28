@@ -1,0 +1,10 @@
+---
+import Base from '@/layouts/Base.astro'
+import MergingClient from '@/components/tools/MergingClient'
+---
+<Base title="Annotation Merging Agent - CASSIA" description="Merge and group cell cluster annotations using AI to create broader cell type categories.">
+  {/* The tool depends on files and keys that only exist in the browser. */}
+  <MergingClient client:only="react">
+    <div slot="fallback" class="mx-auto max-w-[1160px] px-[max(20px,3vw)] py-14"><h1 class="text-4xl font-medium md:text-5xl">Annotation Merging</h1><p class="mt-3 text-lg text-dim">Loading…</p></div>
+  </MergingClient>
+</Base>

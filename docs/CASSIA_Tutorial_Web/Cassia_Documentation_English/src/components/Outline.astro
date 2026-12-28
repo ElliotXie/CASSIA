@@ -1,0 +1,88 @@
+---
+import type { MarkdownHeading } from 'astro'
+import { FileText, Github } from 'lucide-react'
+import LanguageMenu from '@/components/LanguageMenu.astro'
+import ThemeMenu from '@/components/ThemeMenu.astro'
+import { buttonVariants } from '@/components/ui/button'
+import { getMessages, type Locale } from '@/lib/i18n'
+
+interface Props {
+  headings: MarkdownHeading[]
+  locale: Locale
+  alternates: Record<Locale, string>
+}
+const { headings, locale, alternates } = Astro.props
+const t = getMessages(locale)
+const iconButton = buttonVariants({ variant: 'outline', size: 'icon' })
+const top = Math.min(...headings.map((h) => h.depth))
+---
+<div class="fixed right-8 top-20 hidden max-h-[calc(100vh-100px)] w-56 flex-col lg:flex">
+  <div class="mb-4 flex shrink-0 items-center gap-2">
+    <LanguageMenu {locale} {alternates} />
+    <a class={iconButton} href="https://doi.org/10.1038/s41467-025-67084-x" target="_blank" rel="noopener noreferrer" aria-label={t.navigation.researchPaper}>
+      <FileText />
+    </a>
+    <a class={iconButton} href="https://github.com/ElliotXie/CASSIA" target="_blank" rel="noopener noreferrer" aria-label={t.navigation.githubRepository}>
+      <Github />
+    </a>
+    <ThemeMenu t={t.theme} />
+  </div>
+  {headings.length > 0 && (
+    <nav id="outline" class="flex min-h-0 flex-col" aria-label={t.outline.onThisPage}>
+      <div class="shrink-0 text-sm font-medium text-primary/80">{t.outline.onThisPage}</div>
+      <ul class="relative mt-2 space-y-1 overflow-y-auto pb-4 pr-2 text-sm [scrollbar-width:thin]">
+        {headings.map((h) => (
+          <li style={`padding-left: ${(h.depth - top) * 12}px`}>
+            <a
+              href={`#${h.slug}`}
+              class="block py-1 text-muted-foreground transition-colors hover:text-foreground aria-[current]:font-medium aria-[current]:text-primary"
+            >
+              {h.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )}
+</div>
+
+<script>
+  const outline = document.getElementById('outline')
+  if (outline) {
+    const list = outline.querySelector('ul')!
+    const links = [...outline.querySelectorAll('a')]
+    const headings = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1)))!)
+    let current: HTMLAnchorElement | undefined
+
+    // The current section is the last heading above the top fifth of the window.
+    const update = () => {
+      let index = headings.findLastIndex((h) => h.getBoundingClientRect().top < innerHeight * 0.2)
+      if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) {
+        // At the very end the last headings can't reach the top, so trust the address.
+        const target = links.findIndex((a) => a.hash === location.hash)
+        if (target > index) index = target
+      }
+      const next = links[index]
+      if (next === current) return
+      current?.removeAttribute('aria-current')
+      next?.setAttribute('aria-current', 'true')
+      current = next
+      if (next && (next.offsetTop < list.scrollTop || next.offsetTop + next.offsetHeight > list.scrollTop + list.clientHeight)) {
+        list.scrollTo({ top: next.offsetTop - list.clientHeight / 2 })
+      }
+    }
+    let queued = false
+    const queue = () => {
+      if (queued) return
+      queued = true
+      requestAnimationFrame(() => {
+        queued = false
+        update()
+      })
+    }
+    addEventListener('scroll', queue, { passive: true })
+    addEventListener('resize', queue)
+    addEventListener('hashchange', queue)
+    update()
+  }
+</script>

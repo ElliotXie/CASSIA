@@ -1,0 +1,179 @@
+---
+import { Menu, Search, X } from 'lucide-react'
+import LanguageMenu from '@/components/LanguageMenu.astro'
+import Mark from '@/components/Mark.astro'
+import ThemeMenu from '@/components/ThemeMenu.astro'
+import { getMessages, type Locale } from '@/lib/i18n'
+import { getNavigation } from '@/lib/navigation'
+import { LANGS, type Lang, type Section } from '@/lib/pages'
+
+interface Props {
+  locale: Locale
+  section: Section
+  lang: Lang
+  slug?: string
+  alternates: Record<Locale, string>
+  langLinks: Record<Lang, string>
+}
+
+const { locale, section, lang, slug, alternates, langLinks } = Astro.props
+const t = getMessages(locale)
+const tabs: { section: Section; label: string }[] = [
+  { section: 'docs', label: t.navigation.docs },
+  { section: 'vignette', label: t.navigation.vignettes },
+]
+const itemClass =
+  'block rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground'
+const headingClass = 'mb-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground'
+---
+<button
+  type="button"
+  id="sidebar-toggle"
+  class="group fixed left-4 top-4 z-50 flex h-10 w-10 items-center justify-center rounded-md bg-background/80 backdrop-blur-sm hover:bg-accent md:hidden"
+  aria-controls="sidebar"
+  aria-expanded="false"
+>
+  <Menu className="h-5 w-5 group-aria-expanded:hidden" />
+  <X className="hidden h-5 w-5 group-aria-expanded:block" />
+  <span class="sr-only">Toggle sidebar</span>
+</button>
+<div id="sidebar-backdrop" class="fixed inset-0 z-30 bg-black/40 md:hidden" hidden></div>
+
+<aside
+  id="sidebar"
+  class="fixed inset-y-0 left-0 z-40 w-64 shrink-0 -translate-x-full bg-background transition-[translate,visibility] duration-200 ease-in-out max-md:invisible data-open:visible data-open:translate-x-0 md:sticky md:top-0 md:h-screen md:translate-x-0"
+>
+  <div class="flex h-full flex-col border-r">
+    <div class="flex h-20 shrink-0 items-center border-b px-6 max-md:pl-18">
+      <a href={`/${locale}`} class="flex items-center gap-2">
+        <Mark size={42} />
+        <span class="font-serif text-2xl font-semibold text-heading">CASSIA</span>
+      </a>
+    </div>
+    <nav id="sidebar-nav" class="flex-1 overflow-y-auto p-6 [scrollbar-gutter:stable] [scrollbar-width:thin]">
+      <button
+        type="button"
+        data-open-search
+        class="mb-4 flex w-full items-center gap-2 rounded-md border border-input bg-background px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+      >
+        <Search className="h-4 w-4" />
+        <span class="flex-1 text-left">{t.search.button}</span>
+        <kbd
+          data-search-shortcut
+          class="pointer-events-none hidden h-5 select-none items-center rounded border bg-muted px-1.5 font-mono text-[10px] font-medium sm:flex"
+        >Ctrl K</kbd>
+      </button>
+
+      <div class="mb-4 grid grid-cols-2 rounded-lg bg-muted p-1" role="group" aria-label={t.programmingLanguage.label}>
+        {LANGS.map((l) => (
+          <a
+            href={langLinks[l]}
+            aria-current={l === lang ? 'true' : undefined}
+            class="rounded-md px-3 py-1.5 text-center text-sm font-medium text-muted-foreground transition-all hover:text-foreground aria-[current]:bg-background aria-[current]:text-foreground aria-[current]:shadow-xs"
+          >
+            {t.programmingLanguage[l]}
+          </a>
+        ))}
+      </div>
+
+      <div class="mb-6 grid grid-cols-2 border-b">
+        {tabs.map((tab) => (
+          <a
+            href={`/${locale}/${tab.section}/${lang}/introduction`}
+            class:list={[
+              '-mb-px border-b-2 px-4 py-2 text-center text-sm font-medium',
+              tab.section === section ? 'border-primary text-primary' : 'border-transparent text-muted-foreground',
+            ]}
+          >
+            {tab.label}
+          </a>
+        ))}
+      </div>
+
+      {getNavigation(section, lang, t).map((chapter) => (
+        <div class="mb-6">
+          <div class={headingClass}>{chapter.title}</div>
+          <ul class="space-y-1">
+            {chapter.items.map((item) => (
+              <li>
+                <a
+                  href={`/${locale}/${section}/${lang}/${item.slug}`}
+                  aria-current={item.slug === slug ? 'page' : undefined}
+                  class:list={[
+                    itemClass,
+                    item.slug === slug ? 'bg-accent text-accent-foreground' : 'text-muted-foreground',
+                  ]}
+                >
+                  {item.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+
+      <div class={`mt-8 ${headingClass}`}>{t.navigation.resources}</div>
+      <ul class="space-y-1">
+        <li>
+          <a href="https://github.com/ElliotXie/CASSIA" target="_blank" rel="noopener noreferrer" class={`${itemClass} text-muted-foreground`}>
+            {t.navigation.githubRepository}
+          </a>
+        </li>
+        <li>
+          <a href="https://doi.org/10.1038/s41467-025-67084-x" target="_blank" rel="noopener noreferrer" class={`${itemClass} text-muted-foreground`}>
+            {t.navigation.researchPaper}
+          </a>
+        </li>
+        <li>
+          <a href={`/${locale}/comments`} class={`${itemClass} text-muted-foreground`}>{t.navigation.commentSection}</a>
+        </li>
+      </ul>
+    </nav>
+    {/* Keeps the scroll position of the menu when moving to another page. */}
+    <script is:inline>
+      ;(() => {
+        const nav = document.getElementById('sidebar-nav')
+        const key = 'sidebar-scroll:' + location.pathname.split('/').slice(1, 3).join('/')
+        try { nav.scrollTop = Number(sessionStorage.getItem(key)) } catch {}
+        const active = nav.querySelector('[aria-current="page"]')
+        if (active) {
+          const box = nav.getBoundingClientRect()
+          const item = active.getBoundingClientRect()
+          if (item.top < box.top || item.bottom > box.bottom) active.scrollIntoView({ block: 'center', behavior: 'instant' })
+        }
+        addEventListener('pagehide', () => {
+          try { sessionStorage.setItem(key, nav.scrollTop) } catch {}
+        })
+      })()
+    </script>
+    <div class="flex items-center justify-between border-t p-4">
+      <div class="text-xs text-muted-foreground">{t.common.version}</div>
+      {/* On wide screens these two sit above the page outline instead. */}
+      <div class="flex gap-2 lg:hidden">
+        <LanguageMenu {locale} {alternates} up />
+        <ThemeMenu t={t.theme} up />
+      </div>
+    </div>
+  </div>
+</aside>
+
+<script>
+  const toggle = document.getElementById('sidebar-toggle')!
+  const sidebar = document.getElementById('sidebar')!
+  const backdrop = document.getElementById('sidebar-backdrop')!
+
+  const setOpen = (open: boolean) => {
+    sidebar.toggleAttribute('data-open', open)
+    backdrop.hidden = !open
+    toggle.setAttribute('aria-expanded', String(open))
+  }
+  toggle.addEventListener('click', () => setOpen(!sidebar.hasAttribute('data-open')))
+  backdrop.addEventListener('click', () => setOpen(false))
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') setOpen(false)
+  })
+
+  if (/Mac|iPhone|iPad/.test(navigator.platform)) {
+    document.querySelector('[data-search-shortcut]')!.textContent = '⌘ K'
+  }
+</script>

@@ -32,11 +32,11 @@ setup_cassia_env(conda_env = "cassia_env")
 此函数将：
 
 - 创建一个名为`cassia_env`的新Python虚拟环境（默认）。如果创建虚拟环境失败，它将尝试创建一个Conda环境。
-- 安装所需的Python包：`openai`、`pandas`、`numpy`、`requests`、`anthropic`、`matplotlib`和`seaborn`。
+- 安装所需的Python包：`openai`、`pandas`、`numpy`、`requests`、`anthropic`、`matplotlib`、`seaborn`和`mygene`。
 
 ## 设置API密钥
 
-要使用如OpenAI的GPT-4、Anthropic的Claude或通过OpenRouter访问的模型，您需要先从提供商获取API密钥，再通过setLLMApiKey()函数设置API密钥。从提供商获取API密钥大约需要3分钟。（推荐优先设置Openrouter API密钥）
+要使用如OpenAI的GPT、Anthropic的Claude或通过OpenRouter访问的模型，您需要先从提供商获取API密钥，再通过setLLMApiKey()函数设置API密钥。从提供商获取API密钥大约需要3分钟。（推荐优先设置Openrouter API密钥）
 
 **注意：您必须至少设置一个API密钥才能使用CASSIA。** 您也可以使用**[自定义 API 提供商](#自定义-api-提供商)**，如 DeepSeek 或本地 LLM。
 
@@ -78,13 +78,12 @@ validate_api_keys("openai", force_revalidate = TRUE)
 
 OpenRouter是一个平台，提供对主要提供商支持的几乎所有模型的访问。建议使用OpenRouter，因为它具有更高的速率限制，并且可以访问包括开源选项在内的各种模型。
 
-- `anthropic/claude-sonnet-5.5`: 当前默认的高性能模型。
-- `openai/gpt-6.1-terra`: 平衡选项。
+- `anthropic/claude-sonnet-5.6`: 高性能模型；评分、注释增强和亚群聚类的默认模型。
+- `openai/gpt-6.1-terra`: 平衡的选项；注释的默认模型。
 - `google/gemini-4-carbon`: Google 最强的 Gemini 4 模型，适合最复杂的推理和智能体任务。
 - `google/gemini-4-neon`: 速度快、价格适中的 Gemini 4 模型。
-- `google/gemini-4-hydrogen`: 高性价比的 Gemini 4 主力模型。
-- `google/gemini-3.8-flash`: 性能最好的低成本模型之一。
-- `deepseek/deepseek-v4.1-flash-1017`: 价格极低的强大开源权重模型。
+- `google/gemini-helium`: Google 最新的快速、高性价比模型；合并步骤的默认模型。
+- `deepseek/deepseek-v4.1-flash-1214`: 价格极低的强大开源权重模型。
 
 ### OpenAI
 
@@ -94,45 +93,47 @@ OpenRouter是一个平台，提供对主要提供商支持的几乎所有模型�
 
 ### Anthropic
 
-- `claude-sonnet-5-5`: 高性能模型（推荐）。
-- `claude-opus-5-5`: 能力最强的 Claude 模型。
+- `claude-sonnet-5-6`: 高性能模型（推荐）。
+- `claude-opus-5-6`: 能力最强的 Claude 模型。
 - `claude-haiku-5-5`: 快速、低成本。
 
 ### 其他提供商
 
 这些模型可以通过其自有 API 使用。设置方法请参阅 **[自定义 API 提供商](#自定义-api-提供商)**。
 
-- `deepseek-v4-pro` (DeepSeek V4 Pro): 高性能，价格实惠。提供商：`https://api.deepseek.com`
+- `deepseek-flash` (DeepSeek V4.1 Flash 1214): 价格极低的强大开源权重模型（推荐）。提供商：`https://api.deepseek.com`
 - `glm-5.4` (GLM 5.4): 快速且经济实惠。提供商：`https://api.z.ai/api/paas/v4/`
 - `kimi-k3.1-pro` (Kimi K3.1 Pro): 强大的推理能力。提供商：`https://api.moonshot.cn/v1`
 
 ### 本地 LLM
 
-- `gpt-oss:20b`: 可通过 Ollama 在本地运行。适合大批量分析，准确率可接受。设置方法请参阅 **[本地 LLM](#本地-llmollama-lm-studio)**。
+- `gpt-oss:20b`: 可通过 Ollama 在本地运行。适合大批量分析，准确率可接受。设置方法请参阅 **[本地 LLM](#本地-llmollamalm-studio)**。
 
 ## 智能模型设置
 
 CASSIA包含一个智能模型选择系统，允许您使用简单的别名或"层级"而不是记住确切的模型版本字符串。
 
 ### 层级快捷方式
-您可以将这些快捷方式与任何提供商一起使用，以获得适合您需求的模型：
+您可以将这些快捷方式与 `openai`、`anthropic` 和 `openrouter` 一起使用，以获得适合您需求的模型：
 
-- `"best"`: 选择性能最高的模型（例如，`gpt-6.3-astra`，`claude-opus-5-5`）
-- `"balanced"`: 选择性能和成本平衡良好的模型（例如，`gpt-6.1-terra`，`claude-sonnet-5-5`）
+- `"best"`: 选择性能最高的模型（例如，`gpt-6.3-astra`，`claude-opus-5-6`）
+- `"balanced"`: 选择性能和成本平衡良好的模型（例如，`gpt-6.1-terra`，`claude-sonnet-5-6`）
 - `"fast"`: 选择最快/最便宜的模型（例如，`gpt-6-luna`，`claude-haiku-5-5`）
+- `"recommended"`: 选择推荐的默认模型（例如，`gpt-6.1-terra`，`claude-sonnet-5-6`）
 
 示例：
 ```r
 # 这将自动选择OpenAI的最佳模型 (gpt-6.3-astra)
-runCASSIA_pipeline(..., model = "best", provider = "openai")
+runCASSIA_batch(..., model = "best", provider = "openai")
 ```
 
 ### 模糊匹配和别名
 您还可以使用通用名称，CASSIA会将它们解析为正确的版本：
 
 - `"gpt"` -> 解析为 `gpt-6.1-terra` (对于OpenAI)
-- `"claude"` -> 解析为 `claude-sonnet-5-5` (对于Anthropic)
-- `"gemini"` -> 解析为 `google/gemini-3.8-flash` (对于OpenRouter)
+- `"claude"` -> 解析为 `claude-sonnet-5-6` (对于Anthropic)
+- `"gemini"` -> 解析为 `google/gemini-helium` (对于OpenRouter)
+- `"deepseek"` -> 解析为 `deepseek/deepseek-v4.1-flash-1214` (对于OpenRouter)
 
 这使您的代码对模型版本更新更加稳健。
 
@@ -174,12 +175,17 @@ setLLMApiKey("your-deepseek-key", provider = "https://api.deepseek.com", persist
 runCASSIA_pipeline(
     output_file_name = "analysis",
     marker = markers,
-    annotation_provider = "https://api.deepseek.com",
-    annotation_model = "deepseek-v4-pro",
+    overall_provider = "https://api.deepseek.com",
+    annotation_model = "deepseek-flash",
+    score_model = "deepseek-flash",
+    annotationboost_model = "deepseek-flash",
+    merge_model = "deepseek-flash",
     tissue = "brain",
     species = "human"
 )
 ```
+
+请同时设置四个模型：自定义提供商没有内置的默认模型；如果某个阶段使用其他提供商，则需要该提供商的 API 密钥。
 
 ### 本地 LLM（Ollama、LM Studio）
 
@@ -208,7 +214,7 @@ runCASSIA_batch(
 
 ## 推理深度参数
 
-**注意：** 此参数仅对 OpenAI GPT-5 系列模型（如 `gpt-6.1-terra`）有效。推荐通过 OpenRouter 使用，或作为已验证的 OpenAI 用户使用。
+**注意：** 此参数适用于可调节推理深度的模型，主要是 OpenAI GPT-6 系列（如 `gpt-6.1-terra`）。OpenAI 模型推荐通过 OpenRouter 使用，或作为已验证的 OpenAI 用户使用。
 
 `reasoning` 参数控制兼容模型的推理深度。
 
@@ -216,28 +222,28 @@ runCASSIA_batch(
 
 ```r
 reasoning = "high"    # 最大推理深度
-reasoning = "medium"  # 平衡（推荐用于 GPT-5.1）
+reasoning = "medium"  # 平衡（推荐用于 GPT-6）
 reasoning = "low"     # 最小推理
-reasoning = NULL      # 标准模式（或省略该参数）
+reasoning = NULL      # 默认（或省略）：GPT-6 为 "low"
 ```
 
 ### 提供商说明
 
+- **OpenRouter**: CASSIA 会把该参数发送给支持它的模型，包括 GPT-6、Claude 5、Gemini 4 和 Helium、DeepSeek V4、Grok 4、Kimi K3、Qwen4 和 GLM 5。其他模型运行时不带该参数。
 - **OpenAI 通过 OpenRouter**: 完全控制推理参数。**推荐**使用以避免直接 OpenAI API 所需的身份验证。
 - **OpenAI 直接访问**: 需要身份验证才能使用推理模型。
-- **Anthropic Claude**: 默认自动使用最高推理深度。
+- **Anthropic 直接访问**: `reasoning` 会作为 effort 级别传给 Claude。省略时使用模型自身的默认值。
 - **Gemini**: 动态思考 - 模型自行决定何时以及思考多少。
 
 ### 建议
 
-- **GPT-5.1**: 使用 `reasoning = "medium"` - 最高深度可能需要很长时间
-- **GPT-4o**: 无需推理参数仍有出色性能
-- **Claude**: 无需设置 - 自动使用最佳推理
+- **GPT-6 系列**: 使用 `reasoning = "medium"` - 最高深度可能需要很长时间
+- **Claude**: 无需设置 - 使用模型自身的默认值
 - **一般**: 更高深度 = 更长处理时间 + 更高成本
 
 示例：
 ```r
-# 通过 OpenRouter 使用 GPT-5.1 的推理功能
+# 通过 OpenRouter 使用 GPT-6.1 Terra 的推理功能
 runCASSIA_batch(
     marker = markers,
     output_name = "results",

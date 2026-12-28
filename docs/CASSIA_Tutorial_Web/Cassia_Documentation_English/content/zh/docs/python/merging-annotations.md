@@ -13,7 +13,7 @@ CASSIA 提供两个合并函数：
 ### 详细级别
 
 | 级别 | 列名 | 描述 | 示例 |
-|-------|-------------|-------------|---------
+|-------|-------------|-------------|---------|
 | 广泛 | Merged_Grouping_1 | 一般类别 | "T 细胞"，"髓系细胞" |
 | 详细 | Merged_Grouping_2 | 中等特异性 | "CD4 T 细胞"，"巨噬细胞" |
 | 非常详细 | Merged_Grouping_3 | 规范化的特定名称 | "CD4+ 初始 T 细胞" |
@@ -30,13 +30,13 @@ result_df = merge_annotations(
     csv_path="annotation_results_summary.csv",
     output_path="merged_broad.csv",
     provider="openrouter",
-    model="google/gemini-3.8-flash",
+    model="google/gemini-helium",
     detail_level="broad",  # 选项："broad"、"detailed"、"very_detailed"
     batch_size=10
 )
 
 # 检查结果
-print(result_df[['Cluster ID', 'main_cell_type', 'Merged_Grouping_1']])
+print(result_df[['Cluster ID', 'Predicted General Cell Type', 'Merged_Grouping_1']])
 ```
 
 ### 多级别合并（一次全部）
@@ -51,13 +51,13 @@ result_df = merge_annotations_all(
     csv_path="annotation_results_summary.csv",
     output_path="merged_all.csv",
     provider="openrouter",
-    model="google/gemini-3.8-flash",
+    model="google/gemini-helium",
     batch_size=10,
     reasoning="low"  # 可选: "low", "medium", "high"
 )
 
 # 结果包含所有三个分组列
-print(result_df[['main_cell_type', 'Merged_Grouping_1', 'Merged_Grouping_2', 'Merged_Grouping_3']])
+print(result_df[['Predicted General Cell Type', 'Merged_Grouping_1', 'Merged_Grouping_2', 'Merged_Grouping_3']])
 ```
 
 ### 参数详情
@@ -67,8 +67,9 @@ print(result_df[['main_cell_type', 'Merged_Grouping_1', 'Merged_Grouping_2', 'Me
 - **`provider`**: API 提供商（"openrouter"、"openai"、"anthropic"）。
 - **`model`**: 用于分组决策的 LLM 模型。
 - **`detail_level`**: 分组级别（"broad"、"detailed"、"very_detailed"）- 仅适用于 `merge_annotations()`。
-- **`batch_size`**: 每次 LLM 调用处理的细胞类型数量（默认：10）。
-- **`reasoning`**: （可选）推理深度级别（"low"、"medium"、"high"）。控制模型在响应前"思考"的程度。仅支持 OpenAI GPT-5 系列模型（如 `gpt-6.1-terra`）。通过 OpenRouter 使用无需额外验证。通过 OpenAI API 直接使用需要身份验证（KYC）。
+- **`batch_size`**: 每次 LLM 调用处理的聚类数量（默认：20）。
+- **`additional_context`**: （可选）帮助分组的额外上下文（例如组织和物种）。
+- **`reasoning`**: （可选）推理深度级别（"low"、"medium"、"high"）。控制模型在响应前"思考"的程度。适用于支持该参数的模型，如 OpenAI GPT-6 系列（如 `gpt-6.1-terra`）。通过 OpenRouter 使用无需额外验证。通过 OpenAI API 直接使用需要身份验证（KYC）。
 
 ### 输出示例
 
@@ -96,13 +97,13 @@ print(result_df[['main_cell_type', 'Merged_Grouping_1', 'Merged_Grouping_2', 'Me
 
 ### 与流水线集成
 
-通过 `do_merge_annotations` 参数，合并功能自动可在 `runCASSIA_pipeline()` 中使用：
+通过 `merge_annotations` 参数，合并功能自动可在 `runCASSIA_pipeline()` 中使用：
 
 ```python
 CASSIA.runCASSIA_pipeline(
     ...,
-    do_merge_annotations=True,  # 启用自动合并
-    merge_model="google/gemini-3.8-flash",
+    merge_annotations=True,  # 启用自动合并
+    merge_model="google/gemini-helium",
     merge_provider="openrouter"
 )
 ```
@@ -110,5 +111,5 @@ CASSIA.runCASSIA_pipeline(
 ### 注意事项
 
 - 合并过程使用基于 LLM 的分组，因此运行之间的结果可能略有不同。
-- 建议使用较低的温度（例如 0.3）以获得更一致的分组。
+- 合并默认以温度 0 运行，以获得一致的分组；可用 `temperature` 调整。Claude 5、GPT-6 等不接受温度参数的模型会忽略它。
 - `merge_annotations_all()` 中的并行处理默认使用 3 个工作线程的 ThreadPoolExecutor。

@@ -1,0 +1,43 @@
+---
+interface Props {
+  label: string
+  /** Open above the button instead of below it. */
+  up?: boolean
+}
+const { label, up = false } = Astro.props
+---
+<details class="dropdown relative">
+  <summary
+    aria-label={label}
+    title={label}
+    class="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-md border border-input bg-background transition-colors hover:bg-accent hover:text-accent-foreground [&::-webkit-details-marker]:hidden"
+  >
+    <slot name="icon" />
+  </summary>
+  <div
+    class:list={[
+      'dropdown-menu absolute z-50 min-w-32 rounded-md border bg-popover p-1 text-popover-foreground shadow-md',
+      up ? 'bottom-full right-0 mb-1' : 'left-0 top-full mt-1',
+    ]}
+  >
+    <slot />
+  </div>
+</details>
+
+<script>
+  const closeOthers = (target: EventTarget | null) => {
+    for (const menu of document.querySelectorAll<HTMLDetailsElement>('details.dropdown[open]')) {
+      if (!(target instanceof Node && menu.contains(target))) menu.open = false
+    }
+  }
+  document.addEventListener('click', (e) => closeOthers(e.target))
+  document.addEventListener('focusin', (e) => closeOthers(e.target))
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return
+    const open = document.querySelector<HTMLDetailsElement>('details.dropdown[open]')
+    if (open) {
+      open.open = false
+      open.querySelector('summary')?.focus()
+    }
+  })
+</script>

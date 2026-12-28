@@ -136,7 +136,7 @@ def merge_annotations(
                 provider=provider,
                 model=model,
                 api_key=api_key,
-                temperature=0.3,  # Lower temperature for more consistent results
+                temperature=temperature,
                 max_tokens=4096,
                 system_prompt="You are an expert cell biologist specializing in single-cell analysis. Your task is to analyze cluster annotations and suggest general cell groupings.",
                 reasoning=reasoning_param

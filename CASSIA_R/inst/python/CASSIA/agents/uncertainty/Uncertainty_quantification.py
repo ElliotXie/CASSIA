@@ -202,7 +202,7 @@ def runCASSIA_batch_n_times(n, marker, output_name="cell_type_analysis_results",
 
 
 def run_single_analysis(args):
-    index, tissue, species, additional_info, temperature, marker_list, model, provider, validator_involvement, use_reference = args
+    index, tissue, species, additional_info, temperature, marker_list, model, provider, validator_involvement, use_reference, reasoning = args
     print(f"Starting analysis {index+1}")
     start_time = time.time()
     try:
@@ -216,7 +216,8 @@ def run_single_analysis(args):
             model=model,
             provider=provider,
             validator_involvement=validator_involvement,
-            use_reference=use_reference
+            use_reference=use_reference,
+            reasoning=reasoning
         )
         end_time = time.time()
         print(f"Finished analysis {index+1} in {end_time - start_time:.2f} seconds")
@@ -229,7 +230,7 @@ def run_single_analysis(args):
 
 
 
-def runCASSIA_n_times(n, tissue, species, additional_info, temperature, marker_list, model, max_workers=10, provider="openrouter", validator_involvement="v1", use_reference=False):
+def runCASSIA_n_times(n, tissue, species, additional_info, temperature, marker_list, model, max_workers=10, provider="openrouter", validator_involvement="v1", use_reference=False, reasoning=None):
     """
     Run multiple cell type analyses in parallel.
 
@@ -245,6 +246,7 @@ def runCASSIA_n_times(n, tissue, species, additional_info, temperature, marker_l
         provider (str): AI provider to use ('openai', 'anthropic', 'openrouter', or a custom URL)
         validator_involvement (str): Validator involvement level
         use_reference (bool): Whether to use reference-based annotation for complex cases
+        reasoning (str, optional): Reasoning effort level ("low", "medium", "high")
 
     Returns:
         dict: Dictionary of analysis results indexed by iteration number (each result is a 3-tuple)
@@ -272,7 +274,7 @@ def runCASSIA_n_times(n, tissue, species, additional_info, temperature, marker_l
         future_to_index = {
             executor.submit(
                 run_single_analysis,
-                (i, tissue, species, additional_info, temperature, marker_list, model, provider, validator_involvement, use_reference)
+                (i, tissue, species, additional_info, temperature, marker_list, model, provider, validator_involvement, use_reference, reasoning)
             ): i for i in range(n)
         }
         
@@ -465,13 +467,11 @@ def extract_celltypes_from_llm(llm_response, provider="openai", single_analysis=
     # Process the match if found
     if json_match:
         try:
-            # Extract the JSON content based on the matched pattern
-            if '<json>' in llm_response or 'json>' in llm_response:
-                json_str = json_match.group(1)
-            elif '```json' in llm_response or '```' in llm_response:
-                json_str = json_match.group(1)
-            else:
-                json_str = json_match.group(0)
+            # Extract captured JSON body when the matched regex has a capture group;
+            # otherwise fall back to the full matched JSON object (avoids IndexError
+            # when non-JSON code fences or unclosed <json> tags appear in prose).
+            json_str = json_match.group(1) if json_match.lastindex else json_match.group(0)
+            json_str = json_str.strip()
                 
             # Parse the JSON
             data = json.loads(json_str)
@@ -681,7 +681,7 @@ REMEMBER: Always use <results></results> tags around your output and maintain th
             defaults = get_agent_default("uncertainty", provider)
             model = defaults["model"]
         except Exception:
-            model = "deepseek-chat" if provider.startswith("http") else None
+            model = "deepseek-flash" if provider.startswith("http") else None
     
     # Call LLM using the unified function
     call_llm = _get_call_llm()
@@ -749,11 +749,11 @@ Output in JSON format:
             defaults = get_agent_default("uncertainty", provider)
             model = defaults["model"]
         except Exception:
-            model = "deepseek-chat" if provider.startswith("http") else None
+            model = "deepseek-flash" if provider.startswith("http") else None
             
     # Modify system prompt for all providers to include JSON tags
     # This helps standardize the output format across all providers
-    if use_json_tags or True:  # Always use JSON tags for consistency
+    if use_json_tags:
         # Replace the JSON format instruction to include tags
         if "Output in JSON format:" in system_prompt:
             system_prompt = system_prompt.replace(
@@ -1051,7 +1051,7 @@ def process_cell_type_variance_analysis_batch(results, model=None, provider="ope
             defaults = get_agent_default("uncertainty", provider)
             model = defaults["model"]
         except Exception:
-            model = "deepseek-chat" if provider.startswith("http") else None
+            model = "deepseek-flash" if provider.startswith("http") else None
     
     # Extract and format results using the unified agent_unification function
     try:
@@ -1645,8 +1645,8 @@ Output in JSON format:
         result_consensus, provider=provider
     )
 
-    # Calculate similarity score
-    parsed_results = parse_results_to_dict_single(results)
+    # Calculate similarity score on standardized results
+    parsed_results = parse_results_to_dict_single(standardized_results)
     consensus_score, consensus_1, consensus_2 = consensus_similarity_flexible_single(parsed_results,main_weight=main_weight,sub_weight=sub_weight)
 
     final_results = {

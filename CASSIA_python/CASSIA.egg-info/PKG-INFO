@@ -1,8 +1,8 @@
 Metadata-Version: 2.4
 Name: CASSIA
-Version: 1.4.2
+Version: 1.4.3
 Summary: CASSIA (Cell type Annotation using Specialized System with Integrated AI) is a Python package for automated cell type annotation in single-cell RNA sequencing data using large language models.
-Home-page: https://github.com/elliotxe/CASSIA
+Home-page: https://github.com/ElliotXie/CASSIA
 Author: Elliot Yixuan Xie
 Author-email: xie227@wisc.edu
 License: MIT
@@ -110,8 +110,8 @@ CASSIA.runCASSIA_pipeline(
     marker=unprocessed_markers,
     max_workers=4,
     overall_provider="openrouter",
-    annotation_model="anthropic/claude-sonnet-5.5",
-    score_model="anthropic/claude-sonnet-5.5",
+    annotation_model="anthropic/claude-sonnet-5.6",
+    score_model="anthropic/claude-sonnet-5.6",
     score_threshold=75
 )
 ```
@@ -127,11 +127,12 @@ can call local agent CLIs such as Claude Code (`claude-cli`), Codex CLI
 
 `dsh-cli` runs `dsh --profile headless --approval-policy never` with the prompt
 on stdin. DSH picks its model from the profile config
-(`@deepseek-ai/dsh-agent-default-model`, e.g. `deepseek-v4-pro`) and reads
+(`@deepseek-ai/dsh-agent-default-model`, e.g. `deepseek-flash`) and reads
 `DEEPSEEK_API_KEY`, so do not pass `--model` with this backend.
 
 ```bash
 cassia doctor
+cassia guide
 cassia backends list
 cassia examples --out cassia_example
 cassia validate markers.csv
@@ -196,19 +197,33 @@ cassia judge \
 
 Agent CLI backends reuse the local tool's own authentication, so they do not
 require CASSIA API keys. `one-shot` is the fast baseline; `validated` adds the
-CASSIA validator/revision loop; `fused-boost` performs primary annotation with
-active queries against a full target-vs-rest marker table. The Fused Boost
-default is `v2-compact`, selected by a paired 392-case benchmark; use
+original CASSIA validator/revision loop (up to three annotation/validation
+attempts: the initial answer plus at most two revisions); `fused-boost` performs
+primary annotation with active queries against a full target-vs-rest marker
+table, without reading a prior annotation. Gene requests are unlimited by
+default; set `--max-genes-per-round` only when an explicit cap is desired. The
+Fused Boost default is `v2-compact`, selected by a paired 392-case benchmark; use
 `--fused-prompt-version v2` to reproduce the legacy prompt.
+`--prompt-version v1` uses the original CASSIA-based annotation prompt, while
+`v2` selects the concise CLI prompt. The CLI extracts the final JSON with code;
+it does not add a separate LLM formatter call. Every completed agent annotation
+mode writes structured JSON plus deterministic Markdown/HTML reports in the same
+run, using the versioned `cassia.annotation.v1` core fields (Fused Boost also
+keeps its `final_*`, checked-gene, and evidence fields). `cassia report RUN_DIR`
+rebuilds both reports from saved artifacts without an LLM call.
 
 `cassia examples` creates a runnable mini project with marker tables, consensus
 inputs, shell scripts, and an offline toy agent. `cassia validate` checks marker
-CSV structure and ranking columns before annotation. `cassia guide` prints a
-packaged operating guide for coding agents. `cassia boost auto` prioritizes
-low-confidence, mixed, or ambiguous clusters. `cassia subcluster run` annotates
-subclusters inside one parent population. `cassia consensus` combines multiple
-saved runs deterministically, and `cassia judge` provides a blinded,
-top-1-first stable evaluation protocol.
+CSV structure, inferred columns, ranking columns, and prepared marker counts
+before annotation. `cassia guide` prints a packaged operating guide that Codex,
+Claude, Cursor, or another coding agent can read before it starts a CASSIA run.
+`cassia boost auto` prioritizes low-confidence, mixed, or ambiguous clusters (or
+boosts an explicit list with `--clusters 3,7,12`) and writes aggregate CSV/HTML
+reports under `RUN/boost/_auto`. `cassia subcluster run` annotates subclusters
+inside one parent population and writes CSV/HTML reports. `cassia consensus`
+combines multiple saved runs deterministically into CSV/HTML consensus reports
+without calling an LLM, and `cassia judge` provides a blinded, top-1-first
+stable evaluation protocol.
 
 For integrated Seurat clustering and annotation, `cassia agent` uses
 short-lived, transactional R commands by default. The coding agent queries
@@ -245,18 +260,18 @@ You can choose any model for annotation and scoring. CASSIA also supports custom
 
 | Provider | Model | Notes |
 |----------|-------|-------|
-| OpenRouter | `anthropic/claude-sonnet-5.5` | Balanced default (Recommended) |
+| OpenRouter | `anthropic/claude-sonnet-5.6` | Balanced default (Recommended) |
 | OpenRouter | `openai/gpt-6.3-astra` | Current OpenAI flagship |
 | OpenRouter | `google/gemini-4-carbon` | Google's frontier Gemini 4 model |
 | OpenRouter | `google/gemini-4-neon` | Fast, mid-priced Gemini 4 option |
-| OpenRouter | `google/gemini-4-hydrogen` | High-efficiency Gemini 4 option |
-| OpenRouter | `google/gemini-3.8-flash` | Fast, low-cost option |
-| OpenRouter | `deepseek/deepseek-v4.1-flash-1017` | Very low-cost option |
+| OpenRouter | `google/gemini-helium` | Newest fast, high-efficiency Gemini |
+| OpenRouter | `anthropic/claude-haiku-5.5` | Fast, low-cost option |
+| OpenRouter | `deepseek/deepseek-v4.1-flash-1214` | Very low-cost option |
 | OpenAI | `gpt-6.1-terra` | Balanced default |
 | OpenAI | `gpt-6.3-astra` | Current flagship; availability may vary |
-| Anthropic | `claude-sonnet-5-5` | Balanced default |
-| Anthropic | `claude-opus-5-5` | Current flagship |
-| DeepSeek | `deepseek-v4-flash` | Very affordable direct-provider option |
+| Anthropic | `claude-sonnet-5-6` | Balanced default |
+| Anthropic | `claude-opus-5-6` | Current flagship |
+| DeepSeek | `deepseek-flash` | Very affordable direct-provider option |
 | Local | Any Ollama model | Zero cost, full privacy |
 
 ## Documentation

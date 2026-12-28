@@ -81,7 +81,7 @@ def _consolidate_one_cluster(cluster_name: str, runs: List[Dict], **kwargs) -> D
     summary_response = call_llm(
         prompt=prompt,
         provider="openrouter",
-        model="google/gemini-3.8-flash",
+        model="google/gemini-helium",
         temperature=0.1
     )
     return {

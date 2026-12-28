@@ -17,6 +17,7 @@ except ImportError:
     except ImportError:
         from llm_utils import *
 
+import os
 import pandas as pd
 import re
 
@@ -65,6 +66,13 @@ def _prepare_subcluster_marker_dataframe(marker, n_genes=50):
         marker_df = get_top_markers(marker_df, n_genes=n_genes)
 
     return marker_df
+
+
+def _load_marker(marker):
+    """Accept a marker DataFrame or the path of a marker CSV file."""
+    if isinstance(marker, (str, os.PathLike)):
+        return pd.read_csv(marker)
+    return marker
 
 
 def _parse_marker_values(marker_value, n_genes=50):
@@ -276,14 +284,14 @@ def build_subcluster_reference_context(
 
 _REASONING_MODEL_HINTS = (
     "reasoner", "thinking", "think",
-    "deepseek-v4", "deepseek-r1",
+    "deepseek-v4", "deepseek-flash", "deepseek-r1",
     "o1", "o3", "o4",
     "gpt-5", "gpt5", "gpt-6", "gpt6",
     "claude-opus-4-5", "claude-opus-4-6", "claude-opus-4-7",
     "claude-sonnet-4-5", "claude-sonnet-4-6", "claude-sonnet-4-7",
     "claude-opus-5", "claude-sonnet-5", "claude-haiku-5", "claude-fable",
     "gemini-4", "kimi-k3",
-    "gemini-3", "gemini-3.8", "gemini-2.5-pro",
+    "gemini-3", "gemini-helium", "gemini-2.5-pro",
 )
 
 
@@ -465,7 +473,7 @@ def annotate_subclusters(
     Annotate subclusters using an LLM.
 
     Args:
-        marker: DataFrame containing marker data
+        marker: DataFrame containing marker data, or path to a marker CSV file
         major_cluster_info: Description of the major cluster type
         model: Model to use (defaults to provider's subclustering default)
         temperature: Temperature for generation (0-1)
@@ -700,7 +708,7 @@ def runCASSIA_subclusters(marker, major_cluster_info, output_name,
     Process subclusters from marker data and generate annotated results.
 
     Args:
-        marker: DataFrame containing marker data
+        marker: DataFrame containing marker data, or path to a marker CSV file
         major_cluster_info: Description of the major cluster type
         output_name: Base name for output file (will add .csv if not present)
         model: Model name to use (defaults to provider's subclustering default)
@@ -719,6 +727,8 @@ def runCASSIA_subclusters(marker, major_cluster_info, output_name,
     Returns:
         None: Results are saved to a CSV file
     """
+    marker = _load_marker(marker)
+
     # Build tissue/species context and prepend to additional_context if provided
     context_parts = []
     if tissue:
@@ -811,7 +821,7 @@ def runCASSIA_n_subcluster(n, marker, major_cluster_info, base_output_name,
 
     Args:
         n: Number of analyses to run
-        marker: DataFrame containing marker data
+        marker: DataFrame containing marker data, or path to a marker CSV file
         major_cluster_info: Description of the major cluster type
         base_output_name: Base name for output files
         model: Model name to use (defaults to provider's subclustering_n default)
@@ -831,6 +841,8 @@ def runCASSIA_n_subcluster(n, marker, major_cluster_info, base_output_name,
     Returns:
         None: Results are saved to CSV files
     """
+    marker = _load_marker(marker)
+
     # Build tissue/species context and prepend to additional_context if provided
     context_parts = []
     if tissue:

@@ -72,4 +72,3 @@ Additional steps:
 * Always backup important data before overwriting files
 * Double-check file paths and permissions before running operations
 * Maintain sufficient API credits for uninterrupted processing
-```

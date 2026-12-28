@@ -45,16 +45,21 @@ print(f"Consensus: {results['consensus']} (confidence: {results['confidence']:.1
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `species` | string | `"human"` | The species of the sample |
-| `model_preset` | string | `"budget"` | Configuration of models to use. `"premium"`: High-performance ensemble (Gemini 3 Pro, Claude Sonnet 4.5, GPT-5.1, Grok 4). `"budget"`: Cost-effective models (DeepSeek V3.2, Grok 4 Fast, Kimi K2, Gemini 2.5 Flash) |
+| `model_preset` | string | `"budget"` | Configuration of models to use. `"premium"`: High-performance ensemble (Gemini 4 Carbon, Claude Opus 5.6, GPT-6.3 Astra, Grok 4.7). `"budget"`: Cost-effective models (DeepSeek V4.1 Flash, GPT-6 Luna, Claude Haiku 5.5, GLM 5.3 Flash). `"custom"`: Use the models in `custom_models` |
+| `custom_models` | list | `None` | OpenRouter model IDs to use when `model_preset = "custom"` |
 | `output_basename` | string | - | Base name for output files |
+| `output_dir` | string | `None` | Folder for the output files (default: current directory) |
 | `enable_discussion` | bool | `True` | Whether to enable multi-round debate between models |
+| `generate_report` | bool | `True` | Whether to generate an HTML report of the analysis |
+| `verbose` | bool | `True` | Whether to print progress messages to the console |
 
 ### Advanced Parameters
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `max_discussion_rounds` | int | `2` | Maximum number of discussion rounds |
-| `consensus_threshold` | float | `0.8` | Fraction of models required for consensus (0-1) |
+| `max_discussion_rounds` | int | `3` | Maximum number of discussion rounds |
+| `consensus_threshold` | float | `2/3` | Fraction of models required for consensus (0-1) |
+| `api_key` | string | `None` | OpenRouter API key (default: the key set with `set_api_key()`) |
 
 ## Output
 
@@ -63,6 +68,11 @@ The function returns a dictionary containing consensus results and generates out
 **Return Value:**
 - `consensus`: The consensus cell type reached by the model panel
 - `confidence`: Confidence level of the consensus (0-1)
+- `results`: List of all model responses and scores
+- `csv_file`: Path to the generated CSV file
+- `html_file`: Path to the generated HTML report (if enabled)
+- `summary`: Summary statistics of the comparison
+- `dataframe`: DataFrame with the same content as the CSV file
 
 **Generated Files:**
 - `{output_basename}.csv`: Detailed comparison results, reasoning, and scores from all models and rounds

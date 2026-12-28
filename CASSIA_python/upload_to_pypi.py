@@ -21,7 +21,7 @@ Usage:
     python upload_to_pypi.py --version 0.3.0
 
     # Release official stable version from local source
-    python "C:\\Users\\ellio\\OneDrive - UW-Madison\\CASSIA_enjoy\\CASSIA\\CASSIA_python\\upload_to_pypi.py" --release
+    python upload_to_pypi.py --release
 """
 
 import argparse
@@ -44,13 +44,15 @@ if env_path.exists():
 
 PYPI_TOKEN = os.environ.get("PYPI_TOKEN")
 
-def run_command(command, check=True):
-    """Run a shell command."""
-    print(f"Running: {command}")
+def run_command(command, check=True, env=None):
+    """Run a command (accepts argv sequence for shell=False or string)."""
+    is_list = isinstance(command, (list, tuple))
+    display = " ".join(str(x) for x in command) if is_list else command
+    print(f"Running: {display}")
     try:
-        subprocess.run(command, shell=True, check=check)
+        subprocess.run(command, shell=not is_list, check=check, env=env)
     except subprocess.CalledProcessError as e:
-        print(f"Error running command: {command}\n{e}", file=sys.stderr)
+        print(f"Error running command: {display}\n{e}", file=sys.stderr)
         sys.exit(1)
 
 def get_current_version():
@@ -220,12 +222,21 @@ def main():
         print("Or: export PYPI_TOKEN=your-token-here (Linux/Mac)", file=sys.stderr)
         sys.exit(1)
 
-    upload_command = f'python -m twine upload -u __token__ -p "{PYPI_TOKEN}" dist/*'
+    import glob
 
-    print("Attempting to upload with API token from environment...")
+    dist_files = sorted(glob.glob("dist/*"))
+    if not dist_files:
+        print("Error: No distribution files found in dist/.", file=sys.stderr)
+        sys.exit(1)
+
+    upload_env = os.environ.copy()
+    upload_env["TWINE_USERNAME"] = "__token__"
+    upload_env["TWINE_PASSWORD"] = PYPI_TOKEN
+
+    print("Attempting to upload with API token via TWINE_PASSWORD environment variable...")
 
     try:
-        run_command(upload_command)
+        run_command([sys.executable, "-m", "twine", "upload", *dist_files], env=upload_env)
     except subprocess.CalledProcessError:
         print("\nUpload failed. Please check your credentials and network.", file=sys.stderr)
         sys.exit(1)

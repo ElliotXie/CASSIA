@@ -1,0 +1,10 @@
+---
+import Base from '@/layouts/Base.astro'
+import PipelineClient from '@/components/tools/PipelineClient'
+---
+<Base title="CASSIA Pipeline - Single-cell Analysis" description="Full CASSIA analysis pipeline for single-cell RNA-seq cell type annotation.">
+  {/* The tool depends on files and keys that only exist in the browser. */}
+  <PipelineClient client:only="react">
+    <div slot="fallback" class="mx-auto max-w-[1160px] px-[max(20px,3vw)] py-14"><h1 class="text-4xl font-medium md:text-5xl">Pipeline</h1><p class="mt-3 text-lg text-dim">Loading…</p></div>
+  </PipelineClient>
+</Base>

@@ -16,21 +16,21 @@ A list with two elements: 'model' (actual model name) and 'provider' (provider n
 }
 \description{
 Resolve a user-provided model name to the actual provider model name.
-This function automatically maps simplified names (like "gpt4", "claude", "gemini")
+This function automatically maps simplified names (like "gpt6", "claude", "gemini")
 to their actual provider-specific names.
 }
 \examples{
 \dontrun{
 # Using simple names
-resolve_model_name("gpt4")  # Returns gpt-4o with openai provider
-resolve_model_name("claude")  # Returns claude-sonnet-5-5 with anthropic provider
-resolve_model_name("gemini")  # Returns google/gemini-3.8-flash with openrouter provider
+resolve_model_name("gpt6")  # Returns gpt-6.3-astra with openai provider
+resolve_model_name("claude")  # Returns claude-sonnet-5-6 with anthropic provider
+resolve_model_name("gemini")  # Returns google/gemini-helium with openrouter provider
 
 # Using aliases
-resolve_model_name("sonnet")  # Returns claude-sonnet-5-5
-resolve_model_name("deepseek")  # Returns deepseek/deepseek-v4.1-flash-1017
+resolve_model_name("sonnet")  # Returns claude-sonnet-5-6
+resolve_model_name("deepseek")  # Returns deepseek/deepseek-v4.1-flash-1214
 
 # With specific provider
-resolve_model_name("gpt-4o", "openai")
+resolve_model_name("gpt-6.1-terra", "openai")
 }
 }

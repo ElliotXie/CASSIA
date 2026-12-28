@@ -47,7 +47,7 @@ head(markers_processed)
 
 ```r
 # 以快速模式运行完整的CASSIA流程
-fast_results <- runCASSIA_pipeline(
+runCASSIA_pipeline(
     output_file_name = "CASSIA_Results",
     tissue = "large intestine",
     species = "human",
@@ -65,12 +65,12 @@ fast_results <- runCASSIA_pipeline(
 output_name="CASSIA_analysis"
 
 # 使用OpenRouter运行批量分析
-batch_results <- runCASSIA_batch(
+runCASSIA_batch(
     marker = markers_unprocessed,
     output_name = output_name,
     tissue = "large intestine",
     species = "human",
-    model = "anthropic/claude-sonnet-5.5",
+    model = "anthropic/claude-sonnet-5.6",
     provider = "openrouter"
 )
 ```

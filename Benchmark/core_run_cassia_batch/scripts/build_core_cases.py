@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import os
 import re
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -22,8 +23,7 @@ SUITE_DIR = Path(__file__).resolve().parents[1]
 ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_SOURCE = ROOT / "CASSIA_example" / "Benchmark" / "marker100.xlsx"
 DEFAULT_BASELINE_SOURCE = Path(
-    "/Volumes/Untitled/bioprojectbackup/cassia/ultimatesubmission/"
-    "Final_submission/Supplement/Supplementary_Data 4.xlsx"
+    os.environ.get("CASSIA_BASELINE_SOURCE", "Supplementary_Data 4.xlsx")
 )
 DEFAULT_OUTPUT = SUITE_DIR / "cases" / "core_50.csv"
 DEFAULT_INVENTORY = SUITE_DIR / "cases" / "source_inventory.csv"

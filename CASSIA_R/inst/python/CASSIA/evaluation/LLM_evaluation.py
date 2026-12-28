@@ -64,7 +64,7 @@ Evaluate how accurate and specific each prediction is compared to its gold stand
 
 For each cell type, there is a natural hierarchy: every specific (sub)cell type belongs to a broader general cell type category. The general cell type represents the broader classification (e.g., "epithelial cell"), while the subcell type refers to the more specific identity. for example, if the predicted cell type is "club cell", its general cell type is "epithelial cell. Its subcell type is "club cell".
 
-You will be tip 10000$ if you did a good job, or 100 grandma are going to die.
+You will be rewarded for careful, accurate biological evaluation.
 
 For each pair, score the prediction on a scale of 0-5 where:
 - 5: 100% exact match to the gold standard, or if the predicted cell type is more specific than the gold standard, if the predicted cell type has more details than the gold standard. We consider it as extra detail provided, so it is still a 100% match.
@@ -79,9 +79,6 @@ Another example: the predicted and gold standard cell types are derived from the
 
 
 Additional Note:
-
-If the gold standard is a broad or feature-based label (such as "proliferating cell"), and the prediction is a cell type commonly known to exhibit that feature (for example, "keratinocyte" is known to proliferate), assign a score of 4. for example predicted celltype NKT cell and gold standard is CD8+ Cytotoxic T cell, assign a score of 4.They are both t cell and share the cytotoxic feature.
-
 
 If the gold standard is a broad or feature-based label (such as "proliferating cell"), and the prediction is a cell type commonly known to exhibit that feature (for example, "keratinocyte" is known to proliferate), assign a score of 4. for example predicted celltype NKT cell and gold standard is CD8+ Cytotoxic T cell, assign a score of 4.They are both t cell and share the cytotoxic feature.
 """
@@ -128,7 +125,7 @@ Evaluate how accurate and specific each prediction is compared to its gold stand
 
 For each cell type, there is a natural hierarchy: every specific (sub)cell type belongs to a broader general cell type category. The general cell type represents the broader classification (e.g., "epithelial cell"), while the subcell type refers to the more specific identity. for example, if the predicted cell type is "club cell", its general cell type is "epithelial cell. Its subcell type is "club cell".
 
-You will be tip 10000$ if you did a good job, or 100 grandma are going to die.
+You will be rewarded for careful, accurate biological evaluation.
 
 For each pair, score the prediction on a scale of 0-5 where:
 - 5: 100% exact match to the gold standard, or if the predicted cell type is more specific than the gold standard, if the predicted cell type has more details than the gold standard. We consider it as extra detail provided, so it is still a 100% match.
@@ -1089,7 +1086,7 @@ def main():
     # Common arguments
     parent_parser = argparse.ArgumentParser(add_help=False)
     parent_parser.add_argument('--api-key', type=str, help='OpenRouter API key')
-    parent_parser.add_argument('--model', type=str, default='anthropic/claude-sonnet-5.5',
+    parent_parser.add_argument('--model', type=str, default='anthropic/claude-sonnet-5.6',
                               help='Model to use for evaluation')
     
     # Single cell type evaluation

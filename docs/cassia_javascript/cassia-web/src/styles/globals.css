@@ -1,0 +1,111 @@
+@import "tailwindcss";
+
+/* One look for the whole site: white pages, dark teal ink, one blue accent. */
+:root {
+  color-scheme: light;
+  --ink: #0b3b4c;
+  --ink-hover: #14556c;
+  --text: #1b2a30;
+  --dim: #55666e;
+  --line: #d5dde0;
+  --cyan: #137fa3;
+  --bar: #1d9cc4;
+  --pale: #e4f2f7;
+  --wash: #f5f8f9;
+  --sans: 'Source Sans 3 Variable', system-ui, sans-serif;
+  --serif: 'Source Serif 4 Variable', Georgia, serif;
+  --code: 'Source Code Pro Variable', ui-monospace, monospace;
+}
+
+@theme inline {
+  --font-sans: var(--sans);
+  --font-serif: var(--serif);
+  --font-mono: var(--code);
+
+  --color-ink: var(--ink);
+  --color-ink-hover: var(--ink-hover);
+  --color-dim: var(--dim);
+  --color-line: var(--line);
+  --color-brand: var(--cyan);
+  --color-pale: var(--pale);
+  --color-wash: var(--wash);
+
+  /* Names used by the shared UI components */
+  --color-background: #fff;
+  --color-foreground: var(--text);
+  --color-card: #fff;
+  --color-card-foreground: var(--text);
+  --color-popover: #fff;
+  --color-popover-foreground: var(--text);
+  --color-primary: var(--ink);
+  --color-primary-foreground: #fff;
+  --color-secondary: var(--pale);
+  --color-secondary-foreground: var(--ink);
+  --color-muted: var(--wash);
+  --color-muted-foreground: var(--dim);
+  --color-accent: var(--pale);
+  --color-accent-foreground: var(--ink);
+  --color-destructive: #b3261e;
+  --color-destructive-foreground: #fff;
+  --color-border: var(--line);
+  --color-input: #aebdc3;
+  --color-ring: var(--cyan);
+
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 4px;
+  --radius-xl: 4px;
+  --radius-2xl: 6px;
+
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5;
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--line);
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background: #fff;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 17px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--serif);
+    color: var(--ink);
+    letter-spacing: -0.012em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  button:not(:disabled),
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+  input:is([type='checkbox'], [type='radio'], [type='range']) {
+    accent-color: var(--ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: #bfe3ef;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}

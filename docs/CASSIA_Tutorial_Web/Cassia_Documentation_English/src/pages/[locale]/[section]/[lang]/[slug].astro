@@ -1,0 +1,79 @@
+---
+import type { InferGetStaticPropsType } from 'astro'
+import { render } from 'astro:content'
+import Outline from '@/components/Outline.astro'
+import Base from '@/layouts/Base.astro'
+import { finishHtml, loadEntries } from '@/lib/content'
+import { getMessages, LOCALES } from '@/lib/i18n'
+import { LANGS, listPages, pageHref, resolvePage } from '@/lib/pages'
+
+export async function getStaticPaths() {
+  const ids = new Set((await loadEntries()).keys())
+  return listPages(ids).map((page) => {
+    const { locale, section, lang, slug } = page
+    return { params: { locale, section, lang, slug }, props: { page } }
+  })
+}
+type Props = InferGetStaticPropsType<typeof getStaticPaths>
+
+const { page } = Astro.props
+const { locale, section, lang, slug } = page
+const entries = await loadEntries()
+const ids = new Set(entries.keys())
+const entry = entries.get(page.id)!
+const { headings } = await render(entry)
+const html = await finishHtml(entry.rendered!.html, page, ids)
+const t = getMessages(locale)
+
+const alternates = Object.fromEntries(LOCALES.map((l) => [l, pageHref({ ...page, locale: l })])) as Record<(typeof LOCALES)[number], string>
+// A page that exists for one language only leads to the introduction of the other.
+const langLinks = Object.fromEntries(
+  LANGS.map((l) => {
+    const target = { ...page, lang: l }
+    return [l, pageHref(resolvePage(target, ids) ? target : { ...target, slug: 'introduction' })]
+  }),
+) as Record<(typeof LANGS)[number], string>
+---
+<Base title={entry.data.title} {locale} {section} {lang} {slug} {alternates} {langLinks} outline>
+  <div class="px-0 py-8 md:px-8 lg:px-4 xl:px-12">
+    <div class="mx-auto max-w-3xl">
+      <article class="prose" lang={page.isFallback ? 'en' : undefined}>
+        {page.isFallback && (
+          <div lang={locale} class="mb-4 rounded-md border border-yellow-300 bg-yellow-100 p-3 text-sm text-yellow-800 dark:border-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-200">
+            {t.common.translationNotAvailable}
+          </div>
+        )}
+        {page.isPythonFallback && (
+          <div lang={locale} class="mb-4 rounded-md border border-blue-300 bg-blue-100 p-3 text-sm text-blue-800 dark:border-blue-700 dark:bg-blue-900/30 dark:text-blue-200">
+            {t.programmingLanguage.pythonComingSoon}
+          </div>
+        )}
+        <h1>{entry.data.title}</h1>
+        <Fragment set:html={html} />
+      </article>
+    </div>
+  </div>
+  <Outline {headings} {locale} {alternates} />
+</Base>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('.copy-button')) {
+    let timer: number | undefined
+    button.addEventListener('click', async () => {
+      const code = button.parentElement!.querySelector('code')!.textContent!
+      try {
+        await navigator.clipboard.writeText(code.replace(/\n$/, ''))
+      } catch (error) {
+        console.error('Failed to copy:', error)
+        return
+      }
+      button.dataset.copied = ''
+      button.ariaLabel = 'Copied'
+      clearTimeout(timer)
+      timer = window.setTimeout(() => {
+        delete button.dataset.copied
+        button.ariaLabel = 'Copy code'
+      }, 2000)
+    })
+  }
+</script>

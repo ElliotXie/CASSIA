@@ -44,7 +44,7 @@
 #' Resolve Model Name
 #'
 #' Resolve a user-provided model name to the actual provider model name.
-#' This function automatically maps simplified names (like "gpt4", "claude", "gemini") 
+#' This function automatically maps simplified names (like "gpt6", "claude", "gemini") 
 #' to their actual provider-specific names.
 #'
 #' @param model_name Character string of the model name (can be alias or actual name)
@@ -56,16 +56,16 @@
 #' @examples
 #' \dontrun{
 #' # Using simple names
-#' resolve_model_name("gpt4")  # Returns gpt-4o with openai provider
-#' resolve_model_name("claude")  # Returns claude-sonnet-5-5 with anthropic provider
-#' resolve_model_name("gemini")  # Returns google/gemini-3.8-flash with openrouter provider
+#' resolve_model_name("gpt6")  # Returns gpt-6.3-astra with openai provider
+#' resolve_model_name("claude")  # Returns claude-sonnet-5-6 with anthropic provider
+#' resolve_model_name("gemini")  # Returns google/gemini-helium with openrouter provider
 #' 
 #' # Using aliases
-#' resolve_model_name("sonnet")  # Returns claude-sonnet-5-5
-#' resolve_model_name("deepseek")  # Returns deepseek/deepseek-v4.1-flash-1017
+#' resolve_model_name("sonnet")  # Returns claude-sonnet-5-6
+#' resolve_model_name("deepseek")  # Returns deepseek/deepseek-v4.1-flash-1214
 #' 
 #' # With specific provider
-#' resolve_model_name("gpt-4o", "openai")
+#' resolve_model_name("gpt-6.1-terra", "openai")
 #' }
 resolve_model_name <- function(model_name, provider = NULL) {
   tryCatch({
@@ -119,7 +119,7 @@ get_recommended_model <- function(provider = NULL, use_case = NULL) {
     ))
   }, error = function(e) {
     warning("Error getting recommended model: ", e$message)
-    return(list(model = "anthropic/claude-sonnet-5.5", provider = "openrouter"))
+    return(list(model = "anthropic/claude-sonnet-5.6", provider = "openrouter"))
   })
 }
 
@@ -136,9 +136,9 @@ get_recommended_model <- function(provider = NULL, use_case = NULL) {
 #' @examples
 #' \dontrun{
 #' # Get info for specific models
-#' get_model_info("gpt-4o")
-#' get_model_info("claude-sonnet-5-5")
-#' get_model_info("google/gemini-3.8-flash")
+#' get_model_info("gpt-6.1-terra")
+#' get_model_info("claude-sonnet-5-6")
+#' get_model_info("google/gemini-helium")
 #' 
 #' # Using aliases
 #' get_model_info("gemini")
@@ -297,9 +297,9 @@ print_model_recommendations <- function(use_case = NULL) {
 #' @examples
 #' \dontrun{
 #' # Get aliases for models
-#' get_model_aliases("gpt-4o")
-#' get_model_aliases("claude-sonnet-5-5")
-#' get_model_aliases("google/gemini-3.8-flash")
+#' get_model_aliases("gpt-6.1-terra")
+#' get_model_aliases("claude-sonnet-5-6")
+#' get_model_aliases("google/gemini-helium")
 #' }
 get_model_aliases <- function(model_name, provider = NULL) {
   tryCatch({

@@ -20,7 +20,7 @@ class BuildPyExcludingPrivateModules(_build_py):
 
 setup(
     name="CASSIA",
-    version="1.4.2",
+    version="1.4.3",
     packages=find_packages(),
     package_data={
         'CASSIA': [
@@ -30,6 +30,8 @@ setup(
             'cli/*.md',
             'cli/agent/*.md',
             'cli/agent/*.R',
+            'agents/reference_agent/references_brain/**/*.md',
+            'comparison/model_config.json',
         ],
     },
     include_package_data=True,  # This tells setuptools to include package_data
@@ -55,7 +57,7 @@ setup(
     description="CASSIA (Cell type Annotation using Specialized System with Integrated AI) is a Python package for automated cell type annotation in single-cell RNA sequencing data using large language models.",
     long_description=open("README.md").read(),
     long_description_content_type="text/markdown",
-    url="https://github.com/elliotxe/CASSIA",
+    url="https://github.com/ElliotXie/CASSIA",
     license="MIT",
     license_files=["LICENSE"],
     classifiers=[

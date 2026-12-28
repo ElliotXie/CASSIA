@@ -1,0 +1,32 @@
+---
+import { Moon, Sun } from 'lucide-react'
+import Dropdown from '@/components/Dropdown.astro'
+import type { Messages } from '@/lib/i18n'
+
+interface Props {
+  t: Messages['theme']
+  up?: boolean
+}
+const { t, up } = Astro.props
+---
+<Dropdown label={t.toggleTheme} {up}>
+  <Fragment slot="icon">
+    <Sun className="h-[1.2rem] w-[1.2rem] dark:hidden" />
+    <Moon className="hidden h-[1.2rem] w-[1.2rem] dark:block" />
+  </Fragment>
+  {(['light', 'dark', 'system'] as const).map((theme) => (
+    <button type="button" data-theme-choice={theme} class="block w-full rounded-sm px-2 py-1.5 text-left text-sm hover:bg-accent">
+      {t[theme]}
+    </button>
+  ))}
+</Dropdown>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLElement>('[data-theme-choice]')) {
+    button.addEventListener('click', () => {
+      localStorage.setItem('theme', button.dataset.themeChoice!)
+      dispatchEvent(new Event('themechange'))
+      button.closest('details')!.open = false
+    })
+  }
+</script>

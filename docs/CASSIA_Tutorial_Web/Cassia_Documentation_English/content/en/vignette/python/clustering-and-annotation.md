@@ -152,7 +152,7 @@ These percentage values help CASSIA better understand marker specificity and are
 Now we can annotate our clusters using CASSIA:
 
 ```python
-results = CASSIA.runCASSIA_pipeline(
+CASSIA.runCASSIA_pipeline(
     output_file_name = "gtex_breast_annotation",
     tissue = "Breast",
     species = "Human",
@@ -160,12 +160,12 @@ results = CASSIA.runCASSIA_pipeline(
     max_workers = 6,
     annotation_model = "openai/gpt-6.1-terra",
     annotation_provider = "openrouter",
-    score_model = "anthropic/claude-sonnet-5.5",
+    score_model = "anthropic/claude-sonnet-5.6",
     score_provider = "openrouter",
     score_threshold = 75,
     annotationboost_model = "openai/gpt-6.1-terra",
     annotationboost_provider = "openrouter",
-    merge_model = "google/gemini-3.8-flash",
+    merge_model = "google/gemini-helium",
     merge_provider = "openrouter"
 )
 ```

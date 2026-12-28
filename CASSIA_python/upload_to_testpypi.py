@@ -25,18 +25,23 @@ import subprocess
 import sys
 from pathlib import Path
 
-try:
-    from cassia_secrets import TEST_PYPI_TOKEN
-except ImportError:
-    print("Error: `cassia_secrets.py` not found.", file=sys.stderr)
-    print("Please create it in the same directory with your TEST_PYPI_TOKEN.", file=sys.stderr)
-    sys.exit(1)
-
-def run_command(command, check=True):
-    """Run a shell command."""
-    print(f"Running: {command}")
+TEST_PYPI_TOKEN = os.environ.get("TEST_PYPI_TOKEN", "")
+if not TEST_PYPI_TOKEN:
     try:
-        subprocess.run(command, shell=True, check=check)
+        from cassia_secrets import TEST_PYPI_TOKEN  # type: ignore[no-redef]
+    except ImportError:
+        TEST_PYPI_TOKEN = ""
+
+def run_command(command, check=True, env=None):
+    """Run a command safely (uses argv list without shell=True when given a list)."""
+    if isinstance(command, (list, tuple)):
+        print(f"Running: {' '.join(str(c) for c in command)}")
+        use_shell = False
+    else:
+        print(f"Running: {command}")
+        use_shell = True
+    try:
+        subprocess.run(command, shell=use_shell, check=check, env=env)
     except subprocess.CalledProcessError as e:
         print(f"Error running command: {command}\n{e}", file=sys.stderr)
         sys.exit(1)
@@ -164,12 +169,28 @@ def main():
 
     # --- Step 4: Upload to TestPyPI ---
     print("\n--- Step 4: Uploading to TestPyPI ---")
-    upload_command = f'python -m twine upload --repository testpypi -u __token__ -p "{TEST_PYPI_TOKEN}" dist/*'
-    
-    print("Attempting to upload with embedded API token...")
+    if not TEST_PYPI_TOKEN:
+        print("Error: TEST_PYPI_TOKEN is not set (via environment variable or cassia_secrets.py).", file=sys.stderr)
+        sys.exit(1)
+
+    import glob
+
+    dist_files = sorted(glob.glob("dist/*"))
+    if not dist_files:
+        print("Error: No distribution files found in dist/.", file=sys.stderr)
+        sys.exit(1)
+
+    upload_env = os.environ.copy()
+    upload_env["TWINE_USERNAME"] = "__token__"
+    upload_env["TWINE_PASSWORD"] = TEST_PYPI_TOKEN
+
+    print("Attempting to upload with API token via TWINE_PASSWORD environment variable...")
 
     try:
-        run_command(upload_command)
+        run_command(
+            [sys.executable, "-m", "twine", "upload", "--repository", "testpypi", *dist_files],
+            env=upload_env,
+        )
     except subprocess.CalledProcessError:
         print("\nUpload failed. Please check your credentials and network.", file=sys.stderr)
         sys.exit(1)

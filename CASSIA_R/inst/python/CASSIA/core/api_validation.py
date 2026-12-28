@@ -31,13 +31,13 @@ def _get_validation_models():
         from .model_settings import get_model_settings
         return get_model_settings().get_validation_models()
     except Exception:
-        return {"openai": "gpt-6-luna", "anthropic": "claude-haiku-5-5", "openrouter": "google/gemini-3.5-flash-lite"}
+        return {"openai": "gpt-6-luna", "anthropic": "claude-haiku-5-5", "openrouter": "deepseek/deepseek-v4.1-flash-1214"}
 
 VALIDATION_MODELS = _get_validation_models()
 
 # Test prompt configuration
 VALIDATION_PROMPT = "Reply: OK"
-VALIDATION_MAX_TOKENS = 10
+VALIDATION_MAX_TOKENS = 32  # OpenAI rejects fewer than 16
 VALIDATION_TEMPERATURE = 0.0
 
 # Module-level cache for validated API keys
@@ -255,7 +255,7 @@ def validate_api_keys(
     provider (costing ~$0.000001 per validation):
     - OpenAI: gpt-6-luna
     - Anthropic: claude-haiku-5-5
-    - OpenRouter: google/gemini-3.5-flash-lite
+    - OpenRouter: deepseek/deepseek-v4.1-flash-1214
 
     Args:
         provider: Specific provider to validate ('openai', 'anthropic',

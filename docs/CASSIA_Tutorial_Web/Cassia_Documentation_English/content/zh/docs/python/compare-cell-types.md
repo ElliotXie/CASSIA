@@ -45,16 +45,21 @@ print(f"Consensus: {results['consensus']} (confidence: {results['confidence']:.1
 | 参数 | 类型 | 默认值 | 描述 |
 |-----------|------|---------|-------------|
 | `species` | 字符串 | `"human"` | 样本的物种 |
-| `model_preset` | 字符串 | `"budget"` | 要使用的模型配置。`"premium"`: 高性能组合 (Gemini 3 Pro, Claude Sonnet 4.5, GPT-5.1, Grok 4)。`"budget"`: 具成本效益的模型 (DeepSeek V3.2, Grok 4 Fast, Kimi K2, Gemini 2.5 Flash) |
+| `model_preset` | 字符串 | `"budget"` | 要使用的模型配置。`"premium"`: 高性能组合 (Gemini 4 Carbon, Claude Opus 5.6, GPT-6.3 Astra, Grok 4.7)。`"budget"`: 具成本效益的模型 (DeepSeek V4.1 Flash, GPT-6 Luna, Claude Haiku 5.5, GLM 5.3 Flash)。`"custom"`: 使用 `custom_models` 中的模型 |
+| `custom_models` | 列表 | `None` | `model_preset = "custom"` 时使用的 OpenRouter 模型 ID |
 | `output_basename` | 字符串 | - | 输出文件的基本名称 |
+| `output_dir` | 字符串 | `None` | 输出文件所在的文件夹（默认：当前目录） |
 | `enable_discussion` | 布尔值 | `True` | 是否启用模型之间的多轮辩论 |
+| `generate_report` | 布尔值 | `True` | 是否生成分析的 HTML 报告 |
+| `verbose` | 布尔值 | `True` | 是否向控制台打印进度消息 |
 
 ### Advanced Parameters
 
 | 参数 | 类型 | 默认值 | 描述 |
 |-----------|------|---------|-------------|
-| `max_discussion_rounds` | 整数 | `2` | 最大讨论轮数 |
-| `consensus_threshold` | 浮点数 | `0.8` | 达成共识所需的模型比例（0-1） |
+| `max_discussion_rounds` | 整数 | `3` | 最大讨论轮数 |
+| `consensus_threshold` | 浮点数 | `2/3` | 达成共识所需的模型比例（0-1） |
+| `api_key` | 字符串 | `None` | OpenRouter API 密钥（默认使用 `set_api_key()` 设置的密钥） |
 
 ## Output
 
@@ -63,6 +68,11 @@ print(f"Consensus: {results['consensus']} (confidence: {results['confidence']:.1
 **返回值:**
 - `consensus`: 模型小组达成的共识细胞类型
 - `confidence`: 共识的置信度水平（0-1）
+- `results`: 所有模型响应和分数的列表
+- `csv_file`: 生成的 CSV 文件路径
+- `html_file`: 生成的 HTML 报告路径（如果启用）
+- `summary`: 比较的汇总统计信息
+- `dataframe`: 与 CSV 文件内容相同的 DataFrame
 
 **生成的文件:**
 - `{output_basename}.csv`: 来自所有模型和轮次的详细比较结果、推理和分数

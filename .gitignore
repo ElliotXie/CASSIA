@@ -76,6 +76,8 @@ CASSIA_python/cassia_secrets.py
 CASSIA_R/inst/python/CASSIA/config/set_api_keys.py
 **/set_api_keys.py
 **/.env
+**/.env.local
+**/.env.*.local
 **/api_keys.env
 
 # Ignore development documentation

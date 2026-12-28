@@ -25,8 +25,7 @@ runCASSIA_batch_n_times(
     model = "openai/gpt-6.1-terra",
     provider = "openrouter",
     tissue = "brain",
-    species = "human",
-    reasoning = "medium"
+    species = "human"
 )
 
 # 步骤 2：计算相似性分数
@@ -35,8 +34,7 @@ runCASSIA_similarity_score_batch(
     file_pattern = "my_annotation_*_summary.csv",
     output_name = "similarity_results",
     model = "openai/gpt-6.1-terra",
-    provider = "openrouter",
-    reasoning = "medium"
+    provider = "openrouter"
 )
 ```
 
@@ -62,9 +60,10 @@ runCASSIA_similarity_score_batch(
 | `provider` | 是 | - | API 提供商 |
 | `tissue` | 是 | - | 组织类型 |
 | `species` | 是 | - | 物种 |
-| `max_workers` | 否 | 4 | 整体并行处理限制 |
-| `batch_max_workers` | 否 | 2 | 每次迭代的工作进程（max_workers * batch_max_workers 应与核心数匹配） |
-| `reasoning` | 否 | NULL | 推理深度级别（"low"、"medium"、"high"）- 仅适用于 GPT-5 模型 |
+| `max_workers` | 否 | 10 | 每次迭代中并行注释的聚类数 |
+| `batch_max_workers` | 否 | 5 | 同时运行的迭代数（max_workers * batch_max_workers 应与核心数匹配） |
+| `temperature` | 否 | 0.3 | LLM 温度（越高，迭代之间的差异越大） |
+| `additional_info` | 否 | NULL | 额外上下文字符串 |
 
 ### 相似性评分 (`runCASSIA_similarity_score_batch`)
 
@@ -75,12 +74,11 @@ runCASSIA_similarity_score_batch(
 | `output_name` | 是 | - | 结果的基本名称 |
 | `model` | 是 | - | 用于评分的 LLM 模型 |
 | `provider` | 是 | - | API 提供商 |
-| `max_workers` | 否 | 4 | 并行工作进程数 |
+| `max_workers` | 否 | 10 | 并行工作进程数 |
 | `main_weight` | 否 | 0.5 | 主细胞类型匹配的重要性（0-1） |
 | `sub_weight` | 否 | 0.5 | 亚类型匹配的重要性（0-1） |
 | `generate_report` | 否 | TRUE | 生成 HTML 报告 |
-| `report_output_path` | 否 | "uq_batch_report.html" | HTML 报告路径 |
-| `reasoning` | 否 | NULL | 推理深度级别（"low"、"medium"、"high"）- 仅适用于 GPT-5 模型 |
+| `report_output_path` | 否 | "{output_name}_report.html" | HTML 报告路径 |
 
 ## 输出
 
@@ -89,8 +87,8 @@ runCASSIA_similarity_score_batch(
 | 文件 | 描述 |
 |------|------|
 | `{output_name}_{n}_summary.csv` | 每次迭代的结果 |
-| `{output_name}_similarity.csv` | 跨迭代的相似性分数 |
-| `uq_batch_report.html` | HTML 可视化报告 |
+| `{output_name}.csv` | 跨迭代的相似性分数 |
+| `{output_name}_report.html` | HTML 可视化报告 |
 
 ### 相似性分数解读
 

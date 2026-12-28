@@ -20,9 +20,9 @@ Get detailed information about a model.
 \examples{
 \dontrun{
 # Get info for specific models
-get_model_info("gpt-4o")
-get_model_info("claude-sonnet-5-5")
-get_model_info("google/gemini-3.8-flash")
+get_model_info("gpt-6.1-terra")
+get_model_info("claude-sonnet-5-6")
+get_model_info("google/gemini-helium")
 
 # Using aliases
 get_model_info("gemini")

@@ -13,7 +13,7 @@ runCASSIA_subclusters(
     marker = marker_sub,
     major_cluster_info = "cd8 t cell",
     output_name = "subclustering_results",
-    model = "anthropic/claude-sonnet-5.5",
+    model = "anthropic/claude-sonnet-5.6",
     provider = "openrouter",
     tissue = "lung",
     species = "human"
@@ -111,7 +111,7 @@ runCASSIA_subclusters(
   marker = sets$combined_markers,
   major_cluster_info = "T cell",
   output_name = "t_subclusters_layered",
-  model = "anthropic/claude-sonnet-5.5",
+  model = "anthropic/claude-sonnet-5.6",
   provider = "openrouter"
 )
 ```
@@ -141,7 +141,7 @@ runCASSIA_batch(
 
 默认**不会**把父群体的名称写进提示词。在 7 个基准数据集上，仅分层标记列表就把 strict 准确率从 flat 的 78% 提高到 85%；正确的父群体名称只再多约 2 个百分点，而来自上一轮自动注释的父群体名称往往不够准确（例如把混合的淋巴群叫成 "T cell"），会把子簇拉向该名称，抵消大部分提升。只有当父群体标签可信且是宽泛的谱系名称（"T cell"、"Myeloid"）时才设置 `include_parent_name = TRUE`，不要用亚型名称。CLI 对应参数为 `--include-parent-name`。
 
-基因先经过过滤（log2FC ≥ 0.25、校正 p ≤ 0.05、在 ≥ 10% 的目标细胞中检测到），再按 `rank_by` 排序：`"avg_log2FC"`（默认）、`"logfc_pval"`、`"p_val_adj"` 或 `"pct_diff"`。可用 `min_log2fc`、`max_p_val_adj`、`min_pct` 调整过滤条件（设为 `None`/`NULL` 即关闭该项）。对于 Seurat 对象，`assay`、`max.cells.per.ident` 等额外参数会传给 `FindMarkers`。
+基因先经过过滤（log2FC ≥ 0.25、校正 p ≤ 0.05、在 ≥ 10% 的目标细胞中检测到），再按 `rank_by` 排序：`"avg_log2FC"`（默认）、`"logfc_pval"`、`"p_val_adj"` 或 `"pct_diff"`。可用 `min_log2fc`、`max_p_val_adj`、`min_pct` 调整过滤条件（设为 `NULL` 即关闭该项）。对于 Seurat 对象，`assay`、`max.cells.per.ident` 等额外参数会传给 `FindMarkers`。
 
 ## 参数
 
@@ -149,7 +149,7 @@ runCASSIA_batch(
 
 | 参数 | 描述 |
 |------|------|
-| `marker` | 子聚类的标记基因（数据框或文件路径） |
+| `marker` | 子聚类的标记基因（数据框或 CSV 文件路径） |
 | `major_cluster_info` | 父簇的描述或上下文（例如，"CD8+ T 细胞"或"与其他细胞类型混合的 cd8 t 细胞"） |
 | `output_name` | 输出 CSV 文件的基本名称 |
 | `model` | 使用的 LLM 模型 |
@@ -163,9 +163,12 @@ runCASSIA_batch(
 | `n_genes` | 50 | 使用的前 N 个标记基因数量 |
 | `tissue` | NULL | 分析的组织类型（例如 "lung"、"brain"） |
 | `species` | NULL | 分析的物种（例如 "human"、"mouse"） |
+| `additional_context` | NULL | 加入提示词的额外上下文 |
 | `use_reference` | FALSE | 检索专家亚型参考并注入到子聚类提示词中 |
 | `reference_model` | NULL | 用于参考选择的模型（默认使用提供商的快速模型） |
+| `reference_provider` | NULL | 用于参考选择的提供商（默认与 `provider` 相同） |
 | `reference_cell_type_hint` | NULL | 参考选择的父级谱系提示（例如 "macrophage"） |
+| `reference_depth` | "detailed" | 读取参考内容的详细程度："detailed" 或 "summary" |
 
 ### 参考辅助子聚类
 
@@ -210,7 +213,7 @@ runCASSIA_subclusters(
     marker = marker_sub,
     major_cluster_info = "cd8 t cell mixed with other celltypes",
     output_name = "subclustering_results2",
-    model = "anthropic/claude-sonnet-5.5",
+    model = "anthropic/claude-sonnet-5.6",
     provider = "openrouter",
     tissue = "lung",
     species = "human"
@@ -229,7 +232,7 @@ runCASSIA_n_subcluster(
     marker = marker_sub,
     major_cluster_info = "cd8 t cell",
     base_output_name = "subclustering_results_n",
-    model = "anthropic/claude-sonnet-5.5",
+    model = "anthropic/claude-sonnet-5.6",
     temperature = 0,
     provider = "openrouter",
     max_workers = 5,
@@ -253,7 +256,7 @@ similarity_scores <- runCASSIA_similarity_score_batch(
     file_pattern = "subclustering_results_n_*.csv",
     output_name = "subclustering_uncertainty",
     max_workers = 6,
-    model = "anthropic/claude-sonnet-5.5",
+    model = "anthropic/claude-sonnet-5.6",
     provider = "openrouter",
     main_weight = 0.5,
     sub_weight = 0.5
@@ -273,7 +276,9 @@ similarity_scores <- runCASSIA_similarity_score_batch(
 | `cd8_subcluster_markers.csv` | 每个子簇的标记基因 |
 | `{output_name}.csv` | 基本 Cassia 分析结果 |
 | `{output_name}.html` | 包含可视化的 HTML 报告 |
-| `{output_name}_uncertainty.csv` | 相似性分数（如果执行了不确定性评估） |
+| `{base_output_name}_{n}.csv` / `.html` | `runCASSIA_n_subcluster()` 每次迭代的结果，汇总见 `iterations_summary.html` |
+| `subclustering_uncertainty.csv` | 相似性评分，文件名取自传给 `runCASSIA_similarity_score_batch()` 的 `output_name`（如果进行了不确定性评估） |
+| `subclustering_uncertainty_report.html` | 相似性评分的 HTML 报告 |
 
 > **自动报告生成**：在 CSV 输出的同时会自动生成 HTML 报告，便于可视化子聚类结果。
 

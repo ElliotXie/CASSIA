@@ -1,0 +1,7 @@
+allowBuilds:
+  esbuild: true
+  sharp: true
+  workerd: true
+minimumReleaseAgeExclude:
+  - '@radix-ui/react-slot@1.5.6'
+  - '@radix-ui/utils@0.0.8'

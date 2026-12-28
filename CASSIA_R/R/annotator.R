@@ -1263,16 +1263,16 @@ getLLMUsageSummary <- function(reset = FALSE) {
 #' Routes all CASSIA API calls through a Cloudflare Worker proxy.
 #' Users still provide their own API keys (BYOK) — only network traffic is relayed.
 #'
-#' Note: CASSIA auto-detects China timezone and enables the proxy automatically.
-#' Use this function to override: set_proxy(NULL) to disable, set_proxy("china") to re-enable.
+#' The proxy is off by default. Turn it on with set_proxy("china") and off again with
+#' set_proxy(NULL).
 #'
 #' @param proxy Character string specifying the proxy preset (e.g., "china"), or NULL to disable.
 #' @return Invisible NULL. Called for side effects.
 #' @export
 #' @examples
 #' \dontrun{
-#' set_proxy(NULL)      # Disable auto-detected proxy
-#' set_proxy("china")   # Re-enable proxy
+#' set_proxy("china")   # Route API calls through the proxy
+#' set_proxy(NULL)      # Back to direct connections
 #' }
 set_proxy <- function(proxy = NULL) {
   .require_python("set_proxy")
@@ -1310,7 +1310,8 @@ set_proxy <- function(proxy = NULL) {
 #' @return Standard annotation output when `mode = "standard"`; a structured
 #'   Fused Boost result with reports and usage/cost metadata when `mode = "fused_boost"`.
 #' @export
-runCASSIA <- function(model = "openai/gpt-6.1-terra", temperature = 0, marker_list, tissue, species, additional_info = NULL, provider = "openrouter", validator_involvement = "v1", use_reference = FALSE, reasoning = NULL, proxy = NULL) {
+runCASSIA <- function(model = "openai/gpt-6.1-terra", temperature = 0, marker_list, tissue, species, additional_info = NULL, provider = "openrouter", validator_involvement = "v1", use_reference = FALSE, reasoning = NULL, proxy = NULL,
+                      mode = "standard", cluster_name = NULL, output_name = NULL, boost_iterations = 5) {
   # Convert marker_list to character vector if it's a data frame
   if (is.data.frame(marker_list)) {
     if (identical(mode, "fused_boost")) {
@@ -1786,7 +1787,7 @@ runCASSIA_similarity_score_batch <- function(marker, file_pattern, output_name,
 #' @param major_cluster_info General information about the dataset (e.g., "Human PBMC")
 #' @param output_name Name of the output HTML file
 #' @param num_iterations Number of iterations for marker analysis (default=5)
-#' @param model Model to use for analysis (default="anthropic/claude-sonnet-5.5")
+#' @param model Model to use for analysis (default="anthropic/claude-sonnet-5.6")
 #' @param provider AI provider to use ('openai', 'anthropic', or 'openrouter')
 #' @param temperature Sampling temperature (0-1)
 #' @param conversation_history_mode Mode for extracting conversation history ("full", "final", or "none") (default: "full")
@@ -1813,7 +1814,7 @@ runCASSIA_annotationboost <- function(full_result_path,
                                      major_cluster_info,
                                      output_name,
                                      num_iterations = 5,
-                                     model = "anthropic/claude-sonnet-5.5",
+                                     model = "anthropic/claude-sonnet-5.6",
                                      provider = "openrouter",
                                      temperature = 0.1,
                                      conversation_history_mode = "full",
@@ -1887,7 +1888,7 @@ runCASSIA_annotationboost <- function(full_result_path,
 #' @param major_cluster_info General information about the dataset (e.g., "Human PBMC")
 #' @param output_name Name of the output HTML file
 #' @param num_iterations Number of iterations for marker analysis (default=5)
-#' @param model Model to use for analysis (default="anthropic/claude-sonnet-5.5")
+#' @param model Model to use for analysis (default="anthropic/claude-sonnet-5.6")
 #' @param provider AI provider to use ('openai', 'anthropic', or 'openrouter')
 #' @param additional_task Additional task to perform during analysis
 #' @param temperature Sampling temperature (0-1)
@@ -1911,7 +1912,7 @@ runCASSIA_annotationboost_additional_task <- function(full_result_path,
                                                      major_cluster_info,
                                                      output_name,
                                                      num_iterations = 5,
-                                                     model = "anthropic/claude-sonnet-5.5",
+                                                     model = "anthropic/claude-sonnet-5.6",
                                                      provider = "openrouter",
                                                      additional_task = "check if this is a cancer cluster",
                                                      temperature = 0.1,
@@ -1985,7 +1986,7 @@ runCASSIA_annotationboost_additional_task <- function(full_result_path,
 runCASSIA_score_batch <- function(input_file,
                                     output_file = NULL,
                                     max_workers = 4,
-                                    model = "anthropic/claude-sonnet-5.5",
+                                    model = "anthropic/claude-sonnet-5.6",
                                     temperature = 0,
                                     provider = "openrouter",
                                     max_retries = 1) {
@@ -2169,7 +2170,8 @@ runCASSIA_pipeline <- function(
       validator_involvement = validator_involvement,
       output_dir = output_dir,
       validate_api_keys_before_start = validate_api_keys_before_start,
-      n_genes = as.integer(n_genes)
+      n_genes = as.integer(n_genes),
+      search_strategy = search_strategy
     )
     
     invisible(NULL)
@@ -2239,9 +2241,8 @@ compareCelltypes <- function(tissue, celltypes, marker, species = "human", model
 #' @param species Character string specifying the species (default: "human")
 #' @param model_preset Character string specifying preset model configuration. Options:
 #'   \itemize{
-#'     \item "symphony": High-performance ensemble (Claude, GPT-4, Gemini Pro)
-#'     \item "quartet": Balanced 4-model ensemble
-#'     \item "budget": Cost-effective models
+#'     \item "budget": Cost-effective models (default)
+#'     \item "premium": High-performance ensemble (Gemini 4 Carbon, Claude Opus 5.6, GPT-6.3 Astra, Grok 4.7)
 #'     \item "custom": Use custom_models list
 #'   }
 #' @param custom_models Character vector of custom models to use (when model_preset="custom")
@@ -2285,7 +2286,7 @@ compareCelltypes <- function(tissue, celltypes, marker, species = "human", model
 #'   celltypes = c("Neuron", "Astrocyte", "Microglia", "Oligodendrocyte"),
 #'   marker_set = c("RBFOX3", "GFAP", "IBA1", "OLIG2", "MAP2", "S100B", "CD11B", "MBP"),
 #'   species = "mouse",
-#'   model_preset = "quartet",  # Use 4 models instead of 3
+#'   model_preset = "premium",  # Use the high-performance ensemble
 #'   enable_discussion = TRUE,  # Enable automatic discussion rounds
 #'   max_discussion_rounds = 3,  # Allow up to 3 discussion rounds
 #'   consensus_threshold = 0.75,  # 75% of models must agree
@@ -2296,7 +2297,7 @@ compareCelltypes <- function(tissue, celltypes, marker, species = "human", model
 #'
 #' @export
 symphonyCompare <- function(tissue, celltypes, marker_set, species = "human", 
-                          model_preset = "symphony", custom_models = NULL,
+                          model_preset = "budget", custom_models = NULL,
                           output_dir = NULL, output_basename = NULL,
                           enable_discussion = TRUE, max_discussion_rounds = 2L,
                           consensus_threshold = 0.8, generate_report = TRUE,
@@ -2441,7 +2442,7 @@ compute_subcluster_marker_sets <- function(data,
 #' @param marker Marker data (data frame or file path)
 #' @param major_cluster_info Description of the major cluster type
 #' @param output_name Base name for the output file (will add .csv if not present)
-#' @param model Model name for the selected provider (default: "anthropic/claude-sonnet-5.5")
+#' @param model Model name for the selected provider (default: "anthropic/claude-sonnet-5.6")
 #' @param temperature Temperature parameter for API calls (default: 0)
 #' @param provider AI provider to use (default: "anthropic")
 #' @param n_genes Number of top genes to use (default: 50)
@@ -2459,7 +2460,7 @@ compute_subcluster_marker_sets <- function(data,
 #' @return None. This function processes subclusters and saves results to a CSV file.
 #' @export
 runCASSIA_subclusters <- function(marker, major_cluster_info, output_name,
-                               model = "anthropic/claude-sonnet-5.5", temperature = 0,
+                               model = "anthropic/claude-sonnet-5.6", temperature = 0,
                                provider = "openrouter", n_genes = 50L,
                                tissue = NULL, species = NULL,
                                additional_context = NULL,
@@ -2497,7 +2498,7 @@ runCASSIA_subclusters <- function(marker, major_cluster_info, output_name,
 #' @param marker Marker data (data frame or file path)
 #' @param major_cluster_info Description of the major cluster type
 #' @param base_output_name Base name for output CSV files
-#' @param model Model name for the selected provider (default: "anthropic/claude-sonnet-5.5")
+#' @param model Model name for the selected provider (default: "anthropic/claude-sonnet-5.6")
 #' @param temperature Temperature parameter for API calls (default: 0)
 #' @param provider AI provider to use (default: "anthropic")
 #' @param max_workers Maximum number of workers for parallel processing (default: 5)
@@ -2516,7 +2517,7 @@ runCASSIA_subclusters <- function(marker, major_cluster_info, output_name,
 #' @return None. This function runs the analysis multiple times and saves results to CSV files.
 #' @export
 runCASSIA_n_subcluster <- function(n, marker, major_cluster_info, base_output_name,
-                                               model = "anthropic/claude-sonnet-5.5", temperature = 0.3,
+                                               model = "anthropic/claude-sonnet-5.6", temperature = 0.3,
                                                provider = "openrouter", max_workers = 5, n_genes = 50L,
                                                tissue = NULL, species = NULL,
                                                additional_context = NULL,
@@ -2730,7 +2731,7 @@ calculate_evaluation_metrics <- function(eval_df, score_col = "score") {
 merge_annotations <- function(csv_path,
                              output_path = NULL,
                              provider = "openrouter",
-                             model = "google/gemini-3.8-flash",
+                             model = "google/gemini-helium",
                              temperature = 0,
                              api_key = NULL,
                              additional_context = NULL,
@@ -2788,7 +2789,7 @@ merge_annotations <- function(csv_path,
 merge_annotations_all <- function(csv_path,
                                   output_path = NULL,
                                   provider = "openrouter",
-                                  model = "google/gemini-3.8-flash",
+                                  model = "google/gemini-helium",
                                   temperature = 0,
                                   api_key = NULL,
                                   additional_context = NULL,

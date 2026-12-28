@@ -70,8 +70,8 @@ CASSIA.runCASSIA_pipeline(
     marker=unprocessed_markers,
     max_workers=4,
     overall_provider="openrouter",
-    annotation_model="anthropic/claude-sonnet-5.5",
-    score_model="anthropic/claude-sonnet-5.5",
+    annotation_model="anthropic/claude-sonnet-5.6",
+    score_model="anthropic/claude-sonnet-5.6",
     score_threshold=75
 )
 ```
@@ -87,7 +87,7 @@ can call local agent CLIs such as Claude Code (`claude-cli`), Codex CLI
 
 `dsh-cli` runs `dsh --profile headless --approval-policy never` with the prompt
 on stdin. DSH picks its model from the profile config
-(`@deepseek-ai/dsh-agent-default-model`, e.g. `deepseek-v4-pro`) and reads
+(`@deepseek-ai/dsh-agent-default-model`, e.g. `deepseek-flash`) and reads
 `DEEPSEEK_API_KEY`, so do not pass `--model` with this backend.
 
 ```bash
@@ -220,18 +220,18 @@ You can choose any model for annotation and scoring. CASSIA also supports custom
 
 | Provider | Model | Notes |
 |----------|-------|-------|
-| OpenRouter | `anthropic/claude-sonnet-5.5` | Balanced default (Recommended) |
+| OpenRouter | `anthropic/claude-sonnet-5.6` | Balanced default (Recommended) |
 | OpenRouter | `openai/gpt-6.3-astra` | Current OpenAI flagship |
 | OpenRouter | `google/gemini-4-carbon` | Google's frontier Gemini 4 model |
 | OpenRouter | `google/gemini-4-neon` | Fast, mid-priced Gemini 4 option |
-| OpenRouter | `google/gemini-4-hydrogen` | High-efficiency Gemini 4 option |
-| OpenRouter | `google/gemini-3.8-flash` | Fast, low-cost option |
-| OpenRouter | `deepseek/deepseek-v4.1-flash-1017` | Very low-cost option |
+| OpenRouter | `google/gemini-helium` | Newest fast, high-efficiency Gemini |
+| OpenRouter | `anthropic/claude-haiku-5.5` | Fast, low-cost option |
+| OpenRouter | `deepseek/deepseek-v4.1-flash-1214` | Very low-cost option |
 | OpenAI | `gpt-6.1-terra` | Balanced default |
 | OpenAI | `gpt-6.3-astra` | Current flagship; availability may vary |
-| Anthropic | `claude-sonnet-5-5` | Balanced default |
-| Anthropic | `claude-opus-5-5` | Current flagship |
-| DeepSeek | `deepseek-v4-flash` | Very affordable direct-provider option |
+| Anthropic | `claude-sonnet-5-6` | Balanced default |
+| Anthropic | `claude-opus-5-6` | Current flagship |
+| DeepSeek | `deepseek-flash` | Very affordable direct-provider option |
 | Local | Any Ollama model | Zero cost, full privacy |
 
 ## Documentation

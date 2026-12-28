@@ -22,11 +22,12 @@ from CASSIA import runCASSIA_n_times_similarity_score
 result = runCASSIA_n_times_similarity_score(
     tissue="large intestine",
     species="human",
+    additional_info=None,  # 必填；没有额外上下文时传 None
+    temperature=0.3,
     marker_list=["CD38", "CD138", "JCHAIN", "MZB1", "SDC1"],
     model="openai/gpt-6.1-terra",
     provider="openrouter",
-    n=5,
-    reasoning="medium"
+    n=5
 )
 
 print(f"主要细胞类型: {result['general_celltype_llm']}")
@@ -46,8 +47,7 @@ CASSIA.runCASSIA_batch_n_times(
     model="openai/gpt-6.1-terra",
     provider="openrouter",
     tissue="large intestine",
-    species="human",
-    reasoning="medium"
+    species="human"
 )
 
 # 步骤 2：计算相似性评分
@@ -56,8 +56,7 @@ CASSIA.runCASSIA_similarity_score_batch(
     file_pattern="my_annotation_*_summary.csv",
     output_name="similarity_results",
     model="openai/gpt-6.1-terra",
-    provider="openrouter",
-    reasoning="medium"
+    provider="openrouter"
 )
 ```
 
@@ -82,16 +81,16 @@ CASSIA.runCASSIA_similarity_score_batch(
 | `marker_list` | 是 | - | 标记基因列表 |
 | `model` | 是 | - | 要使用的 LLM 模型 |
 | `provider` | 是 | - | API 提供商（"openrouter"、"openai"、"anthropic"） |
-| `n` | 否 | 5 | 分析迭代次数 |
-| `temperature` | 否 | 0.3 | LLM 温度（较低 = 更一致） |
-| `max_workers` | 否 | 3 | 并行处理工作者数 |
+| `n` | 否 | 3 | 分析迭代次数 |
+| `temperature` | 是 | - | LLM 温度（较低 = 更一致）。建议：0.3 |
+| `max_workers` | 否 | 10 | 并行处理工作者数 |
 | `main_weight` | 否 | 0.5 | 相似性中主要细胞类型的权重 (0-1) |
 | `sub_weight` | 否 | 0.5 | 相似性中亚型的权重 (0-1) |
 | `validator_involvement` | 否 | "v1" | 验证器模式（"v0" 严格，"v1" 中等） |
-| `additional_info` | 否 | None | 额外上下文字符串 |
+| `additional_info` | 是 | - | 额外上下文字符串，或 `None` |
+| `use_reference` | 否 | False | 检索专家标记参考并加入提示词 |
 | `generate_report` | 否 | True | 生成 HTML 报告 |
 | `report_output_path` | 否 | "uq_report.html" | HTML 报告路径 |
-| `reasoning` | 否 | None | 推理深度级别（"low"、"medium"、"high"）- 仅适用于 GPT-5 模型 |
 
 ### 批量迭代 (`runCASSIA_batch_n_times`)
 
@@ -104,9 +103,10 @@ CASSIA.runCASSIA_similarity_score_batch(
 | `provider` | 是 | - | API 提供商 |
 | `tissue` | 是 | - | 组织类型 |
 | `species` | 是 | - | 物种 |
-| `max_workers` | 否 | 4 | 总体并行处理限制 |
-| `batch_max_workers` | 否 | 2 | 每次迭代的工作者数 |
-| `reasoning` | 否 | None | 推理深度级别（"low"、"medium"、"high"）- 仅适用于 GPT-5 模型 |
+| `max_workers` | 否 | 10 | 每次迭代中并行注释的聚类数 |
+| `batch_max_workers` | 否 | 5 | 同时运行的迭代数（max_workers * batch_max_workers 应与核心数匹配） |
+| `temperature` | 否 | 0 | LLM 温度（越高，迭代之间的差异越大） |
+| `additional_info` | 否 | None | 额外上下文字符串 |
 
 ### 相似性评分 (`runCASSIA_similarity_score_batch`)
 
@@ -117,12 +117,11 @@ CASSIA.runCASSIA_similarity_score_batch(
 | `output_name` | 是 | - | 结果的基本名称 |
 | `model` | 是 | - | 用于评分的 LLM 模型 |
 | `provider` | 是 | - | API 提供商 |
-| `max_workers` | 否 | 4 | 并行工作者数 |
+| `max_workers` | 否 | 10 | 并行工作者数 |
 | `main_weight` | 否 | 0.5 | 主要细胞类型匹配的重要性 (0-1) |
 | `sub_weight` | 否 | 0.5 | 亚型匹配的重要性 (0-1) |
 | `generate_report` | 否 | True | 生成 HTML 报告 |
-| `report_output_path` | 否 | "uq_batch_report.html" | HTML 报告路径 |
-| `reasoning` | 否 | None | 推理深度级别（"low"、"medium"、"high"）- 仅适用于 GPT-5 模型 |
+| `report_output_path` | 否 | "{output_name}_report.html" | HTML 报告路径 |
 
 ## 输出
 
@@ -131,8 +130,8 @@ CASSIA.runCASSIA_similarity_score_batch(
 | 文件 | 描述 |
 |------|------|
 | `{output_name}_{n}_summary.csv` | 每次迭代的结果 |
-| `{output_name}_similarity.csv` | 跨迭代的相似性评分 |
-| `uq_report.html` / `uq_batch_report.html` | HTML 可视化报告 |
+| `{output_name}.csv` | 跨迭代的相似性评分 |
+| `uq_report.html` / `{output_name}_report.html` | HTML 可视化报告（单聚类 / 批量） |
 
 ### 返回值（单聚类）
 

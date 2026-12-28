@@ -1,0 +1,49 @@
+---
+import { CheckCircle, FileSearch, Microscope } from 'lucide-react'
+import LanguageMenu from '@/components/LanguageMenu.astro'
+import Mark from '@/components/Mark.astro'
+import { buttonVariants } from '@/components/ui/button'
+import Base from '@/layouts/Base.astro'
+import { getMessages, localeParams, type Locale } from '@/lib/i18n'
+
+export const getStaticPaths = localeParams
+
+const locale = Astro.params.locale as Locale
+const t = getMessages(locale).home
+const alternates = { en: '/en', zh: '/zh' }
+const linkClass = buttonVariants({ variant: 'outline', size: 'lg', className: 'h-12 px-8' })
+const features = [
+  { icon: Microscope, title: t.interpretable, text: t.interpretableDesc },
+  { icon: FileSearch, title: t.referenceFree, text: t.referenceFreeDesc },
+  { icon: CheckCircle, title: t.accurate, text: t.accurateDesc },
+]
+---
+<Base {locale} {alternates}>
+  <div class="flex items-center justify-end gap-3 py-4">
+    <span class="text-sm text-muted-foreground">{t.language}</span>
+    <LanguageMenu {locale} {alternates} />
+  </div>
+  <div class="flex flex-col items-center justify-center px-4 py-16 text-center md:py-28">
+    <Mark size={150} class="mb-6 mt-4" />
+    <h1 class="text-4xl font-medium sm:text-5xl md:text-6xl lg:text-7xl">{t.title}</h1>
+    <p class="mt-4 max-w-2xl text-xl text-muted-foreground">{t.subtitle}</p>
+    <div class="mt-8 flex flex-wrap justify-center gap-4">
+      <a class={buttonVariants({ size: 'lg', className: 'h-12 px-8' })} href={`/${locale}/docs/r/introduction`}>{t.getStarted}</a>
+      <a class={linkClass} href="https://github.com/ElliotXie/CASSIA" target="_blank" rel="noopener noreferrer">{t.viewOnGithub}</a>
+      <a class={linkClass} href="https://doi.org/10.1038/s41467-025-67084-x" target="_blank" rel="noopener noreferrer">{t.readThePaper}</a>
+    </div>
+  </div>
+  <div class="mx-auto max-w-6xl py-12 md:py-24">
+    <div class="grid gap-8 md:grid-cols-3">
+      {features.map((feature) => (
+        <div class="rounded-lg border bg-card p-6 shadow-xs transition-all hover:shadow-md">
+          <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
+            <feature.icon className="h-5 w-5" />
+          </div>
+          <h3 class="text-lg font-semibold">{feature.title}</h3>
+          <p class="mt-2 text-muted-foreground">{feature.text}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</Base>

@@ -17,7 +17,7 @@ setLLMApiKey("your_openrouter_api_key", provider = "openrouter", persist = TRUE)
 
 ## 2. Working with Marker Files
 
-CASSIA works with marker gene data from differential expression analysis. It accepts Seurat `FindAllMarkers` output, Scanpy `rank_genes_groups` output, or a simplified format. For detailed format specifications, see the [**Batch Processing**](/docs/r/batch-processing#marker-data-format) documentation.
+CASSIA works with marker gene data from differential expression analysis. It accepts Seurat `FindAllMarkers` output, Scanpy `rank_genes_groups` output, or a simplified format. For detailed format specifications, see the [**Batch Processing**](/docs/r/batch-processing#marker-data-formats) documentation.
 
 ### 2.1 Sample Data
 
@@ -47,7 +47,7 @@ For a quick, comprehensive analysis that performs all steps at once:
 
 ```r
 # Run the complete CASSIA pipeline in fast mode
-fast_results <- runCASSIA_pipeline(
+runCASSIA_pipeline(
     output_file_name = "CASSIA_Results",
     tissue = "large intestine",
     species = "human",
@@ -65,12 +65,12 @@ For faster annotation without quality scoring, merging, and annotation boost. Th
 output_name="CASSIA_analysis"
 
 # Run batch analysis with OpenRouter
-batch_results <- runCASSIA_batch(
+runCASSIA_batch(
     marker = markers_unprocessed,
     output_name = output_name,
     tissue = "large intestine",
     species = "human",
-    model = "anthropic/claude-sonnet-5.5",
+    model = "anthropic/claude-sonnet-5.6",
     provider = "openrouter"
 )
 ```

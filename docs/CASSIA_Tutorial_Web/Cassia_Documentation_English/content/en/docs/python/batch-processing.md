@@ -14,7 +14,7 @@ Batch processing allows you to annotate all clusters in your single-cell dataset
 CASSIA.runCASSIA_batch(
     marker = markers,
     output_name = "my_annotation",
-    model = "anthropic/claude-sonnet-5.5",
+    model = "anthropic/claude-sonnet-5.6",
     tissue = "brain",
     species = "human",
     provider = "openrouter"
@@ -106,12 +106,12 @@ print(markers.head())
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
-| `max_workers` | 4 | Number of parallel workers. Recommend ~75% of CPU cores. |
+| `max_workers` | 10 | Number of parallel workers. Recommend ~75% of CPU cores. |
 | `n_genes` | 50 | Top marker genes per cluster |
 | `additional_info` | `None` | Extra experimental context (see below) |
 | `temperature` | 0 | Output randomness (0=deterministic, 1=creative). Keep at 0 for reproducible results. |
 | `validator_involvement` | `"v1"` | Validation intensity: `"v1"` (moderate) or `"v0"` (high, slower) |
-| `reasoning` | `None` | Reasoning depth for GPT-5 series via OpenRouter only: `"low"`, `"medium"`, `"high"` |
+| `reasoning` | `None` | Reasoning depth for models that support it, such as the GPT-6 series: `"low"`, `"medium"`, `"high"` |
 | `ranking_method` | `"avg_log2FC"` | Gene ranking: `"avg_log2FC"`, `"p_val_adj"`, `"pct_diff"`, `"Score"`, `"logfc_pval"`, `"rank_product"`, `"specificity"`, `"auc"` (see below) |
 | `ascending` | `None` | Sort direction (uses method default) |
 | `marker_filters` | `None` | Filters applied before ranking (see below) |
@@ -120,12 +120,17 @@ print(markers.head())
 | `celltype_column` | `None` | Column name for cluster IDs |
 | `gene_column_name` | `None` | Column name for gene symbols |
 | `max_retries` | 1 | Max retries for failed API calls |
+| `validate_api_key_before_start` | `True` | Test the API key with one small call before starting (skipped for custom base URLs) |
+| `auto_convert_ids` | `True` | Convert Ensembl/Entrez gene IDs to gene symbols |
+| `use_reference` | `False` | Retrieve expert marker references for each cluster and add them to the prompt (one extra LLM call per cluster) |
+| `reference_model` | `None` | Model used for reference selection (defaults to the provider's fast model) |
+| `reference_cell_type_hint` | `None` | Parent lineage hint for reference selection (e.g., `"macrophage"`) |
 
 ### Parameter Details
 
 **Model Selection**
-- Default is `anthropic/claude-sonnet-5.5` for best performance
-- Use `google/gemini-3.8-flash` for faster, preliminary analysis
+- Default on OpenRouter is `openai/gpt-6.1-terra`; `anthropic/claude-sonnet-5.6` is a high-performance alternative
+- Use `google/gemini-helium` for faster, preliminary analysis
 - For detailed model recommendations, see [How to Select Models and Providers](setting-up-cassia.md#how-to-select-models-and-providers)
 
 **Marker Gene Selection**

@@ -1554,7 +1554,7 @@ def test_direct_deepseek_uses_standard_key_and_native_thinking(monkeypatch):
             captured["request"] = kwargs
             return SimpleNamespace(
                 id="test-response",
-                model="deepseek-v4-flash",
+                model="deepseek-flash",
                 usage=None,
                 choices=[SimpleNamespace(message=SimpleNamespace(content="OK"))],
             )
@@ -1574,7 +1574,7 @@ def test_direct_deepseek_uses_standard_key_and_native_thinking(monkeypatch):
     result = llm_utils.call_llm(
         prompt="Reply: OK",
         provider="https://api.deepseek.com",
-        model="deepseek-v4-flash",
+        model="deepseek-flash",
         temperature=0,
         max_tokens=32,
         reasoning={"effort": "low"},

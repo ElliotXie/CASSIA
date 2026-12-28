@@ -14,11 +14,11 @@ title: 扩展分析
 output_name="intestine_detailed"
 
 # 运行多次迭代
-iteration_results = CASSIA.runCASSIA_batch_n_times(
+CASSIA.runCASSIA_batch_n_times(
     n=2,
     marker=unprocessed_markers,
     output_name=output_name + "_Uncertainty",
-    model="anthropic/claude-sonnet-5.5",
+    model="anthropic/claude-sonnet-5.6",
     provider="openrouter",
     tissue="large intestine",
     species="human",
@@ -28,7 +28,7 @@ iteration_results = CASSIA.runCASSIA_batch_n_times(
 
 
 # 计算相似性评分
-similarity_scores = CASSIA.runCASSIA_similarity_score_batch(
+CASSIA.runCASSIA_similarity_score_batch(
     marker=unprocessed_markers,
     file_pattern=output_name + "_Uncertainty_*_summary.csv",
     output_name="intestine_uncertainty",
@@ -52,10 +52,10 @@ CASSIA.runCASSIA_annotationboost(
     full_result_path = output_name + "_summary.csv",
     marker = unprocessed_markers,
     output_name = "monocyte_annotationboost",
-    cluster_name = "monocyte",
+    cluster_name = "monocyte (inaccurate annotation)",
     major_cluster_info = "Human Large Intestine",
     num_iterations = 5,
-    model = "anthropic/claude-sonnet-5.5",
+    model = "anthropic/claude-sonnet-5.6",
     provider = "openrouter",
     conversations_json_path = output_name + "_conversations.json"  # 提供注释上下文
 )
@@ -117,7 +117,7 @@ print(f"Consensus: {results['consensus']} (confidence: {results['confidence']:.1
 CASSIA.runCASSIA_subclusters(marker = subcluster_results,
     major_cluster_info = "cd8 t cell",
     output_name = "subclustering_results",
-    model = "anthropic/claude-sonnet-5.5",
+    model = "anthropic/claude-sonnet-5.6",
     provider = "openrouter",
     tissue = "lung",
     species = "human")
@@ -131,7 +131,7 @@ CASSIA.runCASSIA_n_subcluster(
     marker=subcluster_results,
     major_cluster_info="cd8 t cell",
     base_output_name="subclustering_results_n",
-    model="anthropic/claude-sonnet-5.5",
+    model="anthropic/claude-sonnet-5.6",
     temperature=0,
     provider="openrouter",
     max_workers=5,

@@ -14,9 +14,12 @@ package-lock.json
 # testing
 /coverage
 
-# next.js
-/.next/
-/out/
+# astro / cloudflare
+/dist/
+/.astro/
+/.wrangler/
+/.cloudflare/
+.dev.vars*
 
 # production
 /build
@@ -36,7 +39,9 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
-next-env.d.ts
 
-# API keys (never commit)
+# API keys & local secrets (never commit)
+.env
+.env.local
+.env*.local
 add_free_api_keys.sql

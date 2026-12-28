@@ -162,19 +162,22 @@ def extract_score_and_reasoning(text):
 
         # Extract score - try multiple patterns
         score_patterns = [
-            r'<score>(\d+)</score>',  # Original format
-            r'Score:\s*(\d+)',        # "Score: 85"
-            r'score:\s*(\d+)',        # "score: 85"
-            r'(\d+)/100',             # "85/100"
-            r'(\d+)\s*out\s*of\s*100', # "85 out of 100"
-            r'rating.*?(\d+)',        # "rating of 85"
-            r'(\d+)%'                 # "85%"
+            r'<score>\s*(\d+)\s*</score>',  # Original format (allows surrounding whitespace/newlines)
+            r'Score:\s*(\d+)',              # "Score: 85"
+            r'score:\s*(\d+)',              # "score: 85"
+            r'(\d+)/100',                   # "85/100"
+            r'(\d+)\s*out\s*of\s*100',      # "85 out of 100"
+            r'rating.*?(\d+)',              # "rating of 85"
+            r'(\d+)%'                       # "85%"
         ]
 
         for pattern in score_patterns:
-            score_match = re.search(pattern, text, re.IGNORECASE)
-            if score_match:
-                score = int(score_match.group(1))
+            for score_match in re.finditer(pattern, text, re.IGNORECASE):
+                candidate = int(score_match.group(1))
+                if 0 <= candidate <= 100:
+                    score = candidate
+                    break
+            if score is not None:
                 break
 
         # Extract reasoning - try multiple patterns
@@ -203,7 +206,7 @@ def extract_score_and_reasoning(text):
         return None, None
 
 
-def score_single_analysis(major_cluster_info, marker, annotation_history, model="anthropic/claude-sonnet-5.5", provider="openrouter", reasoning=None):
+def score_single_analysis(major_cluster_info, marker, annotation_history, model="anthropic/claude-sonnet-5.6", provider="openrouter", temperature=0.0, reasoning=None):
     """
     Score a single cell type annotation analysis.
 
@@ -211,8 +214,9 @@ def score_single_analysis(major_cluster_info, marker, annotation_history, model=
         major_cluster_info (str): Information about species and tissue
         marker (str): Comma-separated list of marker genes
         annotation_history (str): History of annotation conversation
-        model (str): Model to use (e.g., "gpt-6.1-terra" for OpenAI or "claude-sonnet-5-5" for Anthropic)
+        model (str): Model to use (e.g., "gpt-6.1-terra" for OpenAI or "claude-sonnet-5-6" for Anthropic)
         provider (str): AI provider to use ('openai', 'anthropic', or 'openrouter')
+        temperature (float): Sampling temperature for scoring (default: 0.0)
         reasoning (str, optional): Reasoning effort level ("low", "medium", "high").
             Controls how much the model "thinks" before responding.
 
@@ -231,6 +235,7 @@ def score_single_analysis(major_cluster_info, marker, annotation_history, model=
         prompt=prompt,
         provider=provider,
         model=model,
+        temperature=temperature,
         max_tokens=4096,  # Maximum tokens allowed for most models
         reasoning=reasoning_param
     )
@@ -255,7 +260,7 @@ def _get_task_name(row):
     return f"Row {row.name + 1}"
 
 
-def process_single_row(row_data, model="anthropic/claude-sonnet-5.5", provider="openrouter", conversations_data=None, reasoning=None):
+def process_single_row(row_data, model="anthropic/claude-sonnet-5.6", provider="openrouter", conversations_data=None, temperature=0.0, reasoning=None):
     """
     Process a single row of data for scoring.
 
@@ -297,6 +302,7 @@ def process_single_row(row_data, model="anthropic/claude-sonnet-5.5", provider="
                 annotation_history,
                 model=model,
                 provider=provider,
+                temperature=temperature,
                 reasoning=reasoning
             )
 
@@ -470,7 +476,7 @@ def runCASSIA_score_batch(input_file, output_file=None, max_workers=4, model=Non
 
             for attempt in range(max_retries + 1):
                 try:
-                    result = process_single_row(row_data, model=model, provider=provider, conversations_data=conversations_data, reasoning=reasoning)
+                    result = process_single_row(row_data, model=model, provider=provider, conversations_data=conversations_data, temperature=temperature, reasoning=reasoning)
                     tracker.complete_task(task_name)
                     return result
                 except Exception as exc:
@@ -555,7 +561,7 @@ def runCASSIA_score_batch(input_file, output_file=None, max_workers=4, model=Non
         raise
 
 
-def score_annotation_batch(results_file_path, output_file_path=None, max_workers=4, model="anthropic/claude-sonnet-5.5", provider="openrouter"):
+def score_annotation_batch(results_file_path, output_file_path=None, max_workers=4, model="anthropic/claude-sonnet-5.6", provider="openrouter"):
     """
     Process and score all rows in a results CSV file in parallel.
 

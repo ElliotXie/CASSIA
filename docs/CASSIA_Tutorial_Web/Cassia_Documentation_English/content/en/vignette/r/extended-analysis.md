@@ -21,6 +21,9 @@ Assuming 80 percent of accuracy, by repeating the annotation 5 times, the accura
 
 ```r
 
+# Load the example markers
+markers_unprocessed <- loadExampleMarkers(processed = FALSE)
+
 # Run multiple iterations
 runCASSIA_batch_n_times(
     n = 5,
@@ -28,7 +31,7 @@ runCASSIA_batch_n_times(
     output_name = "CASSIA_Uncertainty",
     tissue = "large intestine",
     species = "human",
-    model = "anthropic/claude-sonnet-5.5",
+    model = "anthropic/claude-sonnet-5.6",
     provider = "openrouter",
     max_workers = 6, # How many workers to use for each batch
     batch_max_workers = 1  # How many batches to run in parallel
@@ -39,15 +42,15 @@ runCASSIA_batch_n_times(
 # Calculate similarity scores
 runCASSIA_similarity_score_batch(
     marker = markers_unprocessed,
-    file_pattern = paste0(output_name, "_Uncertainty_*_summary.csv"), # The file pattern of the uncertainty results
+    file_pattern = "CASSIA_Uncertainty_*_summary.csv", # The file pattern of the uncertainty results
     output_name = "cs_results",
     max_workers = 6,
-    model = "anthropic/claude-sonnet-5.5",
+    model = "anthropic/claude-sonnet-5.6",
     provider = "openrouter"
 )
 ```
 
-The results contain the consensus cell type annotation and the consensus similarity score for each cluster. Clusters with similarity scores lower than 75 should be flagged for further examination, as they indicate potential annotation uncertainty or heterogeneous populations.
+The results contain the consensus cell type annotation and the consensus similarity score for each cluster. Clusters with similarity scores lower than 0.75 should be flagged for further examination, as they indicate potential annotation uncertainty or heterogeneous populations.
 
 The consensus similarity score provides a quantitative measure of annotation stability across multiple iterations. Higher scores indicate greater confidence in the annotation.
 
@@ -68,15 +71,18 @@ The monocyte cluster is sometimes annotated as mixed population of immune cell a
 Here we use annotation boost agent to test these hypotheses in more detail.
 
 ```r
+# Base name of the batch annotation from the Basic Annotation vignette
+output_name <- "CASSIA_analysis"
+
 # Run validation plus for the high mitochondrial content cluster
 runCASSIA_annotationboost(
     full_result_path = paste0(output_name, "_summary.csv"),
     marker = markers_unprocessed,
     output_name = "monocyte_annotationboost2",
-    cluster_name = "monocyte",
+    cluster_name = "monocyte (inaccurate annotation)",
     major_cluster_info = "Human Large Intestine",
     num_iterations = 5,
-    model = "anthropic/claude-sonnet-5.5",
+    model = "anthropic/claude-sonnet-5.6",
     provider = "openrouter",
     conversations_json_path = paste0(output_name, "_conversations.json")  # Provides annotation context
 )
@@ -88,7 +94,7 @@ A detailed report will be generated. The report provides in-depth analysis of th
 # 3. Symphony Compare (Advanced)
 
 
-This advanced module is a more powerful version of the `compareCelltypes` function. It acts as a virtual panel of expert biologists, orchestrating multiple AI models (e.g., Claude, GPT-4, Gemini) to compare cell types in parallel. If the models disagree on the best matching cell type, it automatically triggers discussion rounds where they debate the evidence to reach a consensus.
+This advanced module is a more powerful version of the `compareCelltypes` function. It acts as a virtual panel of expert biologists, orchestrating multiple AI models (e.g., Claude, GPT, Gemini) to compare cell types in parallel. If the models disagree on the best matching cell type, it automatically triggers discussion rounds where they debate the evidence to reach a consensus.
 
 This is particularly useful when you have ambiguous clusters or when different models give conflicting annotations.
 
@@ -103,7 +109,7 @@ results <- symphonyCompare(
   celltypes = c("Plasma Cells", "IgA-secreting Plasma Cells", "IgG-secreting Plasma Cells"),
   marker_set = marker,
   species = "human",
-  model_preset = "premium", # Uses Claude, GPT-4, Gemini, Grok
+  model_preset = "premium", # Uses Gemini, Claude, GPT, Grok
   enable_discussion = TRUE,  # Models will discuss if they disagree
   max_discussion_rounds = 2
 )
@@ -147,7 +153,7 @@ runCASSIA_subclusters(
     marker = marker_sub,
     major_cluster_info = "cd8 t cell",
     output_name = "subclustering_results",
-    model = "anthropic/claude-sonnet-5.5",
+    model = "anthropic/claude-sonnet-5.6",
     provider = "openrouter",
     tissue = "lung",
     species = "human"
@@ -162,7 +168,7 @@ runCASSIA_subclusters(
     marker = marker_sub,
     major_cluster_info = "cd8 t cell mixed with other celltypes",
     output_name = "subclustering_results2",
-    model = "anthropic/claude-sonnet-5.5",
+    model = "anthropic/claude-sonnet-5.6",
     provider = "openrouter",
     tissue = "lung",
     species = "human"
@@ -184,7 +190,7 @@ runCASSIA_n_subcluster(
     marker = marker_sub,
     major_cluster_info = "cd8 t cell",
     base_output_name = "subclustering_results_n",
-    model = "anthropic/claude-sonnet-5.5",
+    model = "anthropic/claude-sonnet-5.6",
     temperature = 0,
     provider = "openrouter",
     max_workers = 5,
@@ -195,7 +201,7 @@ runCASSIA_n_subcluster(
 
 
 # Calculate similarity scores
-similarity_scores <- runCASSIA_similarity_score_batch(
+runCASSIA_similarity_score_batch(
     marker = marker_sub,
     file_pattern = "subclustering_results_n_*.csv",
     output_name = "subclustering_uncertainty",

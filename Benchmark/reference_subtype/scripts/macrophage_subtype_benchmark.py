@@ -153,9 +153,13 @@ def load_cases(cases_csv: Optional[str] = None) -> List[Dict[str, Any]]:
     return cases
 
 
+def _anonymous_cluster_id(index: int) -> str:
+    return f"cluster_{index + 1:02d}"
+
+
 def marker_dataframe(cases: List[Dict[str, Any]]) -> pd.DataFrame:
     return pd.DataFrame({
-        "cluster": [case["id"] for case in cases],
+        "cluster": [_anonymous_cluster_id(i) for i in range(len(cases))],
         "markers": [case["markers"] for case in cases],
     })
 
@@ -231,15 +235,19 @@ def run_cassia_mode(
     )
     usage = get_llm_usage_summary(reset=True)
     result = pd.read_csv(f"{output_base}.csv")
+    anon_to_case = {_anonymous_cluster_id(i): case["id"] for i, case in enumerate(cases)}
+    if "Result ID" in result.columns:
+        result["Result ID"] = result["Result ID"].map(lambda x: anon_to_case.get(str(x), str(x)))
+        result.to_csv(f"{output_base}.csv", index=False)
     return result, usage
 
 
 def direct_kimi_prompt(cases: List[Dict[str, Any]]) -> str:
     clusters = "\n".join(
-        f"- Cluster {case['id']}: {case['markers']}"
-        for case in cases
+        f"- Cluster {_anonymous_cluster_id(i)}: {case['markers']}"
+        for i, case in enumerate(cases)
     )
-    first_case_id = cases[0]["id"] if cases else "cluster_1"
+    first_case_id = _anonymous_cluster_id(0) if cases else "cluster_01"
     return f"""You are a single-cell RNA-seq macrophage subtype annotation expert.
 
 Annotate each subcluster independently from the marker genes. Do not use CASSIA
@@ -286,8 +294,7 @@ def run_direct_kimi(outdir: Path, model: str, cases: List[Dict[str, Any]]) -> Tu
         "model": model,
         "messages": [{"role": "user", "content": direct_kimi_prompt(cases)}],
         "temperature": 0,
-        "max_tokens": 5000,
-        "reasoning": {"effort": "none", "exclude": True},
+        "max_tokens": 12288,
     }
     response = requests.post(
         "https://openrouter.ai/api/v1/chat/completions",
@@ -303,9 +310,11 @@ def run_direct_kimi(outdir: Path, model: str, cases: List[Dict[str, Any]]) -> Tu
     message = response_json["choices"][0]["message"]
     content = message.get("content") or message.get("reasoning") or ""
     rows = []
+    anon_to_case = {_anonymous_cluster_id(i): case["id"] for i, case in enumerate(cases)}
     marker_map = {case["id"]: case["markers"] for case in cases}
     for result in parse_direct_json(content):
-        cluster_id = str(result.get("cluster_id", ""))
+        raw_cluster_id = str(result.get("cluster_id", ""))
+        cluster_id = anon_to_case.get(raw_cluster_id, raw_cluster_id)
         rows.append({
             "Result ID": cluster_id,
             "main_cell_type": result.get("main_cell_type", "Unknown"),

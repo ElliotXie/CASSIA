@@ -14,7 +14,7 @@ title: 批量处理
 CASSIA.runCASSIA_batch(
     marker = markers,
     output_name = "my_annotation",
-    model = "anthropic/claude-sonnet-5.5",
+    model = "anthropic/claude-sonnet-5.6",
     tissue = "brain",
     species = "human",
     provider = "openrouter"
@@ -106,12 +106,12 @@ print(markers.head())
 
 | 参数 | 默认值 | 描述 |
 |------|--------|------|
-| `max_workers` | 4 | 并行工作者数。建议使用约 75% 的 CPU 核心。 |
+| `max_workers` | 10 | 并行工作者数。建议使用约 75% 的 CPU 核心。 |
 | `n_genes` | 50 | 每个聚类使用的顶部标记基因数 |
 | `additional_info` | `None` | 额外的实验上下文（见下方） |
 | `temperature` | 0 | 输出随机性（0=确定性，1=创造性）。保持为 0 以获得可重复的结果。 |
 | `validator_involvement` | `"v1"` | 验证强度：`"v1"`（中等）或 `"v0"`（高，较慢） |
-| `reasoning` | `None` | 仅适用于通过 OpenRouter 使用的 GPT-5 系列模型的推理深度：`"low"`、`"medium"`、`"high"` |
+| `reasoning` | `None` | 推理深度，适用于支持该参数的模型（如 GPT-6 系列）：`"low"`、`"medium"`、`"high"` |
 | `ranking_method` | `"avg_log2FC"` | 基因排序：`"avg_log2FC"`、`"p_val_adj"`、`"pct_diff"`、`"Score"`、`"logfc_pval"`、`"rank_product"`、`"specificity"`、`"auc"`（见下文） |
 | `ascending` | `None` | 排序方向（使用方法默认值） |
 | `marker_filters` | `None` | 排序前使用的筛选条件（见下文） |
@@ -120,12 +120,17 @@ print(markers.head())
 | `celltype_column` | `None` | 聚类 ID 的列名 |
 | `gene_column_name` | `None` | 基因符号的列名 |
 | `max_retries` | 1 | 失败 API 调用的最大重试次数 |
+| `validate_api_key_before_start` | `True` | 开始前用一次很小的调用测试 API 密钥（自定义 base URL 会跳过） |
+| `auto_convert_ids` | `True` | 将 Ensembl/Entrez 基因 ID 转换为基因符号 |
+| `use_reference` | `False` | 为每个聚类检索专家标记参考并加入提示词（每个聚类多一次 LLM 调用） |
+| `reference_model` | `None` | 用于参考选择的模型（默认使用提供商的快速模型） |
+| `reference_cell_type_hint` | `None` | 参考选择的父级谱系提示（例如 `"macrophage"`） |
 
 ### 参数详情
 
 **模型选择**
-- 默认为 `anthropic/claude-sonnet-5.5` 以获得最佳性能
-- 使用 `google/gemini-3.8-flash` 进行更快的初步分析
+- OpenRouter 的默认模型为 `openai/gpt-6.1-terra`；`anthropic/claude-sonnet-5.6` 是高性能的替代选择
+- 使用 `google/gemini-helium` 进行更快的初步分析
 - 详细的模型推荐请参阅 [如何选择模型和提供商](setting-up-cassia.md#如何选择模型和提供商)
 
 **标记基因选择**

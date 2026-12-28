@@ -58,14 +58,14 @@ CASSIA.runCASSIA_pipeline(
     species = "human",
     marker = unprocessed_markers,
     max_workers = 6,  # Matches the number of clusters in dataset
-    annotation_model = "anthropic/claude-sonnet-5.5",
+    annotation_model = "anthropic/claude-sonnet-5.6",
     annotation_provider = "openrouter",
     score_model = "openai/gpt-6.1-terra",
     score_provider = "openrouter",
     score_threshold = 75,
-    annotationboost_model="anthropic/claude-sonnet-5.5",
+    annotationboost_model="anthropic/claude-sonnet-5.6",
     annotationboost_provider="openrouter",
-    merge_model = "google/gemini-3.8-flash",
+    merge_model = "google/gemini-helium",
     merge_provider = "openrouter"
 )
 ```
@@ -81,20 +81,20 @@ output_name="intestine_detailed"
 CASSIA.runCASSIA_batch(
     marker = unprocessed_markers,
     output_name = output_name,
-    model = "anthropic/claude-sonnet-5.5",
+    model = "anthropic/claude-sonnet-5.6",
     tissue = "large intestine",
     species = "human",
     max_workers = 6,  # Matching cluster count
     n_genes = 50,
     additional_info = None,
     provider = "openrouter",
-    reasoning = "medium"  # Optional: use with GPT-5 series models
+    reasoning = "medium"  # Optional: use with GPT-6 series models
 )
 ```
 
 > **Tip: Reasoning Effort Parameter**
 >
-> Use `reasoning="medium"` with GPT-5.1 for enhanced reasoning without long processing times. For OpenAI reasoning models, we recommend using OpenRouter to avoid identity verification requirements. Claude models use optimal reasoning by default. See [Reasoning Effort Parameter](/docs/python/setting-up-cassia#reasoning-effort-parameter) for details.
+> Use `reasoning="medium"` with GPT-6 series models for enhanced reasoning without long processing times. For OpenAI reasoning models, we recommend using OpenRouter to avoid identity verification requirements. Claude models on OpenRouter run without this parameter. See [Reasoning Effort Parameter](/docs/python/setting-up-cassia#reasoning-effort-parameter) for details.
 
 ## Quality Scoring
 

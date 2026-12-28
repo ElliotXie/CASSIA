@@ -15,7 +15,8 @@ results <- symphonyCompare(
   tissue = "peripheral blood",
   celltypes = c("T cell", "B cell", "NK cell", "Monocyte"),
   marker_set = c("CD3", "CD4", "CD8", "CD19", "CD20", "CD16", "CD56", "CD14"),
-  species = "human"
+  species = "human",
+  model_preset = "budget"
 )
 
 cat("Consensus:", results$consensus, "\n")
@@ -44,8 +45,11 @@ cat("Confidence:", sprintf("%.1f%%", results$confidence * 100), "\n")
 | 参数 | 类型 | 默认值 | 描述 |
 |-----------|------|---------|-------------|
 | `species` | 字符串 | `"human"` | 样本的物种 |
-| `model_preset` | 字符串 | `"budget"` | 要使用的预配置模型集合。`"premium"`: 高性能组合 (Gemini 3 Pro, Claude Sonnet 4.5, GPT-5.1, Grok 4)。`"budget"`: 具成本效益的模型 (DeepSeek V3.2, Grok 4 Fast, Kimi K2, Gemini 2.5 Flash) |
+| `model_preset` | 字符串 | `"budget"` | 要使用的预配置模型集合。`"premium"`: 高性能组合 (Gemini 4 Carbon, Claude Opus 5.6, GPT-6.3 Astra, Grok 4.7)。`"budget"`: 具成本效益的模型 (DeepSeek V4.1 Flash, GPT-6 Luna, Claude Haiku 5.5, GLM 5.3 Flash)。`"custom"`: 使用 `custom_models` 中的模型 |
+| `custom_models` | 字符向量 | `NULL` | `model_preset = "custom"` 时使用的 OpenRouter 模型 ID |
 | `enable_discussion` | 逻辑值 | `TRUE` | 如果为 TRUE，若未达成初始共识，模型将"讨论"并重新考虑其投票 |
+| `output_dir` | 字符串 | `NULL` | 输出文件所在的文件夹（默认：当前目录） |
+| `output_basename` | 字符串 | `NULL` | 输出文件的基本名称（未设置时自动生成） |
 | `generate_report` | 逻辑值 | `TRUE` | 是否生成分析的 HTML 报告 |
 | `verbose` | 逻辑值 | `TRUE` | 是否向控制台打印进度消息 |
 
@@ -54,7 +58,8 @@ cat("Confidence:", sprintf("%.1f%%", results$confidence * 100), "\n")
 | 参数 | 类型 | 默认值 | 描述 |
 |-----------|------|---------|-------------|
 | `max_discussion_rounds` | 整数 | `2` | 允许的最大讨论轮数 |
-| `consensus_threshold` | 数值 | `0.8` | 声明共识所需的置信度阈值（0-1） |
+| `consensus_threshold` | 数值 | `0.8` | 达成共识所需的模型比例（0-1） |
+| `api_key` | 字符串 | `NULL` | OpenRouter API 密钥（默认使用 `setLLMApiKey()` 设置的密钥） |
 
 ## Output
 
@@ -67,3 +72,4 @@ cat("Confidence:", sprintf("%.1f%%", results$confidence * 100), "\n")
 - `csv_file`: 生成的包含详细结果的 CSV 文件路径
 - `html_file`: 生成的交互式 HTML 报告路径（如果启用）
 - `summary`: 比较的汇总统计信息
+- `dataframe`: 与 CSV 文件内容相同的数据框

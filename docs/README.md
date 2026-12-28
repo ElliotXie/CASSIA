@@ -19,6 +19,13 @@
 
 ## 📰 News
 
+> **2026-12-27**
+> 🔧 **CASSIA v1.4.3 — current models and bug fixes.**
+> Update with `pip install --upgrade cassia` or `remotes::install_github("ElliotXie/CASSIA/CASSIA_R", force = TRUE, upgrade = "never")`.
+> - **Latest models**: defaults and aliases now use Claude Opus 5.6 / Sonnet 5.6 and Gemini Helium. Reasoning models get a larger output limit, so long thinking no longer leaves an empty answer.
+> - **R fixes**: `runCASSIA()` works again, `symphonyCompare()` has a valid default preset, `runCASSIA_n_times()` accepts `reasoning`, and `runCASSIA_pipeline()` applies `search_strategy`.
+> - **Python fixes**: merging respects `temperature`, subclustering accepts a CSV path, and score reports work with current batch output.
+
 > **2026-12-13**
 > 🚀 **CASSIA v1.4.2 — new models, more agent backends, and new annotation workflows.**
 > Update with `pip install --upgrade cassia` or `remotes::install_github("ElliotXie/CASSIA/CASSIA_R", force = TRUE, upgrade = "never")`.
@@ -180,7 +187,7 @@ runCASSIA_batch(
     output_name = "cassia_results",              # Output file name
     tissue = "Large Intestine",                  # Tissue type
     species = "Human",                           # Species
-    model = "anthropic/claude-sonnet-5.5",         # Model to use
+    model = "anthropic/claude-sonnet-5.6",         # Model to use
     provider = "openrouter",                     # API provider
     max_workers = 4                              # Number of parallel workers
 )
@@ -203,27 +210,27 @@ The current defaults are listed below (updated December 2026). They are compatib
 
 ### OpenRouter
 
-- `anthropic/claude-sonnet-5.5`: Balanced default (Recommended)
+- `anthropic/claude-sonnet-5.6`: Balanced default (Recommended)
 - `openai/gpt-6.3-astra`: Current OpenAI flagship
 - `openai/gpt-6.1-terra`: Balanced OpenAI option
 - `google/gemini-4-carbon`: Google's frontier Gemini 4 model
 - `google/gemini-4-neon`: Fast, mid-priced Gemini 4 option
-- `google/gemini-4-hydrogen`: High-efficiency, lower-cost Gemini 4 option
-- `google/gemini-3.8-flash`: Fast, low-cost option
-- `deepseek/deepseek-v4.1-flash-1017`: Very low-cost option
-- `x-ai/grok-4.7`, `moonshotai/kimi-k3.1-pro`, and `meta-llama/llama-4-maverick` are also supported
+- `google/gemini-helium`: Newest fast, high-efficiency Gemini
+- `anthropic/claude-haiku-5.5`: Fast, low-cost option
+- `deepseek/deepseek-v4.1-flash-1214`: Very low-cost option
+- `x-ai/grok-4.7`, `moonshotai/kimi-k3.1-pro`, and `z-ai/glm-5.4` are also supported
 
 ### Anthropic
 
-- `claude-sonnet-5-5`: Balanced default (Recommended)
-- `claude-opus-5-5`: Current flagship
+- `claude-sonnet-5-6`: Balanced default (Recommended)
+- `claude-opus-5-6`: Current flagship
 - `claude-haiku-5-5`: Fast option
 
 ### Other Providers
 
 These models can be used via their own APIs. See [Custom API Providers](https://docs.cassia.bio/en/docs/r/setting-up-cassia/#custom-api-providers) for setup.
 
-- `deepseek-v4-flash` or `deepseek-v4-pro` (DeepSeek V4). Provider: `https://api.deepseek.com`
+- `deepseek-flash` (DeepSeek V4.1 Flash 1214). Provider: `https://api.deepseek.com`
 - `glm-5.4` (GLM 5.4). Provider: `https://api.z.ai/api/paas/v4/`
 
 ### Local LLMs

@@ -8,7 +8,7 @@ runCASSIA_merge_annotations(
   csv_path,
   output_path = NULL,
   provider = "openrouter",
-  model = "google/gemini-3.8-flash",
+  model = "google/gemini-helium",
   additional_context = NULL,
   batch_size = 20,
   detail_level = "broad",

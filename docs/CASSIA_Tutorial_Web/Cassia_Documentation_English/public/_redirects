@@ -1,0 +1,15 @@
+# Addresses from before the R and Python versions were split
+/en/docs/:slug /en/docs/r/:slug 308
+/zh/docs/:slug /zh/docs/r/:slug 308
+/en/vignette/:slug /en/vignette/r/:slug 308
+/zh/vignette/:slug /zh/vignette/r/:slug 308
+
+# Links used to end in .md
+/en/docs/r/:slug.md /en/docs/r/:slug 308
+/en/docs/python/:slug.md /en/docs/python/:slug 308
+/en/vignette/r/:slug.md /en/vignette/r/:slug 308
+/en/vignette/python/:slug.md /en/vignette/python/:slug 308
+/zh/docs/r/:slug.md /zh/docs/r/:slug 308
+/zh/docs/python/:slug.md /zh/docs/python/:slug 308
+/zh/vignette/r/:slug.md /zh/vignette/r/:slug 308
+/zh/vignette/python/:slug.md /zh/vignette/python/:slug 308

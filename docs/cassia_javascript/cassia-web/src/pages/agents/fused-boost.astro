@@ -1,0 +1,10 @@
+---
+import Base from '@/layouts/Base.astro'
+import FusedBoostClient from '@/components/tools/FusedBoostClient'
+---
+<Base title="Fused Boost - CASSIA" description="Annotate a cell cluster from scratch while querying its full marker table.">
+  {/* The tool depends on files and keys that only exist in the browser. */}
+  <FusedBoostClient client:only="react">
+    <div slot="fallback" class="mx-auto max-w-[1160px] px-[max(20px,3vw)] py-14"><h1 class="text-4xl font-medium md:text-5xl">Fused Boost</h1><p class="mt-3 text-lg text-dim">Loading…</p></div>
+  </FusedBoostClient>
+</Base>

@@ -3,13 +3,13 @@
 Image Optimization Script for CASSIA Documentation
 
 USAGE:
-  1. Drop your PNG/JPG images into public/images/
+  1. Drop your PNG/JPG images into src/assets/images/
   2. Run: python scripts/optimize-images.py
   3. Done! Images are optimized and originals backed up.
 
 The script will:
   - Detect new unoptimized images (PNG/JPG)
-  - Back up originals to public/images_original/
+  - Back up originals to images_original/
   - Convert to WebP (resized if needed)
   - Keep whichever is smaller (WebP or original)
   - Clean up automatically
@@ -26,8 +26,8 @@ WEBP_QUALITY = 92  # High quality, visually lossless
 
 # Directories
 SCRIPT_DIR = Path(__file__).parent
-IMAGES_DIR = SCRIPT_DIR.parent / "public" / "images"
-BACKUP_DIR = SCRIPT_DIR.parent / "public" / "images_original"
+IMAGES_DIR = SCRIPT_DIR.parent / "src" / "assets" / "images"
+BACKUP_DIR = SCRIPT_DIR.parent / "images_original"
 
 # Supported formats
 IMAGE_EXTENSIONS = {'.png', '.jpg', '.jpeg'}
@@ -163,7 +163,7 @@ def main():
         print("  No new images to optimize!")
         print()
         print("  To add new images:")
-        print("    1. Drop PNG/JPG files into public/images/")
+        print("    1. Drop PNG/JPG files into src/assets/images/")
         print("    2. Run this script again")
         print()
 

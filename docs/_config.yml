@@ -1,0 +1,6 @@
+# GitHub Pages builds this repository with Jekyll. The Astro sites are deployed
+# to Cloudflare, and Jekyll cannot parse the front matter of .astro files.
+exclude:
+  - cassia_javascript/cassia-web/src
+  - CASSIA_Tutorial_Web/Cassia_Documentation_English/src
+  - node_modules

@@ -1,0 +1,12 @@
+---
+import { Comments } from '@/components/comments'
+import Base from '@/layouts/Base.astro'
+import { getMessages, localeParams, type Locale } from '@/lib/i18n'
+
+export const getStaticPaths = localeParams
+
+const locale = Astro.params.locale as Locale
+---
+<Base title={getMessages(locale).navigation.commentSection} {locale} alternates={{ en: '/en/comments', zh: '/zh/comments' }}>
+  <Comments client:load />
+</Base>

@@ -15,7 +15,11 @@ runCASSIA(
   validator_involvement = "v1",
   use_reference = FALSE,
   reasoning = NULL,
-  proxy = NULL
+  proxy = NULL,
+  mode = "standard",
+  cluster_name = NULL,
+  output_name = NULL,
+  boost_iterations = 5
 )
 }
 \arguments{

@@ -31,12 +31,12 @@ setup_cassia_env()
 This function will:
 
 - Create a new Python virtual environment named `cassia_env` (default). If virtual environment creation fails, it will attempt to create a Conda environment instead.
-- Install the required Python packages: `openai`, `pandas`, `numpy`, `requests`, `anthropic`, `matplotlib`, and `seaborn`.
+- Install the required Python packages: `openai`, `pandas`, `numpy`, `requests`, `anthropic`, `matplotlib`, `seaborn`, and `mygene`.
 
 ## Setting API Keys
 
 
-To use LLMs like OpenAI's GPT-4, Anthropic's Claude, or models via OpenRouter, you will first need to get your API keys from the provider and then set your API keys using the `setLLMApiKey()` function. Normally it will take about 3 minutes to get the API key from the provider. We recommend starting with OpenRouter, as it offers access to a variety of models including open source options.
+To use LLMs like OpenAI's GPT, Anthropic's Claude, or models via OpenRouter, you will first need to get your API keys from the provider and then set your API keys using the `setLLMApiKey()` function. Normally it will take about 3 minutes to get the API key from the provider. We recommend starting with OpenRouter, as it offers access to a variety of models including open source options.
 
 **Note: You must set at least one API key to use CASSIA.** You can also use **[custom API providers](#custom-api-providers)** like DeepSeek or local LLMs.
 
@@ -77,13 +77,12 @@ There are three providers to choose from: `openrouter`, `openai`, and `anthropic
 
 OpenRouter is a platform that offers access to almost all the models supported by major providers. It is recommended to use OpenRouter due to its higher rate limits and access to a variety of models including open source options.
 
-- `anthropic/claude-sonnet-5.5`: Current default high-performance model.
-- `openai/gpt-6.1-terra`: Balanced option.
+- `anthropic/claude-sonnet-5.6`: High-performance model; default for scoring, annotation boost and subclustering.
+- `openai/gpt-6.1-terra`: Balanced option; default for annotation.
 - `google/gemini-4-carbon`: Google's frontier Gemini 4 model for the hardest reasoning and agentic work.
 - `google/gemini-4-neon`: Fast, mid-priced Gemini 4 model.
-- `google/gemini-4-hydrogen`: High-efficiency Gemini 4 workhorse at lower cost.
-- `google/gemini-3.8-flash`: One of the best-performed low-cost models.
-- `deepseek/deepseek-v4.1-flash-1017`: Very low cost, strong open-weight model.
+- `google/gemini-helium`: Google's newest fast, high-efficiency model; default for merging.
+- `deepseek/deepseek-v4.1-flash-1214`: Very low cost, strong open-weight model.
 
 ### OpenAI
 
@@ -93,15 +92,15 @@ OpenRouter is a platform that offers access to almost all the models supported b
 
 ### Anthropic
 
-- `claude-sonnet-5-5`: High-performance model (recommended).
-- `claude-opus-5-5`: Highest-capability Claude model.
+- `claude-sonnet-5-6`: High-performance model (recommended).
+- `claude-opus-5-6`: Highest-capability Claude model.
 - `claude-haiku-5-5`: Fast and low-cost.
 
 ### Other Providers
 
 These models can be used via their own APIs. See **[Custom API Providers](#custom-api-providers)** for setup.
 
-- `deepseek-v4-pro` (DeepSeek V4 Pro): High performance, very affordable. Provider: `https://api.deepseek.com`
+- `deepseek-flash` (DeepSeek V4.1 Flash 1214): Very low cost, strong open-weight model (recommended). Provider: `https://api.deepseek.com`
 - `glm-5.4` (GLM 5.4): Fast and cost-effective. Provider: `https://api.z.ai/api/paas/v4/`
 - `kimi-k3.1-pro` (Kimi K3.1 Pro): Strong reasoning capabilities. Provider: `https://api.moonshot.cn/v1`
 
@@ -114,24 +113,26 @@ These models can be used via their own APIs. See **[Custom API Providers](#custo
 CASSIA includes a smart model selection system that allows you to use simple aliases or "tiers" instead of remembering exact model version strings.
 
 ### Tier Shortcuts
-You can use these shortcuts with any provider to get the appropriate model for your needs:
+You can use these shortcuts with `openai`, `anthropic` and `openrouter` to get the appropriate model for your needs:
 
-- `"best"`: Selects the highest performing model (e.g., `gpt-6.3-astra`, `claude-opus-5-5`)
-- `"balanced"`: Selects a good balance of performance and cost (e.g., `gpt-6.1-terra`, `claude-sonnet-5-5`)
+- `"best"`: Selects the highest performing model (e.g., `gpt-6.3-astra`, `claude-opus-5-6`)
+- `"balanced"`: Selects a good balance of performance and cost (e.g., `gpt-6.1-terra`, `claude-sonnet-5-6`)
 - `"fast"`: Selects the fastest/cheapest model (e.g., `gpt-6-luna`, `claude-haiku-5-5`)
+- `"recommended"`: Selects the recommended default (e.g., `gpt-6.1-terra`, `claude-sonnet-5-6`)
 
 Example:
 ```r
 # This will automatically select the best model for OpenAI (gpt-6.3-astra)
-runCASSIA_pipeline(..., model = "best", provider = "openai")
+runCASSIA_batch(..., model = "best", provider = "openai")
 ```
 
 ### Fuzzy Matching & Aliases
 You can also use common names, and CASSIA will resolve them to the correct version:
 
 - `"gpt"` -> resolves to `gpt-6.1-terra` (for OpenAI)
-- `"claude"` -> resolves to `claude-sonnet-5-5` (for Anthropic)
-- `"gemini"` -> resolves to `google/gemini-3.8-flash` (for OpenRouter)
+- `"claude"` -> resolves to `claude-sonnet-5-6` (for Anthropic)
+- `"gemini"` -> resolves to `google/gemini-helium` (for OpenRouter)
+- `"deepseek"` -> resolves to `deepseek/deepseek-v4.1-flash-1214` (for OpenRouter)
 
 This makes your code more robust to model version updates.
 
@@ -171,12 +172,17 @@ setLLMApiKey("your-deepseek-key", provider = "https://api.deepseek.com", persist
 runCASSIA_pipeline(
     output_file_name = "analysis",
     marker = markers,
-    annotation_provider = "https://api.deepseek.com",
-    annotation_model = "deepseek-v4-pro",
+    overall_provider = "https://api.deepseek.com",
+    annotation_model = "deepseek-flash",
+    score_model = "deepseek-flash",
+    annotationboost_model = "deepseek-flash",
+    merge_model = "deepseek-flash",
     tissue = "brain",
     species = "human"
 )
 ```
+
+Set all four models: custom providers have no built-in default models, and any stage left on another provider needs that provider's API key.
 
 ### Local LLMs (Ollama, LM Studio)
 
@@ -205,7 +211,7 @@ runCASSIA_batch(
 
 ## Reasoning Effort Parameter
 
-**Note:** This parameter is only meaningful for OpenAI GPT-5 series models (e.g., `gpt-6.1-terra`). Use via OpenRouter (recommended) or as a verified OpenAI user.
+**Note:** This parameter is meant for models with adjustable reasoning, mainly the OpenAI GPT-6 series (e.g., `gpt-6.1-terra`). Use OpenAI models via OpenRouter (recommended) or as a verified OpenAI user.
 
 The `reasoning` parameter controls the model's reasoning depth for compatible models.
 
@@ -213,28 +219,28 @@ The `reasoning` parameter controls the model's reasoning depth for compatible mo
 
 ```r
 reasoning = "high"    # Maximum reasoning depth
-reasoning = "medium"  # Balanced (recommended for GPT-5.1)
+reasoning = "medium"  # Balanced (recommended for GPT-6)
 reasoning = "low"     # Minimal reasoning
-reasoning = NULL      # Standard mode (or omit the parameter)
+reasoning = NULL      # Default (or omit): "low" for GPT-6
 ```
 
 ### Provider Notes
 
+- **OpenRouter**: CASSIA sends the parameter to models that support it, including GPT-6, Claude 5, Gemini 4 and Helium, DeepSeek V4, Grok 4, Kimi K3, Qwen4 and GLM 5. Other models run without it.
 - **OpenAI via OpenRouter**: Full control with reasoning parameter. **Recommended** to avoid identity verification required by direct OpenAI API.
 - **OpenAI direct**: Requires identity verification for reasoning models.
-- **Anthropic Claude**: Default uses highest reasoning effort automatically.
+- **Anthropic direct**: `reasoning` is passed to Claude as its effort level. If omitted, the model's own default is used.
 - **Gemini**: Dynamic thinking - model decides when and how much to think.
 
 ### Recommendations
 
-- **GPT-5.1**: Use `reasoning = "medium"` - highest effort may take a very long time
-- **GPT-4o**: Still excellent performance without reasoning parameter
-- **Claude**: No need to set - uses optimal reasoning automatically
+- **GPT-6 series**: Use `reasoning = "medium"` - highest effort may take a very long time
+- **Claude**: No need to set - the model's own default is used
 - **General**: Higher effort = longer processing time + higher cost
 
 Example:
 ```r
-# Using reasoning with GPT-5.1 via OpenRouter
+# Using reasoning with GPT-6.1 Terra via OpenRouter
 runCASSIA_batch(
     marker = markers,
     output_name = "results",

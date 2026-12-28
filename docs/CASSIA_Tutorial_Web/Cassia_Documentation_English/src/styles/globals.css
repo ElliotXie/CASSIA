@@ -1,0 +1,224 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  /* Same palette as cassia.bio */
+  :root {
+    --background: #fff;
+    --foreground: #1b2a30;
+    --heading: #0b3b4c;
+    --card: #fff;
+    --card-foreground: #1b2a30;
+    --popover: #fff;
+    --popover-foreground: #1b2a30;
+    --primary: #0b3b4c;
+    --primary-foreground: #fff;
+    --link: #137fa3;
+    --secondary: #e4f2f7;
+    --secondary-foreground: #0b3b4c;
+    --muted: #f1f5f7;
+    --muted-foreground: #55666e;
+    --accent: #e4f2f7;
+    --accent-foreground: #0b3b4c;
+    --destructive: #b3261e;
+    --destructive-foreground: #fff;
+    --border: #d5dde0;
+    --input: #aebdc3;
+    --ring: #137fa3;
+  }
+
+  .dark {
+    --background: #0b1a20;
+    --foreground: #d8e3e7;
+    --heading: #eaf4f7;
+    --card: #10242c;
+    --card-foreground: #d8e3e7;
+    --popover: #10242c;
+    --popover-foreground: #d8e3e7;
+    --primary: #6fd0ec;
+    --primary-foreground: #0b1a20;
+    --link: #6fd0ec;
+    --secondary: #17333d;
+    --secondary-foreground: #eaf4f7;
+    --muted: #142b34;
+    --muted-foreground: #9fb3bb;
+    --accent: #17333d;
+    --accent-foreground: #eaf4f7;
+    --destructive: #e5645c;
+    --destructive-foreground: #0b1a20;
+    --border: #22414c;
+    --input: #3b5a65;
+    --ring: #6fd0ec;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-heading: var(--heading);
+  --color-link: var(--link);
+  --font-sans: 'Source Sans 3 Variable', system-ui, sans-serif;
+  --font-serif: 'Source Serif 4 Variable', Georgia, serif;
+  --font-mono: 'Source Code Pro Variable', ui-monospace, monospace;
+  --radius-lg: 4px;
+  --radius-md: 4px;
+  --radius-sm: 3px;
+  --text-xs: 0.875rem;
+  --text-sm: 0.9375rem;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-size: 17px;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-serif text-heading;
+    scroll-margin-top: 80px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+/* Rendered Markdown */
+@layer components {
+  .prose {
+    overflow-wrap: break-word;
+
+    h1 {
+      @apply mt-8 mb-5 text-4xl font-medium tracking-tight;
+    }
+    h2 {
+      @apply mt-8 mb-4 text-3xl font-medium tracking-tight;
+    }
+    h3 {
+      @apply mt-6 mb-3 text-2xl font-medium tracking-tight;
+    }
+    h4 {
+      @apply mt-6 mb-3 text-xl font-medium tracking-tight;
+    }
+    p {
+      @apply mb-4 leading-7;
+    }
+    ul {
+      @apply my-6 ml-6 list-disc;
+    }
+    ol {
+      @apply my-6 ml-6 list-decimal;
+    }
+    li {
+      @apply mb-2;
+    }
+    li > :is(ul, ol) {
+      @apply my-2;
+    }
+    blockquote {
+      @apply my-6 border-l-4 border-primary/30 pl-4 italic;
+    }
+    hr {
+      @apply my-8 border-muted;
+    }
+    img {
+      @apply mx-auto my-8 h-auto max-w-full rounded-lg;
+    }
+
+    a:not(.anchor-link) {
+      @apply text-link underline decoration-1 underline-offset-3 hover:decoration-2;
+    }
+    .anchor-link:hover {
+      @apply opacity-80;
+    }
+
+    code {
+      @apply rounded bg-muted px-1.5 py-0.5 text-sm font-medium text-foreground;
+    }
+
+    .code-block {
+      @apply relative my-6 rounded-md border bg-muted p-4;
+
+      &:has(.code-language) {
+        @apply pt-8;
+      }
+      pre {
+        @apply overflow-x-auto;
+      }
+      pre code {
+        @apply bg-transparent p-0;
+      }
+    }
+    .code-language {
+      @apply absolute top-2 left-4 text-xs font-medium text-muted-foreground;
+    }
+
+    .table-scroll {
+      @apply my-6 overflow-x-auto;
+    }
+    table {
+      @apply w-full border-collapse;
+    }
+    thead {
+      @apply bg-muted;
+    }
+    th {
+      @apply border px-4 py-2 text-left font-semibold;
+    }
+    td {
+      @apply border px-4 py-2 ;
+    }
+    tbody tr:nth-child(even) {
+      @apply bg-muted/50;
+    }
+  }
+
+  .copy-button {
+    @apply absolute top-2 right-2 rounded bg-accent p-1.5 text-accent-foreground transition-colors hover:bg-border;
+
+    &::before {
+      --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='13' height='13' rx='2'/%3E%3Cpath d='M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1'/%3E%3C/svg%3E");
+      content: '';
+      display: block;
+      width: 14px;
+      height: 14px;
+      background: currentColor;
+      mask: var(--icon) center / contain no-repeat;
+    }
+    &[data-copied]::before {
+      --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+    }
+  }
+}

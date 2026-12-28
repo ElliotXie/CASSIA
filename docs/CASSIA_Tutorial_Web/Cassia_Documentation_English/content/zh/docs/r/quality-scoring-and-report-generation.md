@@ -50,12 +50,13 @@ runCASSIA_score_batch(
 |------|--------|------|
 | `output_file` | `{input}_scored.csv` | 评分结果的输出文件名 |
 | `max_workers` | 4 | 并行评分线程数 |
-| `reasoning` | `NULL` | 仅适用于通过 OpenRouter 使用的 GPT-5 系列模型的推理深度（`"low"`、`"medium"`、`"high"`）。详见 [推理深度参数](setting-up-cassia.md#推理深度参数)。 |
+| `temperature` | 0 | 采样温度 (0-1) |
+| `max_retries` | 1 | API 调用失败时的最大重试次数 |
 
 ### 参数详情
 
 **模型选择**
-- 强烈推荐：`openai/gpt-6.1-terra` 或 `anthropic/claude-sonnet-5.5` 以获得最佳准确性
+- 强烈推荐：`openai/gpt-6.1-terra` 或 `anthropic/claude-sonnet-5.6` 以获得最佳准确性
 - 评分需要强大的推理能力来评估注释质量
 
 ---
@@ -81,5 +82,5 @@ runCASSIA_score_batch(
 | 分数范围 | 置信度 | 建议操作 |
 |----------|--------|----------|
 | 90-100 | 高 | 证据充分，注释可靠 |
-| 76-89 | 良好 | 证据充足，一般可信 |
+| 75-89 | 良好 | 证据充足，一般可信 |
 | <75 | 低 | 通过注释增强智能体和比较智能体运行 |

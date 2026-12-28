@@ -3,7 +3,7 @@ Sync model configuration from the canonical Python model_settings.json
 to the JavaScript/TypeScript web app.
 
 Generates:
-1. cassia-web/lib/config/model-data.ts  (TypeScript constants)
+1. cassia-web/src/lib/config/model-data.ts  (TypeScript constants)
 2. Updates cassia-web/public/examples/model_settings.json (updates model names, preserves schema)
 
 Usage:
@@ -151,9 +151,22 @@ def update_js_model_settings(config, js_json_path):
         if "merging" in recs and "merge" in pipeline:
             recs["merging"]["best"] = pipeline["merge"]
 
+    # The model picker only offers catalogue entries, so a default that is not
+    # listed there cannot be selected.
+    missing = [
+        f"{provider}: {model}"
+        for provider, tiers in canonical_providers.items()
+        for model in sorted(set(tiers.values()))
+        if model not in js_config.get("providers", {}).get(provider, {}).get("models", {})
+    ]
+    if missing:
+        sys.exit("Web model catalogue is missing canonical models. Add them to "
+                 f"{js_json_path}:\n  " + "\n  ".join(missing))
+
     # Update version info
     js_config["version"] = config.get("version", js_config.get("version", "1.0.0"))
-    js_config["last_updated"] = config.get("last_updated", "")
+    # Keep the later date: the web catalogue can be refreshed between releases.
+    js_config["last_updated"] = max(config.get("last_updated", ""), js_config.get("last_updated", ""))
 
     with open(js_json_path, 'w', encoding='utf-8') as f:
         json.dump(js_config, f, indent=2, ensure_ascii=False)
@@ -181,7 +194,7 @@ def main():
     # Generate TypeScript constants
     ts_output = os.path.join(
         project_root, "docs", "cassia_javascript", "cassia-web",
-        "lib", "config", "model-data.ts"
+        "src", "lib", "config", "model-data.ts"
     )
     generate_model_data_ts(config, ts_output)
 

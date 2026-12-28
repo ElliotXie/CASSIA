@@ -811,22 +811,22 @@ def compareCelltypes(tissue, celltypes, marker_set, species="human", model_prese
     # Define model presets and researcher names
     model_presets = {
         "default": [
-            "anthropic/claude-opus-5.5",
+            "anthropic/claude-opus-5.6",
             "openai/gpt-6.3-astra",
             "google/gemini-4-carbon"
         ],
         "budget": [
-            "google/gemini-3.8-flash",
-            "deepseek/deepseek-v4.1-flash-1017",
+            "google/gemini-helium",
+            "deepseek/deepseek-v4.1-flash-1214",
             "openai/gpt-6-luna"
         ]
     }
     # Researcher persona names for each model
     model_personas = {
-        "google/gemini-3.8-flash": "Ada",
-        "deepseek/deepseek-v4.1-flash-1017": "Turing",
+        "google/gemini-helium": "Ada",
+        "deepseek/deepseek-v4.1-flash-1214": "Turing",
         "openai/gpt-6-luna": "Curie",
-        "anthropic/claude-opus-5.5": "Shannon",
+        "anthropic/claude-opus-5.6": "Shannon",
         "openai/gpt-6.3-astra": "Einstein",
         "google/gemini-4-carbon": "Noether"
     }

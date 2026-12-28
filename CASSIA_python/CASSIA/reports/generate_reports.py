@@ -1008,9 +1008,12 @@ def process_single_report(text, score_reasoning, score):
     Returns:
         str: HTML report as a string
     """
+    # Match the delimiter the history already uses, or the score is swallowed
+    # by the section before it.
+    delimiter = " |||SECTION||| " if " |||SECTION||| " in str(text) else " | "
     combined = (
         f"{text}\n"
-        f" | Scoring Agent: {score_reasoning}\n"
+        f"{delimiter}Scoring Agent: {score_reasoning}\n"
         f"Score: {score}"
     )
     return generate_analysis_html_report(combined)
@@ -1119,17 +1122,49 @@ def generate_score_index_page(report_files):
     return index_template.format('\n'.join(links))
 
 
+def _load_conversations_for(csv_path):
+    """Load the ``*_conversations.json`` that belongs to a batch or scored CSV."""
+    import json
+
+    base = os.path.splitext(csv_path)[0]
+    stems = [base]
+    for suffix in ("_scored", "_summary"):
+        for stem in list(stems):
+            if stem.endswith(suffix):
+                stems.append(stem[:-len(suffix)])
+    for stem in stems:
+        candidate = f"{stem}_conversations.json"
+        if os.path.exists(candidate):
+            with open(candidate, "r", encoding="utf-8") as f:
+                return json.load(f)
+    return {}
+
+
+def _conversation_to_text(conversation):
+    """Turn a structured conversation into the sectioned text the report parses."""
+    if not isinstance(conversation, dict):
+        return conversation
+    sections = [f"Final Annotation Agent: {t}" for t in conversation.get("annotations", [])]
+    sections += [f"Coupling Validator: {t}" for t in conversation.get("validations", [])]
+    if conversation.get("formatting"):
+        sections.append(f"Formatting Agent: {conversation['formatting']}")
+    return " |||SECTION||| ".join(sections)
+
+
 def runCASSIA_generate_score_report(csv_path, index_name="CASSIA_reports_summary"):
     """
     Generate HTML reports from a scored CSV file and create an index page.
 
     Args:
-        csv_path (str): Path to the CSV file containing the score results
+        csv_path (str): Path to the CSV file containing the score results. Conversations are
+            read from its history column or, for current batch output, from the
+            ``<name>_conversations.json`` file next to it.
         index_name (str): Base name for the index file (without .html extension)
     """
     # Read the CSV file
     report = pd.read_csv(csv_path)
     report_files = []
+    conversations = _load_conversations_for(csv_path)
 
     # Determine output folder (same folder as the CSV file)
     output_folder = os.path.dirname(csv_path)
@@ -1150,7 +1185,13 @@ def runCASSIA_generate_score_report(csv_path, index_name="CASSIA_reports_summary
                 text = row[col]
                 break
         if text is None:
-            raise KeyError(f"Could not find conversation history column. Available columns: {list(row.index)}")
+            text = _conversation_to_text(conversations.get(str(row.iloc[0])))
+        if text is None:
+            raise KeyError(
+                f"No conversation history for '{row.iloc[0]}'. Keep the batch output's "
+                f"'<name>_conversations.json' next to {os.path.basename(csv_path)}, or use a CSV "
+                f"with a 'Conversation History' column. Available columns: {list(row.index)}"
+            )
 
         # Handle both 'Scoring_Reasoning' and 'Scoring.Reasoning' column names
         reasoning_column_options = ['Scoring_Reasoning', 'Scoring.Reasoning', 'scoring_reasoning', 'Scoring_reasoning']

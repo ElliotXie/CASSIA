@@ -1,0 +1,150 @@
+---
+import { Search } from 'lucide-react'
+import type { Locale, Messages } from '@/lib/i18n'
+import type { Lang } from '@/lib/pages'
+
+interface Props {
+  t: Messages['search']
+  locale: Locale
+  lang: Lang
+}
+const { t, locale, lang } = Astro.props
+---
+<dialog
+  id="search"
+  data-index={`/${locale}/search.json`}
+  data-lang={lang}
+  data-label-docs={t.docs}
+  data-label-vignette={t.vignettes}
+  data-label-empty={t.noResults}
+  aria-label={t.placeholder}
+  class="mx-auto mt-[12vh] w-[min(36rem,calc(100vw-2rem))] overflow-hidden rounded-lg border bg-popover p-0 text-popover-foreground shadow-lg backdrop:bg-black/60"
+>
+  <div class="flex items-center border-b px-3">
+    <Search className="mr-2 h-5 w-5 shrink-0 opacity-50" />
+    <input
+      type="text"
+      role="combobox"
+      aria-expanded="true"
+      aria-controls="search-results"
+      aria-autocomplete="list"
+      aria-label={t.placeholder}
+      placeholder={t.placeholder}
+      autocomplete="off"
+      spellcheck="false"
+      class="h-12 w-full bg-transparent py-3 text-sm outline-hidden placeholder:text-muted-foreground"
+    />
+  </div>
+  <div id="search-results" role="listbox" class="max-h-[min(50vh,420px)] overflow-y-auto p-2"></div>
+</dialog>
+
+<script>
+  import { search, type SearchItem, type SearchResult } from '@/lib/search'
+  import type { Lang, Section } from '@/lib/pages'
+
+  const dialog = document.getElementById('search') as HTMLDialogElement
+  const input = dialog.querySelector('input')!
+  const list = document.getElementById('search-results')!
+  const { index: indexUrl, lang, labelDocs, labelVignette, labelEmpty } = dialog.dataset
+  let items: SearchItem[] | undefined
+  let selected = 0
+
+  const element = (tag: string, className: string, text = '') => {
+    const node = document.createElement(tag)
+    node.className = className
+    node.textContent = text
+    return node
+  }
+
+  const options = () => [...list.querySelectorAll<HTMLAnchorElement>('[role=option]')]
+
+  const select = (index: number) => {
+    const all = options()
+    selected = all.length ? (index + all.length) % all.length : 0
+    all.forEach((option, i) => option.setAttribute('aria-selected', String(i === selected)))
+    all[selected]?.scrollIntoView({ block: 'nearest', behavior: 'instant' })
+    input.setAttribute('aria-activedescendant', all[selected]?.id ?? '')
+  }
+
+  const render = () => {
+    if (!items) return
+    const results = search(items, input.value, lang as Lang)
+    list.replaceChildren()
+    if (!results.length) {
+      list.append(element('p', 'py-6 text-center text-sm', labelEmpty))
+      return
+    }
+    const group = (section: Section, label: string) => {
+      const matches = results.filter((r) => r.section === section)
+      if (!matches.length) return
+      list.append(element('div', 'px-2 py-1.5 text-xs font-medium text-muted-foreground', label))
+      list.append(...matches.map(option))
+    }
+    const option = (result: SearchResult) => {
+      const link = element(
+        'a',
+        'flex cursor-pointer flex-col rounded-sm px-2 py-2 text-sm aria-selected:bg-accent aria-selected:text-accent-foreground',
+      ) as HTMLAnchorElement
+      link.href = result.url
+      link.id = `result-${result.section}-${result.lang}-${result.url.split('/').pop()}`
+      link.role = 'option'
+      link.tabIndex = -1
+      link.append(
+        element('span', '', result.title),
+        element('span', 'text-xs text-muted-foreground', `${result.lang === 'r' ? 'R' : 'Python'} - ${result.snippet}`),
+      )
+      link.addEventListener('pointermove', () => {
+        const index = options().indexOf(link)
+        if (index !== selected) select(index)
+      })
+      return link
+    }
+    // The section with the best match comes first.
+    const sections: [Section, string][] = [['docs', labelDocs!], ['vignette', labelVignette!]]
+    if (input.value.trim() && results[0]!.section === 'vignette') sections.reverse()
+    for (const [section, label] of sections) group(section, label)
+    select(0)
+    list.scrollTop = 0
+  }
+
+  const open = async () => {
+    if (dialog.open) return
+    dialog.showModal()
+    input.select()
+    if (!items) {
+      try {
+        const response = await fetch(indexUrl!)
+        if (!response.ok) throw new Error(String(response.status))
+        items = await response.json()
+      } catch (error) {
+        console.error('Could not load the search index:', error)
+        list.replaceChildren(element('p', 'py-6 text-center text-sm', labelEmpty))
+        return
+      }
+      render()
+    }
+  }
+
+  for (const button of document.querySelectorAll('[data-open-search]')) button.addEventListener('click', open)
+  document.addEventListener('keydown', (e) => {
+    if (e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey)) {
+      e.preventDefault()
+      if (dialog.open) dialog.close()
+      else open()
+    }
+  })
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close()
+  })
+  input.addEventListener('input', render)
+  input.addEventListener('keydown', (e) => {
+    if (e.isComposing) return
+    if (e.key === 'ArrowDown') select(selected + 1)
+    else if (e.key === 'ArrowUp') select(selected - 1)
+    else if (e.key === 'Enter') options()[selected]?.click()
+    else return
+    e.preventDefault()
+  })
+  // A result on the page being read only changes nothing or the hash.
+  list.addEventListener('click', () => dialog.close())
+</script>

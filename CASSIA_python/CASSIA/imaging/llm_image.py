@@ -74,7 +74,7 @@ def call_llm_with_image(
     # Default vision models for each provider if not specified
     default_models = {
         "openai": "gpt-6.1-terra",
-        "anthropic": "claude-sonnet-5-5",
+        "anthropic": "claude-sonnet-5-6",
         "openrouter": "openai/gpt-6.1-terra",
     }
     

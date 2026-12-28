@@ -22,11 +22,12 @@ from CASSIA import runCASSIA_n_times_similarity_score
 result = runCASSIA_n_times_similarity_score(
     tissue="large intestine",
     species="human",
+    additional_info=None,  # required; use None if there is no extra context
+    temperature=0.3,
     marker_list=["CD38", "CD138", "JCHAIN", "MZB1", "SDC1"],
     model="openai/gpt-6.1-terra",
     provider="openrouter",
-    n=5,
-    reasoning="medium"
+    n=5
 )
 
 print(f"Main cell type: {result['general_celltype_llm']}")
@@ -46,8 +47,7 @@ CASSIA.runCASSIA_batch_n_times(
     model="openai/gpt-6.1-terra",
     provider="openrouter",
     tissue="large intestine",
-    species="human",
-    reasoning="medium"
+    species="human"
 )
 
 # Step 2: Calculate similarity scores
@@ -56,8 +56,7 @@ CASSIA.runCASSIA_similarity_score_batch(
     file_pattern="my_annotation_*_summary.csv",
     output_name="similarity_results",
     model="openai/gpt-6.1-terra",
-    provider="openrouter",
-    reasoning="medium"
+    provider="openrouter"
 )
 ```
 
@@ -82,16 +81,16 @@ CASSIA.runCASSIA_similarity_score_batch(
 | `marker_list` | Yes | - | List of marker genes |
 | `model` | Yes | - | LLM model to use |
 | `provider` | Yes | - | API provider ("openrouter", "openai", "anthropic") |
-| `n` | No | 5 | Number of analysis iterations |
-| `temperature` | No | 0.3 | LLM temperature (lower = more consistent) |
-| `max_workers` | No | 3 | Parallel processing workers |
+| `n` | No | 3 | Number of analysis iterations |
+| `temperature` | Yes | - | LLM temperature (lower = more consistent). Recommended: 0.3 |
+| `max_workers` | No | 10 | Parallel processing workers |
 | `main_weight` | No | 0.5 | Weight for main cell type in similarity (0-1) |
 | `sub_weight` | No | 0.5 | Weight for subtype in similarity (0-1) |
 | `validator_involvement` | No | "v1" | Validator mode ("v0" strict, "v1" moderate) |
-| `additional_info` | No | None | Additional context string |
+| `additional_info` | Yes | - | Additional context string, or `None` |
+| `use_reference` | No | False | Retrieve expert marker references and add them to the prompt |
 | `generate_report` | No | True | Generate HTML report |
 | `report_output_path` | No | "uq_report.html" | Path for HTML report |
-| `reasoning` | No | None | Reasoning effort level ("low", "medium", "high") - only for GPT-5 models |
 
 ### Batch Iteration (`runCASSIA_batch_n_times`)
 
@@ -104,9 +103,10 @@ CASSIA.runCASSIA_similarity_score_batch(
 | `provider` | Yes | - | API provider |
 | `tissue` | Yes | - | Tissue type |
 | `species` | Yes | - | Species |
-| `max_workers` | No | 4 | Overall parallel processing limit |
-| `batch_max_workers` | No | 2 | Workers per iteration |
-| `reasoning` | No | None | Reasoning effort level ("low", "medium", "high") - only for GPT-5 models |
+| `max_workers` | No | 10 | Clusters annotated in parallel within each iteration |
+| `batch_max_workers` | No | 5 | Iterations run at the same time (max_workers * batch_max_workers should match your cores) |
+| `temperature` | No | 0 | LLM temperature (higher = more variation between iterations) |
+| `additional_info` | No | None | Additional context string |
 
 ### Similarity Scoring (`runCASSIA_similarity_score_batch`)
 
@@ -117,12 +117,11 @@ CASSIA.runCASSIA_similarity_score_batch(
 | `output_name` | Yes | - | Base name for results |
 | `model` | Yes | - | LLM model for scoring |
 | `provider` | Yes | - | API provider |
-| `max_workers` | No | 4 | Number of parallel workers |
+| `max_workers` | No | 10 | Number of parallel workers |
 | `main_weight` | No | 0.5 | Importance of main cell type match (0-1) |
 | `sub_weight` | No | 0.5 | Importance of subtype match (0-1) |
 | `generate_report` | No | True | Generate HTML report |
-| `report_output_path` | No | "uq_batch_report.html" | Path for HTML report |
-| `reasoning` | No | None | Reasoning effort level ("low", "medium", "high") - only for GPT-5 models |
+| `report_output_path` | No | "{output_name}_report.html" | Path for HTML report |
 
 ## Output
 
@@ -131,8 +130,8 @@ CASSIA.runCASSIA_similarity_score_batch(
 | File | Description |
 |------|-------------|
 | `{output_name}_{n}_summary.csv` | Results from each iteration |
-| `{output_name}_similarity.csv` | Similarity scores across iterations |
-| `uq_report.html` / `uq_batch_report.html` | HTML visualization report |
+| `{output_name}.csv` | Similarity scores across iterations |
+| `uq_report.html` / `{output_name}_report.html` | HTML visualization report (single cluster / batch) |
 
 ### Return Values (Single Cluster)
 

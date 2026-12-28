@@ -13,7 +13,7 @@ runCASSIA_subclusters(
     marker = marker_sub,
     major_cluster_info = "cd8 t cell",
     output_name = "subclustering_results",
-    model = "anthropic/claude-sonnet-5.5",
+    model = "anthropic/claude-sonnet-5.6",
     provider = "openrouter",
     tissue = "lung",
     species = "human"
@@ -111,7 +111,7 @@ runCASSIA_subclusters(
   marker = sets$combined_markers,
   major_cluster_info = "T cell",
   output_name = "t_subclusters_layered",
-  model = "anthropic/claude-sonnet-5.5",
+  model = "anthropic/claude-sonnet-5.6",
   provider = "openrouter"
 )
 ```
@@ -141,7 +141,7 @@ When `runCASSIA_batch` receives a layered table, each subcluster gets a merged m
 
 By default the parent's name is **not** put in the prompt. On seven benchmark datasets the layered marker lists alone raised strict accuracy from 78% to 85% over flat markers; a correct parent name added about two more points, but a parent name taken from an earlier automatic annotation (often imprecise, e.g. calling a mixed lymphoid group "T cell") pulled subclusters toward it and erased most of the gain. Set `include_parent_name = TRUE` only when your parent labels are trusted, broad lineages ("T cell", "Myeloid"), never a subtype name. The CLI flag is `--include-parent-name`.
 
-Genes are filtered (log2FC ≥ 0.25, adjusted p ≤ 0.05, detected in ≥ 10% of the target cells) and then ordered by `rank_by`: `"avg_log2FC"` (default), `"logfc_pval"`, `"p_val_adj"` or `"pct_diff"`. Change the filters with `min_log2fc`, `max_p_val_adj` and `min_pct` (`None`/`NULL` turns one off). For Seurat objects, extra arguments such as `assay` or `max.cells.per.ident` are passed to `FindMarkers`.
+Genes are filtered (log2FC ≥ 0.25, adjusted p ≤ 0.05, detected in ≥ 10% of the target cells) and then ordered by `rank_by`: `"avg_log2FC"` (default), `"logfc_pval"`, `"p_val_adj"` or `"pct_diff"`. Change the filters with `min_log2fc`, `max_p_val_adj` and `min_pct` (`NULL` turns one off). For Seurat objects, extra arguments such as `assay` or `max.cells.per.ident` are passed to `FindMarkers`.
 
 ## Parameters
 
@@ -149,7 +149,7 @@ Genes are filtered (log2FC ≥ 0.25, adjusted p ≤ 0.05, detected in ≥ 10% of
 
 | Parameter | Description |
 |-----------|-------------|
-| `marker` | Marker genes for the subclusters (data frame or file path) |
+| `marker` | Marker genes for the subclusters (data frame or CSV file path) |
 | `major_cluster_info` | Description of the parent cluster or context (e.g., "CD8+ T cells" or "cd8 t cell mixed with other celltypes") |
 | `output_name` | Base name for the output CSV file |
 | `model` | LLM model to use |
@@ -163,9 +163,12 @@ Genes are filtered (log2FC ≥ 0.25, adjusted p ≤ 0.05, detected in ≥ 10% of
 | `n_genes` | 50 | Number of top marker genes to use |
 | `tissue` | NULL | Tissue type being analyzed (e.g., "lung", "brain") |
 | `species` | NULL | Species being analyzed (e.g., "human", "mouse") |
+| `additional_context` | NULL | Extra context added to the prompt |
 | `use_reference` | FALSE | Retrieve expert subtype references and inject them into the subclustering prompt |
 | `reference_model` | NULL | Model used for reference selection (defaults to the provider's fast model) |
+| `reference_provider` | NULL | Provider used for reference selection (defaults to `provider`) |
 | `reference_cell_type_hint` | NULL | Parent lineage hint for reference selection (e.g., "macrophage") |
+| `reference_depth` | "detailed" | How much of each reference is read: "detailed" or "summary" |
 
 ### Reference-Assisted Subclustering
 
@@ -212,7 +215,7 @@ runCASSIA_subclusters(
     marker = marker_sub,
     major_cluster_info = "cd8 t cell mixed with other celltypes",
     output_name = "subclustering_results2",
-    model = "anthropic/claude-sonnet-5.5",
+    model = "anthropic/claude-sonnet-5.6",
     provider = "openrouter",
     tissue = "lung",
     species = "human"
@@ -231,7 +234,7 @@ runCASSIA_n_subcluster(
     marker = marker_sub,
     major_cluster_info = "cd8 t cell",
     base_output_name = "subclustering_results_n",
-    model = "anthropic/claude-sonnet-5.5",
+    model = "anthropic/claude-sonnet-5.6",
     temperature = 0,
     provider = "openrouter",
     max_workers = 5,
@@ -255,7 +258,7 @@ similarity_scores <- runCASSIA_similarity_score_batch(
     file_pattern = "subclustering_results_n_*.csv",
     output_name = "subclustering_uncertainty",
     max_workers = 6,
-    model = "anthropic/claude-sonnet-5.5",
+    model = "anthropic/claude-sonnet-5.6",
     provider = "openrouter",
     main_weight = 0.5,
     sub_weight = 0.5
@@ -275,7 +278,9 @@ similarity_scores <- runCASSIA_similarity_score_batch(
 | `cd8_subcluster_markers.csv` | Marker genes for each subcluster |
 | `{output_name}.csv` | Basic Cassia analysis results |
 | `{output_name}.html` | HTML report with visualizations |
-| `{output_name}_uncertainty.csv` | Similarity scores (if uncertainty assessment is performed) |
+| `{base_output_name}_{n}.csv` / `.html` | Results of each iteration from `runCASSIA_n_subcluster()`, with an overview in `iterations_summary.html` |
+| `subclustering_uncertainty.csv` | Similarity scores, named after the `output_name` given to `runCASSIA_similarity_score_batch()` (if uncertainty assessment is performed) |
+| `subclustering_uncertainty_report.html` | HTML report of the similarity scores |
 
 > **Automatic Report Generation**: An HTML report is automatically generated alongside the CSV output for easy visualization of subclustering results.
 

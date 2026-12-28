@@ -17,11 +17,11 @@ cassia annotate -i markers.csv --backend codex-cli --tissue brain --species huma
 
 | 后端 | 工具 | 可执行文件 | 模型选择 |
 |------|------|------------|----------|
-| `openrouter` | OpenRouter API | — | `--model`，如 `anthropic/claude-sonnet-5.5`（需要 `OPENROUTER_API_KEY`） |
+| `openrouter` | OpenRouter API | — | `--model`，如 `anthropic/claude-sonnet-5.6`（需要 `OPENROUTER_API_KEY`） |
 | `openai` | OpenAI API | — | `--model`，如 `gpt-6.1-terra`（需要 `OPENAI_API_KEY`） |
-| `anthropic` | Anthropic API | — | `--model`，如 `claude-sonnet-5-5`（需要 `ANTHROPIC_API_KEY`） |
+| `anthropic` | Anthropic API | — | `--model`，如 `claude-sonnet-5-6`（需要 `ANTHROPIC_API_KEY`） |
 | `https://...` | 任意 OpenAI 兼容 API | — | `--model`，原样传递 |
-| `claude-cli` | Claude Code | `claude` | `--model`，如 `claude-sonnet-5-5` |
+| `claude-cli` | Claude Code | `claude` | `--model`，如 `claude-sonnet-5-6` |
 | `codex-cli` | OpenAI Codex CLI | `codex` | `--model`，如 `gpt-6-luna` |
 | `cursor-agent` | Cursor Agent | `cursor-agent` | `--model`，如 `composer-2.5` |
 | `opencode` | OpenCode | `opencode` | `--model`，如 `opencode/ling-3.0-flash-fin-free` |
@@ -41,7 +41,7 @@ dsh --profile headless --approval-policy never    # 提示词通过 stdin 发送
 
 - 最终答案从 stdout 读取；DSH 的推理过程写入 stderr，CASSIA 不会解析它。
 - `--approval-policy never` 会让 DSH 直接拒绝需要人工批准的工具调用，而不是一直等待，因此无人值守运行不会卡住。
-- DSH 从配置文件（`@deepseek-ai/dsh-agent-default-model`，例如 `model: deepseek-v4-pro`）选择模型，因此该后端不接受 `--model`，请在 DSH 中修改模型。
+- DSH 从配置文件（`@deepseek-ai/dsh-agent-default-model`，例如 `model: deepseek-flash`）选择模型，因此该后端不接受 `--model`，请在 DSH 中修改模型。
 - DSH 依次从环境变量、工作目录下的 `.env`、`$DSH_HOME/.env` 读取 `DEEPSEEK_API_KEY`。
 - `dsh` 可执行文件需要在 `PATH` 中；`cassia doctor` 会显示是否找到。
 
@@ -52,7 +52,7 @@ cassia annotate -i markers.csv --backend dsh-cli --tissue brain --species human 
 
 ### 自定义 shell 后端
 
-任何读取提示词并输出答案的工具都可以通过 `--backend shell` 使用。占位符会自动做 shell 转义：`{prompt}`、`{prompt_file}`、`{input}`、`{out}`、`{cluster}`、`{agent_output_file}`（加 `_raw` 后缀得到未转义的值）。
+任何读取提示词并输出答案的工具都可以通过 `--backend shell` 使用。占位符会自动做 shell 转义：`{prompt}`、`{prompt_file}`、`{input}`、`{out}`、`{cluster}`、`{agent_output_file}`（在 macOS 和 Linux 上，未转义的 `_raw` 形式会被拒绝）。
 
 ```bash
 cassia annotate -i markers.csv --backend shell \
@@ -81,7 +81,8 @@ cassia annotate -i raw_findallmarkers.csv --cluster 3 --major-cluster-info "huma
 
 每次完成的运行都会写入结构化 JSON 和确定性报告：
 
-- `one-shot` / `validated`：`results.json`、`summary.csv`、`report.md`、`report.html`、`run_manifest.json`
+- API 后端：`cassia_results_summary.csv`、`cassia_results_conversations.json`、`cassia_results_report.html`、`run_manifest.json`
+- 使用智能体后端的 `one-shot` / `validated`：`results.json`、`summary.csv`、`report.md`、`report.html`、`run_manifest.json`
 - `fused-boost`：`final.json`、`boost_manifest.json`、`report.md`、`summary.html`
 
 `cassia report RUN_DIR` 可在不调用 LLM 的情况下根据已保存的结果重新生成 Markdown 和 HTML 报告。`cassia resume RUN_DIR` 可继续被中断的智能体运行。

@@ -81,7 +81,7 @@ all_markers <- FindAllMarkers(gtex_data,
 
 
 ```r
-results <- runCASSIA_pipeline(
+runCASSIA_pipeline(
     output_file_name = "gtex_breast_annotation",
     tissue = "Breast",
     species = "Human",
@@ -152,8 +152,8 @@ CASSIA会自动将注释汇总为三个不同的详细级别，从最概括到�
 
 - 对主要细胞簇进行子集划分并重复上述步骤
 - 使用 `runCASSIA_annotationboost()` 处理注释质量较低的细胞簇
-- 尝试 `compareCelltypes()` 区分相似的细胞类型
+- 尝试 `symphonyCompare()` 区分相似的细胞类型
 - 探索 `runCASSIA_subclusters()` 对特定细胞群体进行更详细的分析
 - 实施 `runCASSIA_batch_n_times()` 进行不确定性量化
 
-有关更全面的质量控制和分析技术，请参阅"完整工作流程最佳实践"教程。
+有关这些高级技术的详细信息，请参阅[使用可选代理进行扩展分析](extended-analysis.md)教程。

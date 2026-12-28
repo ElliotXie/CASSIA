@@ -87,18 +87,18 @@ For a quick analysis that performs all steps (annotation, scoring, and annotatio
 
 ```r
 # Run the complete CASSIA pipeline in fast mode
-results <- runCASSIA_pipeline(
+runCASSIA_pipeline(
     output_file_name = "MyAnalysis",
     tissue = "blood", # Specify the tissue type of your sample
     species = "human", # Specify "human" or "mouse"
     marker = markers,
     max_workers = 4, # Adjust based on your computer's capabilities
-    annotation_model = "anthropic/claude-sonnet-5.5", # Model for initial annotation
+    annotation_model = "anthropic/claude-sonnet-5.6", # Model for initial annotation
     annotation_provider = "openrouter",
-    score_model = "anthropic/claude-sonnet-5.5", # Model for quality scoring
+    score_model = "anthropic/claude-sonnet-5.6", # Model for quality scoring
     score_provider = "openrouter",
     score_threshold = 75, # Minimum score for high-quality annotations
-    annotationboost_model = "anthropic/claude-sonnet-5.5", # Model for annotation boost
+    annotationboost_model = "anthropic/claude-sonnet-5.6", # Model for annotation boost
     annotationboost_provider = "openrouter",
     do_merge_annotations = TRUE, # Enable merging of annotations
     validator_involvement = "v1" # Validator involvement level (v0=high, v1=moderate)
@@ -111,10 +111,10 @@ If you prefer more control, you can run each step separately:
 
 ```r
 # Step 1: Initial annotation
-batch_results <- runCASSIA_batch(
+runCASSIA_batch(
     marker = markers,
     output_name = "StepByStep",
-    model = "anthropic/claude-sonnet-5.5",
+    model = "anthropic/claude-sonnet-5.6",
     tissue = "blood",
     species = "human",
     max_workers = 4,
@@ -128,20 +128,16 @@ quality_scores <- runCASSIA_score_batch(
     input_file = "StepByStep_summary.csv",  # JSON auto-detected
     output_file = "StepByStep_scored.csv",
     max_workers = 4,
-    model = "anthropic/claude-sonnet-5.5",
+    model = "anthropic/claude-sonnet-5.6",
     provider = "openrouter"
 )
 
-# Step 3: Generate a report
-runCASSIA_generate_score_report(
-    csv_path = "StepByStep_scored.csv",
-    output_name = "StepByStep_report.html"
-)
+# The scoring step also writes the HTML report: StepByStep_scored_report.html
 ```
 
 ## 4. Interpreting Results
 
-CASSIA produces several output files:
+CASSIA produces several output files. The step-by-step run writes them to the working directory; the fast mode puts them in `CASSIA_Pipeline_{tissue}_{species}_{timestamp}/`, as described in [Fast Mode](/docs/r/fast-mode).
 
 ### 4.1 Summary Results CSV
 
@@ -149,15 +145,19 @@ The `_summary.csv` file contains annotation information for each cluster:
 
 ```r
 # Read the summary results file
-results <- read.csv("MyAnalysis_summary.csv")
+results <- read.csv("StepByStep_summary.csv", check.names = FALSE)
 head(results)
 ```
 
 Key columns include:
-- `cluster`: The cluster identifier
-- `celltype_1`, `celltype_2`, `celltype_3`: Top three predicted cell types
-- `reasoning`: The model's explanation for the annotation
-- `confidence`: The model's confidence in the annotation
+- `Cluster ID`: The cluster identifier
+- `Predicted General Cell Type`: The broad cell type
+- `Predicted Detailed Cell Type`: The top predicted specific cell types, most likely first
+- `Possible Mixed Cell Types`: Possible mixed populations
+- `Marker Number`, `Marker List`: The marker genes used
+- `Iterations`, `Model`, `Provider`, `Tissue`, `Species`: Run information
+
+The model's full reasoning is in `_conversations.json` and in the HTML report.
 
 ### 4.2 Scored Results CSV
 
@@ -165,14 +165,13 @@ The `_scored.csv` file includes quality scores for each annotation:
 
 ```r
 # Read the scored results file
-scored <- read.csv("MyAnalysis_scored.csv")
+scored <- read.csv("StepByStep_scored.csv", check.names = FALSE)
 head(scored)
 ```
 
 Key additional columns:
-- `score`: Quality score from 0-100
-- `score_reasoning`: Explanation of the score
-- `score_category`: Category based on score threshold
+- `Score`: Quality score from 0-100
+- `Scoring_Reasoning`: Explanation of the score
 
 ### 4.3 HTML Report
 
@@ -189,7 +188,7 @@ If you encounter rate limit errors:
 
 ```r
 # Adjust the maximum number of workers to avoid rate limits
-results <- runCASSIA_pipeline(
+runCASSIA_pipeline(
     # ... other parameters ...
     max_workers = 2, # Reduce to avoid rate limits
     # ... other parameters ...
@@ -202,7 +201,7 @@ For large datasets:
 
 ```r
 # Process fewer genes per cluster
-results <- runCASSIA_pipeline(
+runCASSIA_pipeline(
     # ... other parameters ...
     n_genes = 30, # Reduce from default 50
     # ... other parameters ...
@@ -214,8 +213,8 @@ results <- runCASSIA_pipeline(
 After completing basic analysis, consider:
 
 - Use `runCASSIA_annotationboost()` for clusters with low confidence scores
-- Try `compareCelltypes()` to resolve ambiguous annotations
+- Try `symphonyCompare()` to resolve ambiguous annotations
 - Implement `runCASSIA_batch_n_times()` for uncertainty quantification
 - Explore `runCASSIA_subclusters()` for detailed analysis of specific cell populations
 
-Refer to the "Complete CASSIA Workflow" vignette for details on these advanced techniques. 
+Refer to the [Extended Analysis](extended-analysis.md) vignette for details on these advanced techniques. 

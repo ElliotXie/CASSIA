@@ -1,0 +1,77 @@
+---
+import '@fontsource-variable/source-code-pro'
+import '@fontsource-variable/source-sans-3'
+import '@fontsource-variable/source-serif-4'
+import '@/styles/globals.css'
+import SearchDialog from '@/components/SearchDialog.astro'
+import Sidebar from '@/components/Sidebar.astro'
+import { getMessages, LOCALES, type Locale } from '@/lib/i18n'
+import type { Lang, Section } from '@/lib/pages'
+
+interface Props {
+  title?: string
+  description?: string
+  locale: Locale
+  section?: Section
+  lang?: Lang
+  slug?: string
+  /** URL of this page in each language. */
+  alternates: Record<Locale, string>
+  /** Where the R / Python switch leads. */
+  langLinks?: Record<Lang, string>
+  noindex?: boolean
+  /** Leaves room on the right for the page outline. */
+  outline?: boolean
+}
+
+const { title, locale, section = 'docs', lang = 'r', slug, alternates, noindex = false, outline = false } = Astro.props
+const {
+  description = 'Comprehensive documentation for the CASSIA single cell analysis platform',
+  langLinks = { r: `/${locale}/docs/r/introduction`, python: `/${locale}/docs/python/introduction` },
+} = Astro.props
+const fullTitle = title ? `${title} | CASSIA Documentation` : 'CASSIA Documentation'
+const absolute = (path: string) => new URL(path, Astro.site)
+---
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="white" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0a0a" />
+    <link rel="canonical" href={absolute(alternates[locale])} />
+    {LOCALES.map((l) => <link rel="alternate" hreflang={l} href={absolute(alternates[l])} />)}
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {/* Runs before the first paint so a dark page never flashes white. */}
+    <script is:inline>
+      ;(() => {
+        const system = matchMedia('(prefers-color-scheme: dark)')
+        const apply = () => {
+          let theme
+          try { theme = localStorage.getItem('theme') } catch {}
+          const dark = theme === 'dark' || (theme !== 'light' && system.matches)
+          document.documentElement.classList.toggle('dark', dark)
+          document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+        }
+        apply()
+        system.addEventListener('change', apply)
+        addEventListener('storage', apply)
+        addEventListener('themechange', apply)
+      })()
+    </script>
+  </head>
+  <body>
+    <div class="flex min-h-screen">
+      <Sidebar {locale} {section} {lang} {slug} {alternates} {langLinks} />
+      <main class:list={['min-w-0 flex-1 px-4 pb-16 max-md:pt-12 md:px-8', outline && 'lg:pr-72']}>
+        <slot />
+      </main>
+    </div>
+    <SearchDialog t={getMessages(locale).search} {locale} {lang} />
+  </body>
+</html>

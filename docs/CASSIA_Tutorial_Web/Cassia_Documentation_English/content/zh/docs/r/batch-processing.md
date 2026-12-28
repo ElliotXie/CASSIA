@@ -14,7 +14,7 @@ title: 批量处理
 runCASSIA_batch(
     marker = markers,
     output_name = "my_annotation",
-    model = "anthropic/claude-sonnet-5.5",
+    model = "anthropic/claude-sonnet-5.6",
     tissue = "brain",
     species = "human",
     provider = "openrouter"
@@ -102,12 +102,12 @@ head(markers)
 
 | 参数 | 默认值 | 描述 |
 |------|--------|------|
-| `max_workers` | 4 | 并行工作进程数。建议使用约 75% 的 CPU 核心。 |
+| `max_workers` | 10 | 并行工作进程数。建议使用约 75% 的 CPU 核心。 |
 | `n_genes` | 50 | 每个簇使用的顶部标记基因数 |
 | `additional_info` | `NULL` | 额外的实验上下文（见下方） |
 | `temperature` | 0 | 输出随机性（0=确定性，1=创造性）。保持为 0 以获得可重复的结果。 |
 | `validator_involvement` | `"v1"` | 验证强度：`"v1"`（中等）或 `"v0"`（高，较慢） |
-| `reasoning` | `NULL` | 仅适用于通过 OpenRouter 使用的 GPT-5 系列模型的推理深度：`"low"`、`"medium"`、`"high"` |
+| `reasoning` | `NULL` | 推理深度，适用于支持该参数的模型（如 GPT-6 系列）：`"low"`、`"medium"`、`"high"` |
 | `ranking_method` | `"avg_log2FC"` | 基因排序：`"avg_log2FC"`、`"p_val_adj"`、`"pct_diff"`、`"Score"`、`"logfc_pval"`、`"rank_product"`、`"specificity"`、`"auc"`（见下文） |
 | `ascending` | `NULL` | 排序方向（使用方法默认值） |
 | `marker_filters` | `NULL` | 排序前使用的筛选条件（见下文） |
@@ -116,12 +116,13 @@ head(markers)
 | `celltype_column` | `NULL` | 簇 ID 的列名 |
 | `gene_column_name` | `NULL` | 基因符号的列名 |
 | `max_retries` | 1 | 失败 API 调用的最大重试次数 |
+| `validate_api_key_before_start` | `TRUE` | 开始前用一次很小的调用测试 API 密钥（自定义 base URL 会跳过） |
 
 ### 参数详情
 
 **模型选择**
-- 默认为 `anthropic/claude-sonnet-5.5` 以获得最佳性能
-- 使用 `google/gemini-3.8-flash` 进行更快的初步分析
+- OpenRouter 的默认模型为 `openai/gpt-6.1-terra`；`anthropic/claude-sonnet-5.6` 是高性能的替代选择
+- 使用 `google/gemini-helium` 进行更快的初步分析
 - 详细的模型推荐请参阅 [如何选择模型和提供商](setting-up-cassia.md#如何选择模型和提供商)
 
 **标记基因选择**
@@ -167,14 +168,16 @@ seurat_obj <- add_cassia_to_seurat(
     seurat_obj = seurat_obj,
     cassia_results_path = "my_annotation_summary.csv",
     cluster_col = "seurat_clusters",
-    cassia_cluster_col = "Cluster"
+    cassia_cluster_col = "Cluster ID",
+    columns_to_include = 2  # 1 = 仅合并分组（默认），2 = 所有指标
 )
 ```
 
 这将向您的 Seurat 对象添加以下列：
-- `Cluster ID`：簇标识符
-- `Predicted General Cell Type`：一般细胞类型类别
-- `Predicted Detailed Cell Type`：具体细胞类型预测
-- `Possible Mixed Cell Types`：关于潜在混合群体的信息
-- `Marker List`：用于注释的标记基因
-- 其他元数据列：`Iterations`、`Model`、`Provider`、`Tissue`、`Species`
+- `CASSIA_general_celltype`：一般细胞类型
+- `CASSIA_sub_celltype`：最可能的具体细胞类型
+- `CASSIA_sub_celltype_all`：具体细胞类型的完整列表
+- `CASSIA_sub_celltype_1`、`CASSIA_sub_celltype_2`、`CASSIA_sub_celltype_3`：按可能性排序的具体细胞类型
+- `CASSIA_mixed_celltype`：关于潜在混合群体的信息
+- `CASSIA_combined_celltype`：一般细胞类型与最可能的具体细胞类型，格式为 "General :: Subtype"
+- `CASSIA_score` 和 `CASSIA_merged_grouping_1/2/3`：仅当 CSV 包含评分或合并分组时添加（例如[快速模式](fast-mode.md)生成的 `{name}_FINAL_RESULTS.csv`）

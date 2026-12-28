@@ -25,8 +25,7 @@ runCASSIA_batch_n_times(
     model = "openai/gpt-6.1-terra",
     provider = "openrouter",
     tissue = "brain",
-    species = "human",
-    reasoning = "medium"
+    species = "human"
 )
 
 # Step 2: Calculate similarity scores
@@ -35,8 +34,7 @@ runCASSIA_similarity_score_batch(
     file_pattern = "my_annotation_*_summary.csv",
     output_name = "similarity_results",
     model = "openai/gpt-6.1-terra",
-    provider = "openrouter",
-    reasoning = "medium"
+    provider = "openrouter"
 )
 ```
 
@@ -62,9 +60,10 @@ runCASSIA_similarity_score_batch(
 | `provider` | Yes | - | API provider |
 | `tissue` | Yes | - | Tissue type |
 | `species` | Yes | - | Species |
-| `max_workers` | No | 4 | Overall parallel processing limit |
-| `batch_max_workers` | No | 2 | Workers per iteration (max_workers * batch_max_workers should match your cores) |
-| `reasoning` | No | NULL | Reasoning effort level ("low", "medium", "high") - only for GPT-5 models |
+| `max_workers` | No | 10 | Clusters annotated in parallel within each iteration |
+| `batch_max_workers` | No | 5 | Iterations run at the same time (max_workers * batch_max_workers should match your cores) |
+| `temperature` | No | 0.3 | LLM temperature (higher = more variation between iterations) |
+| `additional_info` | No | NULL | Additional context string |
 
 ### Similarity Scoring (`runCASSIA_similarity_score_batch`)
 
@@ -75,12 +74,11 @@ runCASSIA_similarity_score_batch(
 | `output_name` | Yes | - | Base name for results |
 | `model` | Yes | - | LLM model for scoring |
 | `provider` | Yes | - | API provider |
-| `max_workers` | No | 4 | Number of parallel workers |
+| `max_workers` | No | 10 | Number of parallel workers |
 | `main_weight` | No | 0.5 | Importance of main cell type match (0-1) |
 | `sub_weight` | No | 0.5 | Importance of subtype match (0-1) |
 | `generate_report` | No | TRUE | Generate HTML report |
-| `report_output_path` | No | "uq_batch_report.html" | Path for HTML report |
-| `reasoning` | No | NULL | Reasoning effort level ("low", "medium", "high") - only for GPT-5 models |
+| `report_output_path` | No | "{output_name}_report.html" | Path for HTML report |
 
 ## Output
 
@@ -89,8 +87,8 @@ runCASSIA_similarity_score_batch(
 | File | Description |
 |------|-------------|
 | `{output_name}_{n}_summary.csv` | Results from each iteration |
-| `{output_name}_similarity.csv` | Similarity scores across iterations |
-| `uq_batch_report.html` | HTML visualization report |
+| `{output_name}.csv` | Similarity scores across iterations |
+| `{output_name}_report.html` | HTML visualization report |
 
 ### Interpreting Similarity Scores
 

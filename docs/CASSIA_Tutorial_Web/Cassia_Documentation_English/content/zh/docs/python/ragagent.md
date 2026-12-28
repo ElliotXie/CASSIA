@@ -4,6 +4,14 @@ title: RAG（可选）
 
 这在您需要处理非常具体和详细的注释时特别有用。它可以显着提高注释的粒度和准确性。它自动提取标记信息并生成报告作为默认 CASSIA 流程的附加信息。
 
+### 标准标记数据库
+
+RAG 智能体使用标准标记数据库，为细胞类型鉴定提供经过整理、有文献支持的标记基因。该数据库包含不同组织和物种中各种细胞类型的已知标记，整理自已发表的研究。
+
+**下载标准标记数据库：** [Google Drive 链接](https://drive.google.com/drive/folders/1LHha0BL4LCh4noQXvMAyvIjYVJ14QaMp?usp=drive_link)
+
+请下载数据库文件（`Canonical_Marker.csv`），并将其路径传给 `db_path` 参数。
+
 ### 安装
 
 ```bash
@@ -31,6 +39,18 @@ run_complete_analysis(
         max_workers=8
 )
 ```
+
+### 参数
+
+| 参数 | 描述 |
+|------|------|
+| `tissue_type` | 您正在分析的组织类型（例如 "Liver"、"Brain"、"Heart"） |
+| `target_species` | 数据集的物种（例如 "Tiger"、"Mouse"、"Human"） |
+| `reference_species` | 用于标记比较的参考物种。使用 "Human" 或 "Mouse"；其他物种请使用 "Human" |
+| `model_choice` | 使用的 LLM：`'claude'` 或 `'gpt'`。强烈推荐 Claude |
+| `compare` | 设为 `True` 时启用跨物种比较模式。适用于分析发育阶段（例如胎儿与成人），或比较目标物种与参考物种的细胞类型。该比较会找出物种特异的标记，并突出细胞类型定义的差异 |
+| `db_path` | 标准标记数据库 CSV 文件的路径 |
+| `max_workers` | 并行处理的工作进程数 |
 
 ### 输出文件
 

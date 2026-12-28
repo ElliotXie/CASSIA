@@ -47,7 +47,8 @@ def runCASSIA_pipeline(
     annotation_reasoning: Optional[str] = None,
     score_reasoning: Optional[str] = None,
     annotationboost_reasoning: Optional[str] = None,
-    merge_reasoning: Optional[str] = None
+    merge_reasoning: Optional[str] = None,
+    search_strategy: str = "breadth"
 ):
     """
     Run the complete cell analysis pipeline including annotation, scoring, and report generation.
@@ -90,12 +91,14 @@ def runCASSIA_pipeline(
             Requires the 'mygene' package to be installed for conversion.
         overall_reasoning (str, optional): Reasoning effort level that applies to all stages.
             One of "low", "medium", or "high". Controls how much the model "thinks" before
-            responding. Only supported by certain models (e.g., OpenAI GPT-5, Anthropic Claude
-            Opus 4.5). Default: None (no extended reasoning).
+            responding. Only supported by certain models (e.g., OpenAI GPT-6, Anthropic Claude
+            Opus 5.6). Default: None (no extended reasoning).
         annotation_reasoning (str, optional): Override reasoning level for annotation stage only.
         score_reasoning (str, optional): Override reasoning level for scoring stage only.
         annotationboost_reasoning (str, optional): Override reasoning level for annotation boost only.
         merge_reasoning (str, optional): Override reasoning level for merging stage only.
+        search_strategy (str): Annotation boost strategy: "breadth" (several hypotheses per
+            iteration, default) or "depth" (one hypothesis at a time).
 
     Examples:
         Simple usage with provider defaults:
@@ -478,7 +481,8 @@ def runCASSIA_pipeline(
                     conversations_json_path=raw_conversations_json,
                     species=species,
                     auto_convert_ids=auto_convert_ids,
-                    reasoning=eff_annotationboost_reasoning
+                    reasoning=eff_annotationboost_reasoning,
+                    search_strategy=search_strategy
                 )
             except IndexError:
                 print(f"Error in pipeline: No data found for cluster: {original_cluster_name}")

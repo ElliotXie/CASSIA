@@ -9,7 +9,7 @@ symphonyCompare(
   celltypes,
   marker_set,
   species = "human",
-  model_preset = "symphony",
+  model_preset = "budget",
   custom_models = NULL,
   output_dir = NULL,
   output_basename = NULL,
@@ -32,9 +32,8 @@ symphonyCompare(
 
 \item{model_preset}{Character string specifying preset model configuration. Options:
 \itemize{
-\item "symphony": High-performance ensemble (Claude, GPT-4, Gemini Pro)
-\item "quartet": Balanced 4-model ensemble
-\item "budget": Cost-effective models
+\item "budget": Cost-effective models (default)
+\item "premium": High-performance ensemble (Gemini 4 Carbon, Claude Opus 5.6, GPT-6.3 Astra, Grok 4.7)
 \item "custom": Use custom_models list
 }}
 
@@ -94,7 +93,7 @@ results <- symphonyCompare(
   celltypes = c("Neuron", "Astrocyte", "Microglia", "Oligodendrocyte"),
   marker_set = c("RBFOX3", "GFAP", "IBA1", "OLIG2", "MAP2", "S100B", "CD11B", "MBP"),
   species = "mouse",
-  model_preset = "quartet",  # Use 4 models instead of 3
+  model_preset = "premium",  # Use the high-performance ensemble
   enable_discussion = TRUE,  # Enable automatic discussion rounds
   max_discussion_rounds = 3,  # Allow up to 3 discussion rounds
   consensus_threshold = 0.75,  # 75\% of models must agree

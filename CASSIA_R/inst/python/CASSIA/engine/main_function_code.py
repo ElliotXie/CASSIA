@@ -68,10 +68,6 @@ class Agent:
         # Determine the provider string for call_llm
         # For custom endpoints, use the base_url as provider
         effective_provider = self.base_url if self.base_url else self.provider
-        # DeepSeek V4 can spend several thousand tokens in its default thinking
-        # pass before emitting the final answer. The old 4K default was sized
-        # for non-thinking models and could yield an empty final content field.
-        output_budget = 16384 if self.model and "deepseek-v4" in self.model.lower() else 4096
 
         # Call LLM using call_llm with conversation history
         result = call_llm(
@@ -82,7 +78,7 @@ class Agent:
             system_prompt=self.system,
             reasoning=self.reasoning,
             api_key=self.api_key,
-            max_tokens=output_budget,
+            max_tokens=4096,  # call_llm raises this for reasoning models
             additional_params={"messages": self.chat_histories[other_agent_id]}
         )
 
@@ -433,17 +429,19 @@ Please provide an updated annotation addressing the validation feedback."""
         validation_result = coupling_validation(coupling_validator_agent, final_annotation_conversation[-1][1], user_data)
         full_conversation_history.append(("Coupling Validator", validation_result))
         
-        if "VALIDATION PASSED" in validation_result:
+        if "VALIDATION PASSED" in validation_result and "VALIDATION FAILED" not in validation_result:
             validation_passed = True
 
     # Determine which formatting system to use based on validation success and tissue context
     if validation_passed:
         formatting_agent.system = formatting_system_tissue_blind if is_tissue_blind else formatting_system_non_tissue_blind
+        formatting_input = final_annotation_conversation[-2:]
     else:
         formatting_agent.system = formatting_system_failed
+        formatting_input = full_conversation_history
         
     # Format and return results
-    raw_formatted_output = format_results(formatting_agent, final_annotation_conversation[-2:])
+    raw_formatted_output = format_results(formatting_agent, formatting_input)
     full_conversation_history.append(("Formatting Agent", raw_formatted_output))
     
     structured_output = extract_json_from_reply(raw_formatted_output)

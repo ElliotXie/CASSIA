@@ -41,26 +41,37 @@ CASSIA.runCASSIA_pipeline(
 
 | 参数 | 默认值 | 描述 |
 |------|--------|------|
-| `max_workers` | 6 | 并行处理的工作进程数 |
-| `overall_provider` | "openrouter" | 所有流程阶段的主提供商（"openai"、"anthropic"、"openrouter"） |
+| `max_workers` | 4 | 并行处理的工作进程数 |
+| `overall_provider` | "openrouter" | 所有流程阶段的主提供商（"openai"、"anthropic"、"openrouter" 或自定义 base URL） |
 | `score_threshold` | 75 | 低于此分数（0-100）的注释将触发注释增强 |
 | `additional_info` | None | 可选的实验上下文（如 "药物X处理"） |
 | `validator_involvement` | "v1" | 验证严格程度（"v1" = 中等，"v0" = 高） |
 | `merge_annotations` | True | 如果为True，将详细细胞类型合并为更广泛的类别 |
-| `annotation_model` | "anthropic/claude-sonnet-5.5" | 用于初始细胞类型注释的模型 |
-| `annotation_provider` | "openrouter" | 注释模型的提供商 |
-| `score_model` | "openai/gpt-6.1-terra" | 用于质量评分的模型 |
-| `score_provider` | "openrouter" | 评分模型的提供商 |
-| `annotationboost_model` | "anthropic/claude-sonnet-5.5" | 用于优化低置信度注释的模型 |
-| `annotationboost_provider` | "openrouter" | 注释增强模型的提供商 |
-| `merge_model` | "google/gemini-3.8-flash" | 用于合并步骤的模型 |
-| `merge_provider` | "openrouter" | 合并模型的提供商 |
+| `annotation_model` | "openai/gpt-6.1-terra" | 用于初始细胞类型注释的模型 |
+| `annotation_provider` | `overall_provider` | 注释模型的提供商 |
+| `score_model` | "anthropic/claude-sonnet-5.6" | 用于质量评分的模型 |
+| `score_provider` | `overall_provider` | 评分模型的提供商 |
+| `annotationboost_model` | "anthropic/claude-sonnet-5.6" | 用于优化低置信度注释的模型 |
+| `annotationboost_provider` | `overall_provider` | 注释增强模型的提供商 |
+| `merge_model` | "google/gemini-helium" | 用于合并步骤的模型 |
+| `search_strategy` | "breadth" | 低分聚类注释增强的策略：`"breadth"`（每轮检验多个假设）或 `"depth"`（每轮一个假设） |
+| `merge_provider` | `overall_provider` | 合并模型的提供商 |
 | `overall_reasoning` | None | 所有阶段的推理深度（"low"、"medium"、"high"） |
 | `annotation_reasoning` | None | 仅覆盖注释阶段的推理级别 |
 | `score_reasoning` | None | 仅覆盖评分阶段的推理级别 |
 | `annotationboost_reasoning` | None | 仅覆盖注释增强阶段的推理级别 |
 | `merge_reasoning` | None | 仅覆盖合并阶段的推理级别 |
 | `n_genes` | 50 | 每个聚类提取的顶部标记基因数量 |
+| `max_retries` | 1 | API 调用失败时的最大重试次数 |
+| `ranking_method` | "avg_log2FC" | 标记基因的排序方式；详见 [批量处理](batch-processing.md#参数详情) |
+| `marker_filters` | None | 排序前应用的过滤条件；详见 [批量处理](batch-processing.md#参数详情) |
+| `conversation_history_mode` | "final" | 注释增强使用多少注释历史（"full"、"final"、"none"） |
+| `report_style` | "per_iteration" | 注释增强报告的格式（"per_iteration" 或 "total_summary"） |
+| `output_dir` | None | 创建输出文件夹的位置（默认：当前目录） |
+| `validate_api_keys_before_start` | True | 开始前测试注释阶段的 API 密钥 |
+| `auto_convert_ids` | True | 将 Ensembl/Entrez 基因 ID 转换为基因符号 |
+
+上面的默认模型对应 `overall_provider = "openrouter"`。使用 `"openai"` 或 `"anthropic"` 时，各阶段使用该提供商自己的默认模型。使用自定义 base URL 时，请自行设置全部四个模型。
 
 ## 输出
 
@@ -74,11 +85,13 @@ CASSIA_Pipeline_brain_human_20240115_143022/
 │   └── {name}_report.html          # 交互式HTML报告
 ├── 02_annotation_boost/
 │   └── {cluster_name}/             # 每个低分cluster一个文件夹
-│       └── {name}_{cluster}_boosted_report.html
+│       ├── {name}_{cluster}_boosted_summary.html
+│       └── {name}_{cluster}_boosted_raw_conversation.txt
 └── 03_csv_files/
     ├── {name}_summary.csv          # 初始注释结果
     ├── {name}_conversations.json   # 完整对话历史
     ├── {name}_scored.csv           # 带质量评分的结果
+    ├── {name}_sorted_summary.csv   # 合并步骤的输入（如果启用）
     ├── {name}_merged.csv           # 合并后的注释（如果启用）
     └── {name}_FINAL_RESULTS.csv    # 合并的最终结果
 ```
@@ -92,7 +105,7 @@ CASSIA_Pipeline_brain_human_20240115_143022/
 | `03_csv_files` | `{name}_FINAL_RESULTS.csv` | **主要输出** - 包含评分和合并注释的综合结果 |
 | `03_csv_files` | `{name}_summary.csv` | 初始细胞类型注释 |
 | `03_csv_files` | `{name}_scored.csv` | 带质量评分的注释 |
-| `03_csv_files` | `{name}_merged.csv` | 更广泛的类别分组（如果 `do_merge_annotations = True`） |
+| `03_csv_files` | `{name}_merged.csv` | 更广泛的类别分组（如果 `merge_annotations = True`） |
 | `03_csv_files` | `{name}_conversations.json` | 完整的LLM对话历史，用于可重复性 |
 
 ### 性能提示

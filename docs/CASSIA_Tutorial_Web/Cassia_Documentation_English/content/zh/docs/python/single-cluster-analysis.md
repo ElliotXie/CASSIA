@@ -15,7 +15,7 @@ title: 单聚类分析
 import CASSIA
 
 # 参数
-model = "anthropic/claude-sonnet-5.5"  # 使用的模型
+model = "anthropic/claude-sonnet-5.6"  # 使用的模型
 temperature = 0
 marker_list = ["CD3D", "CD3E", "CD2", "TRAC"]
 tissue = "blood"
@@ -52,19 +52,23 @@ print(conversation_history)
 - **`tissue`**: 样本的组织来源。
 - **`species`**: 样本的物种（例如，"human"，"mouse"）。
 - **`additional_info`**: （可选）关于实验或样本的额外上下文。
-- **`provider`**: 使用的 API 提供商（"openrouter"、"openai"、"anthropic"）。
+- **`provider`**: 使用的 API 提供商（"openrouter"、"openai"、"anthropic"）或自定义 base URL。
 - **`validator_involvement`**: 验证严格程度（"v1" 为中等，"v0" 为高）。
 - **`reasoning`**: （可选）控制兼容模型的推理深度（"high"、"medium"、"low"）。Python 还接受字典格式：`{"effort": "high"}`。省略则使用标准模式。详见 [推理深度参数](setting-up-cassia.md#推理深度参数)。
+- **`use_reference`**: （可选）设为 `True` 时，检索专家标记参考并加入提示词。默认为 `False`。
+- **`mode`**: （可选）`"standard"`（默认）或 `"fused_boost"`。Fused Boost 模式详见 [注释增强](annotation-boost.md)。
 
 更多参数详情请参阅 [批量处理参数详情](batch-processing.md#参数详情)。
 
 ### 返回值
 
-函数返回一个元组：`(result, conversation_history, _)`
+函数返回一个元组：`(result, conversation_history, reference_info)`
 
 - **`result`**: 包含以下内容的字典：
   - `main_cell_type`: 主要细胞类型预测
   - `sub_cell_types`: 可能的亚型列表
+  - `possible_mixed_cell_types`: 可能的混合细胞类型列表
 - **`conversation_history`**: 与模型的完整对话，用于透明度
+- **`reference_info`**: 使用了哪些参考（仅在 `use_reference=True` 时有意义）
 
 _注意:_ 使用 OpenRouter 时，请指定完整的模型 ID。

@@ -1,0 +1,27 @@
+---
+import { Globe } from 'lucide-react'
+import Dropdown from '@/components/Dropdown.astro'
+import { getMessages, LOCALES, type Locale } from '@/lib/i18n'
+
+interface Props {
+  locale: Locale
+  alternates: Record<Locale, string>
+  up?: boolean
+}
+const { locale, alternates, up } = Astro.props
+const t = getMessages(locale).languageSwitcher
+const names: Record<Locale, string> = { en: t.english, zh: t.chinese }
+---
+<Dropdown label={t.label} {up}>
+  <Globe slot="icon" className="h-4 w-4" />
+  {LOCALES.map((l) => (
+    <a
+      href={alternates[l]}
+      hreflang={l}
+      aria-current={l === locale ? 'true' : undefined}
+      class="block rounded-sm px-2 py-1.5 text-sm hover:bg-accent aria-[current]:bg-accent"
+    >
+      {names[l]} {l === locale && '✓'}
+    </a>
+  ))}
+</Dropdown>

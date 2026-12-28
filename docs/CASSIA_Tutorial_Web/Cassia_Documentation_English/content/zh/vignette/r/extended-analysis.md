@@ -21,6 +21,9 @@ title: "使用可选代理进行扩展分析"
 
 ```r
 
+# 加载示例标记数据
+markers_unprocessed <- loadExampleMarkers(processed = FALSE)
+
 # 运行多次迭代
 runCASSIA_batch_n_times(
     n = 5,
@@ -37,13 +40,13 @@ runCASSIA_batch_n_times(
 # 计算相似度评分
 runCASSIA_similarity_score_batch(
     marker = markers_unprocessed,
-    file_pattern = paste0(output_name, "_Uncertainty_*_summary.csv"), # 不确定性结果的文件模式
+    file_pattern = "CASSIA_Uncertainty_*_summary.csv", # 不确定性结果的文件模式
     output_name = "cs_results",
     max_workers = 6
 )
 ```
 
-结果包含每个细胞簇的共识细胞类型注释和共识相似度评分。相似度评分低于75的细胞簇应标记为需要进一步检查，因为这表明存在潜在的注释不确定性或异质性群体。
+结果包含每个细胞簇的共识细胞类型注释和共识相似度评分。相似度评分低于0.75的细胞簇应标记为需要进一步检查，因为这表明存在潜在的注释不确定性或异质性群体。
 
 共识相似度评分提供了多次迭代中注释稳定性的量化指标。评分越高表示对注释的置信度越高。
 
@@ -64,15 +67,18 @@ runCASSIA_similarity_score_batch(
 这里我们使用注释增强代理来更详细地测试这些假设。
 
 ```r
+# 基础注释教程中批量注释的输出名称
+output_name <- "CASSIA_analysis"
+
 # 对高线粒体含量的细胞簇运行验证增强
 runCASSIA_annotationboost(
     full_result_path = paste0(output_name, "_summary.csv"),
     marker = markers_unprocessed,
     output_name = "monocyte_annotationboost2",
-    cluster_name = "monocyte",
+    cluster_name = "monocyte (inaccurate annotation)",
     major_cluster_info = "Human Large Intestine",
     num_iterations = 5,
-    model = "anthropic/claude-sonnet-5.5",
+    model = "anthropic/claude-sonnet-5.6",
     provider = "openrouter",
     conversations_json_path = paste0(output_name, "_conversations.json")  # 提供注释上下文
 )
@@ -84,7 +90,7 @@ runCASSIA_annotationboost(
 # 3. 比较细胞类型
 
 
-当您完成默认的CASSIA流程后仍对某个细胞类型不确定时，可以使用此代理。您可以使用此代理获得更可靠的亚型注释。这里我们以浆细胞簇为例，区分它更像是一般的浆细胞还是其他细胞类型。默认使用的模型是基于思维链的高级模型。
+当您完成默认的CASSIA流程后仍对某个细胞类型不确定时，可以使用此代理。您可以使用此代理获得更可靠的亚型注释。这里我们以浆细胞簇为例，区分它更像是一般的浆细胞还是其他细胞类型。`symphonyCompare` 会并行调用多个 AI 模型进行比较；如果模型意见不一致，会自动进入讨论轮次以达成共识。
 
 ```r
 #此处的标记基因是从CASSIA之前的结果中复制的。
@@ -92,14 +98,19 @@ runCASSIA_annotationboost(
 marker="IGLL5, IGLV6-57, JCHAIN, FAM92B, IGLC3, IGLC2, IGHV3-7, IGKC, TNFRSF17, IGHG1, AC026369.3, IGHV3-23, IGKV4-1, IGKV1-5, IGHA1, IGLV3-1, IGLV2-11, MYL2, MZB1, IGHG3, IGHV3-74, IGHM, ANKRD36BP2, AMPD1, IGKV3-20, IGHA2, DERL3, AC104699.1, LINC02362, AL391056.1, LILRB4, CCL3, BMP6, UBE2QL1, LINC00309, AL133467.1, GPRC5D, FCRL5, DNAAF1, AP002852.1, AC007569.1, CXorf21, RNU1-85P, U62317.4, TXNDC5, LINC02384, CCR10, BFSP2, APOBEC3A, AC106897.1"
 
 
-  compareCelltypes(
-      tissue = "large intestine",
-      celltypes = c("Plasma Cells","IgA-secreting Plasma Cells","IgG-secreting Plasma Cells","IgM-secreting Plasma Cells"),
-      marker = marker,
-      species = "human",
-      output_file = "plasama_cell_subtype"
-    )
+results <- symphonyCompare(
+  tissue = "large intestine",
+  celltypes = c("Plasma Cells", "IgA-secreting Plasma Cells", "IgG-secreting Plasma Cells"),
+  marker_set = marker,
+  species = "human",
+  model_preset = "premium", # 使用 Gemini、Claude、GPT、Grok
+  enable_discussion = TRUE,  # 模型意见不一致时会进行讨论
+  max_discussion_rounds = 2
+)
 
+# 查看结果
+cat("Consensus:", results$consensus, "\n")
+cat("Confidence:", sprintf("%.1f%%", results$confidence * 100), "\n")
 ```
 
 # 4. 亚聚类分析
@@ -164,7 +175,7 @@ runCASSIA_n_subcluster(n=5, marker_sub, "cd8 t cell", "subclustering_results_n",
 
 
 # 计算相似度评分
-similarity_scores <- runCASSIA_similarity_score_batch(
+runCASSIA_similarity_score_batch(
     marker = marker_sub,
     file_pattern = "subclustering_results_n_*.csv",
     output_name = "subclustering_uncertainty",

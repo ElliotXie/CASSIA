@@ -100,7 +100,7 @@ markers = CASSIA.enhance_scanpy_markers(
 markers = CASSIA.enhance_scanpy_markers(adata, n_genes=50)
 
 # 运行 CASSIA 批量注释
-results = CASSIA.runCASSIA_batch(
+CASSIA.runCASSIA_batch(
     marker=markers,
     tissue="brain",
     species="mouse",
@@ -123,7 +123,7 @@ results = CASSIA.runCASSIA_batch(
 | 参数 | 类型 | 默认值 | 描述 |
 |------|------|--------|------|
 | `adata` | AnnData | *必需* | 注释数据矩阵 |
-| `cassia_results` | str or DataFrame | *必需* | CASSIA 结果 CSV 文件路径或 `runCASSIA_batch()` 的 DataFrame |
+| `cassia_results` | str or DataFrame | *必需* | CASSIA 结果 CSV 文件的路径（例如 `{output_name}_summary.csv`），或由该文件读取的 DataFrame |
 | `cluster_col` | str or None | None | `adata.obs` 中包含簇分配的列名。如果为 None,自动检测(先尝试 'leiden',再尝试 'louvain') |
 | `cassia_cluster_col` | str | "Cluster ID" | CASSIA 结果中簇 ID 的列名 |
 | `prefix` | str | "CASSIA_" | 新列名的前缀 |
@@ -143,7 +143,7 @@ results = CASSIA.runCASSIA_batch(
 | `CASSIA_sub_celltype_all` | 亚细胞类型的完整逗号分隔字符串 |
 | `CASSIA_sub_celltype_1/2/3` | 拆分的排名候选亚细胞类型 |
 | `CASSIA_mixed_celltype` | 可能的混合细胞类型 |
-| `CASSIA_score` | 质量/共识评分 (0-100) |
+| `CASSIA_score` | 质量/共识评分 (0-100，如果 CSV 包含评分) |
 | `CASSIA_merged_grouping_1/2/3` | 层次分组(如果可用) |
 | `CASSIA_combined_celltype` | 格式为"一般类型 :: 亚类型" |
 
@@ -175,23 +175,23 @@ print(adata.uns['CASSIA'])
 
 ### 高级用法
 
-#### 直接使用 runCASSIA_batch 的 DataFrame
+#### 使用 runCASSIA_batch 的输出文件
 
 ```python
 # 在一个工作流程中运行 CASSIA 并添加结果
 markers = CASSIA.enhance_scanpy_markers(adata, n_genes=50)
 
-results_df = CASSIA.runCASSIA_batch(
+CASSIA.runCASSIA_batch(
     marker=markers,
     tissue="lung",
     species="human",
     output_name="lung_annotation"
 )
 
-# 直接从 DataFrame 添加注释(无需读取 CSV)
+# runCASSIA_batch() 没有返回值，结果写入 lung_annotation_summary.csv
 CASSIA.add_cassia_to_anndata(
     adata,
-    results_df,
+    "lung_annotation_summary.csv",
     cluster_col="leiden"
 )
 ```
@@ -252,17 +252,17 @@ markers = CASSIA.enhance_scanpy_markers(adata, n_genes=50)
 print(f"提取了 {len(markers)} 个标记基因")
 
 # 运行 CASSIA 注释
-results = CASSIA.runCASSIA_batch(
+CASSIA.runCASSIA_batch(
     marker=markers,
     tissue="blood",
     species="human",
     output_name="pbmc_annotation",
-    model="anthropic/claude-sonnet-5.5",
+    model="anthropic/claude-sonnet-5.6",
     provider="openrouter"
 )
 
 # 将注释添加到 AnnData
-CASSIA.add_cassia_to_anndata(adata, results)
+CASSIA.add_cassia_to_anndata(adata, "pbmc_annotation_summary.csv")
 
 # 可视化
 sc.pl.umap(adata, color=['leiden', 'CASSIA_general_celltype'], ncols=2)
@@ -304,8 +304,9 @@ markers = CASSIA.enhance_scanpy_markers(adata, cluster_col="my_clusters")
 
 ```python
 # 查看簇名称
+import pandas as pd
 print("AnnData 簇:", adata.obs['leiden'].unique())
-print("CASSIA 簇:", cassia_results['Cluster ID'].unique())
+print("CASSIA 簇:", pd.read_csv(cassia_results)['Cluster ID'].unique())
 
 # 默认启用模糊匹配
 CASSIA.add_cassia_to_anndata(adata, cassia_results, fuzzy_match=True)

@@ -17,12 +17,12 @@ Routes all CASSIA API calls through a Cloudflare Worker proxy.
 Users still provide their own API keys (BYOK) — only network traffic is relayed.
 }
 \details{
-Note: CASSIA auto-detects China timezone and enables the proxy automatically.
-Use this function to override: set_proxy(NULL) to disable, set_proxy("china") to re-enable.
+The proxy is off by default. Turn it on with set_proxy("china") and off again with
+set_proxy(NULL).
 }
 \examples{
 \dontrun{
-set_proxy(NULL)      # Disable auto-detected proxy
-set_proxy("china")   # Re-enable proxy
+set_proxy("china")   # Route API calls through the proxy
+set_proxy(NULL)      # Back to direct connections
 }
 }

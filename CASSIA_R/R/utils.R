@@ -11,7 +11,7 @@
 #' \itemize{
 #'   \item OpenAI: gpt-6-luna
 #'   \item Anthropic: claude-haiku-5-5
-#'   \item OpenRouter: google/gemini-3.5-flash-lite
+#'   \item OpenRouter: deepseek/deepseek-v4.1-flash-1214
 #' }
 #'
 #' @param provider Specific provider to validate ('openai', 'anthropic', 'openrouter').

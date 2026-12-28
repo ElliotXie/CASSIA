@@ -100,7 +100,7 @@ markers = CASSIA.enhance_scanpy_markers(
 markers = CASSIA.enhance_scanpy_markers(adata, n_genes=50)
 
 # Run CASSIA batch annotation
-results = CASSIA.runCASSIA_batch(
+CASSIA.runCASSIA_batch(
     marker=markers,
     tissue="brain",
     species="mouse",
@@ -123,7 +123,7 @@ Integrates CASSIA annotation results into an AnnData object. This function autom
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `adata` | AnnData | *required* | Annotated data matrix |
-| `cassia_results` | str or DataFrame | *required* | Path to CASSIA results CSV file OR DataFrame from `runCASSIA_batch()` |
+| `cassia_results` | str or DataFrame | *required* | Path to a CASSIA results CSV file (e.g., `{output_name}_summary.csv`), or a DataFrame loaded from one |
 | `cluster_col` | str or None | None | Column name in `adata.obs` containing cluster assignments. If None, auto-detects (tries 'leiden', then 'louvain') |
 | `cassia_cluster_col` | str | "Cluster ID" | Column name in CASSIA results for cluster IDs |
 | `prefix` | str | "CASSIA_" | Prefix for new column names |
@@ -143,7 +143,7 @@ Adds the following columns to `adata.obs` (with specified prefix):
 | `CASSIA_sub_celltype_all` | Full comma-separated string of sub-celltypes |
 | `CASSIA_sub_celltype_1/2/3` | Split ranked alternative sub-celltypes |
 | `CASSIA_mixed_celltype` | Possible mixed cell types |
-| `CASSIA_score` | Quality/consensus score (0-100) |
+| `CASSIA_score` | Quality/consensus score (0-100, if the CSV contains scores) |
 | `CASSIA_merged_grouping_1/2/3` | Hierarchical groupings (if available) |
 | `CASSIA_combined_celltype` | Format "General :: Subtype" |
 
@@ -175,23 +175,23 @@ print(adata.uns['CASSIA'])
 
 ### Advanced Usage
 
-#### Using DataFrame directly from runCASSIA_batch
+#### Using the output file of runCASSIA_batch
 
 ```python
 # Run CASSIA and add results in one workflow
 markers = CASSIA.enhance_scanpy_markers(adata, n_genes=50)
 
-results_df = CASSIA.runCASSIA_batch(
+CASSIA.runCASSIA_batch(
     marker=markers,
     tissue="lung",
     species="human",
     output_name="lung_annotation"
 )
 
-# Add annotations directly from DataFrame (no need to read CSV)
+# runCASSIA_batch() returns nothing; it writes lung_annotation_summary.csv
 CASSIA.add_cassia_to_anndata(
     adata,
-    results_df,
+    "lung_annotation_summary.csv",
     cluster_col="leiden"
 )
 ```
@@ -252,17 +252,17 @@ markers = CASSIA.enhance_scanpy_markers(adata, n_genes=50)
 print(f"Extracted {len(markers)} marker genes")
 
 # Run CASSIA annotation
-results = CASSIA.runCASSIA_batch(
+CASSIA.runCASSIA_batch(
     marker=markers,
     tissue="blood",
     species="human",
     output_name="pbmc_annotation",
-    model="anthropic/claude-sonnet-5.5",
+    model="anthropic/claude-sonnet-5.6",
     provider="openrouter"
 )
 
 # Add annotations to AnnData
-CASSIA.add_cassia_to_anndata(adata, results)
+CASSIA.add_cassia_to_anndata(adata, "pbmc_annotation_summary.csv")
 
 # Visualize
 sc.pl.umap(adata, color=['leiden', 'CASSIA_general_celltype'], ncols=2)
@@ -304,8 +304,9 @@ markers = CASSIA.enhance_scanpy_markers(adata, cluster_col="my_clusters")
 
 ```python
 # View cluster names
+import pandas as pd
 print("AnnData clusters:", adata.obs['leiden'].unique())
-print("CASSIA clusters:", cassia_results['Cluster ID'].unique())
+print("CASSIA clusters:", pd.read_csv(cassia_results)['Cluster ID'].unique())
 
 # Fuzzy matching is enabled by default
 CASSIA.add_cassia_to_anndata(adata, cassia_results, fuzzy_match=True)

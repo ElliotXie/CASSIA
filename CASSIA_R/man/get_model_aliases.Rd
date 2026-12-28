@@ -20,8 +20,8 @@ Get all aliases for a model.
 \examples{
 \dontrun{
 # Get aliases for models
-get_model_aliases("gpt-4o")
-get_model_aliases("claude-sonnet-5-5")
-get_model_aliases("google/gemini-3.8-flash")
+get_model_aliases("gpt-6.1-terra")
+get_model_aliases("claude-sonnet-5-6")
+get_model_aliases("google/gemini-helium")
 }
 }

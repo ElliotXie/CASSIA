@@ -1,0 +1,10 @@
+---
+import Base from '@/layouts/Base.astro'
+import ScoringClient from '@/components/tools/ScoringClient'
+---
+<Base title="Scoring Agent - CASSIA" description="Score and evaluate cell type annotations using AI-powered analysis.">
+  {/* The tool depends on files and keys that only exist in the browser. */}
+  <ScoringClient client:only="react">
+    <div slot="fallback" class="mx-auto max-w-[1160px] px-[max(20px,3vw)] py-14"><h1 class="text-4xl font-medium md:text-5xl">Scoring Agent</h1><p class="mt-3 text-lg text-dim">Loading…</p></div>
+  </ScoringClient>
+</Base>

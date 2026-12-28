@@ -29,6 +29,45 @@ def _is_claude5_model(model_lower: str) -> bool:
     """
     return bool(_CLAUDE5_PATTERN.search(model_lower or ""))
 
+
+# Model families that spend part of the output limit on thinking. Matching is by
+# family so a point release inherits the rule instead of needing a new entry.
+_REASONING_PATTERN = re.compile(
+    r"gpt-?[56]|claude-(?:opus|sonnet|haiku)-5|claude-(?:fable|mythos)"
+    r"|deepseek-(?:v4|flash)|gemini-(?:[34]|helium)|grok-4|kimi-k3|qwen4"
+    r"|glm-5|minimax-m[34]|mistral-5"
+)
+
+# Models that reject reasoning effort "none".
+_ALWAYS_REASONS_PATTERN = re.compile(
+    r"gpt-6\.[23]|gpt-6(?:\.\d)?-astra|claude-(?:opus|sonnet)-5[.-][5-9]|claude-(?:fable|mythos)"
+    r"|gemini-(?:[34]|helium)|grok-4\.[5-9]|glm-5\.[34]|minimax-m(?:3\.1|4)"
+)
+
+REASONING_OUTPUT_TOKENS = 16384
+
+
+def is_reasoning_model(model: Optional[str]) -> bool:
+    """Whether *model* belongs to a family that thinks before it answers."""
+    return bool(_REASONING_PATTERN.search((model or "").lower()))
+
+
+def output_token_budget(model: Optional[str], requested: int) -> int:
+    """Raise a full-answer budget for models that also bill thinking against it.
+
+    CASSIA's 4,096-token budgets predate reasoning models and can run out before
+    any text is produced. Short budgets (connection tests, helper prompts) stay.
+    """
+    if requested and requested >= 4096 and is_reasoning_model(model):
+        return max(requested, REASONING_OUTPUT_TOKENS)
+    return requested
+
+
+def _is_deepseek_thinking_model(model: Optional[str]) -> bool:
+    """DeepSeek V4, including ``deepseek-flash``, its name on DeepSeek's own API."""
+    return bool(re.search(r"deepseek-(?:v4|flash)", (model or "").lower()))
+
+
 def _is_deepseek_endpoint(provider: str) -> bool:
     """Return whether *provider* is DeepSeek's official API endpoint."""
     try:
@@ -283,7 +322,7 @@ def _handle_api_error(exc: Exception, provider: str, model: str) -> None:
         logger.error(
             f"Model '{model}' not found for {provider}. "
             f"Run CASSIA.print_available_models('{provider}') to see available models. "
-            f"Or try a current model like 'gpt-6.1-terra' or 'claude-sonnet-5-5'."
+            f"Or try a current model like 'gpt-6.1-terra' or 'claude-sonnet-5-6'."
         )
 
     # Insufficient quota/credits
@@ -428,6 +467,10 @@ def call_llm(
                 env_var_display = env_var if env_var else f"{provider.upper()}_API_KEY"
                 raise ValueError(f"API key not provided and {env_var_display} not found in environment")
     
+    max_tokens = output_token_budget(model, max_tokens)
+    if reasoning and reasoning.get("effort") == "none" and _ALWAYS_REASONS_PATTERN.search((model or "").lower()):
+        reasoning = {**reasoning, "effort": "low"}
+
     # Prepare messages format
     messages = []
     if system_prompt:
@@ -566,7 +609,7 @@ def call_llm(
             if system_prompt and not any(msg.get('role') == 'system' for msg in api_messages):
                 api_messages.insert(0, {"role": "system", "content": system_prompt})
 
-        if _is_deepseek_endpoint(provider) and "deepseek-v4" in model.lower():
+        if _is_deepseek_endpoint(provider) and _is_deepseek_thinking_model(model):
             request_params = _add_deepseek_thinking_params(request_params, reasoning)
 
         # Call the API with the proper message history
@@ -739,16 +782,15 @@ def call_llm(
             data["max_tokens"] = max_tokens
 
         # Add reasoning configuration only for models that support it.
-        # OpenRouter's Anthropic Claude models do not accept the reasoning parameter.
         if reasoning:
-            supports_reasoning = any(m in model_lower for m in ["gpt-5", "gpt5", "gpt-6", "gpt6", "o1", "o3", "o4", "kimi-k2.6", "deepseek/deepseek-v4"])
+            supports_reasoning = any(m in model_lower for m in ["gpt-5", "gpt5", "gpt-6", "gpt6", "o1", "o3", "o4", "kimi-k2.6"]) or is_reasoning_model(model)
             if supports_reasoning:
                 data["reasoning"] = reasoning
 
         try:
-            # DeepSeek V4's full thinking pass can legitimately exceed the
-            # legacy three-minute read timeout on CASSIA's long prompts.
-            request_timeout = 600 if "deepseek/deepseek-v4" in model_lower else 180
+            # A full thinking pass can legitimately exceed the legacy
+            # three-minute read timeout on CASSIA's long prompts.
+            request_timeout = 600 if is_reasoning_model(model) else 180
             response = requests.post(url, headers=headers, data=json.dumps(data), timeout=request_timeout)
             response.raise_for_status()
             response_json = response.json()

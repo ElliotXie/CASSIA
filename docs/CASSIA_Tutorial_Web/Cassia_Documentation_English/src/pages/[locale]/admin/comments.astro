@@ -1,0 +1,12 @@
+---
+import { AdminComments } from '@/components/admin-comments'
+import Base from '@/layouts/Base.astro'
+import { localeParams, type Locale } from '@/lib/i18n'
+
+export const getStaticPaths = localeParams
+
+const locale = Astro.params.locale as Locale
+---
+<Base title="Comment Moderation" {locale} alternates={{ en: '/en/admin/comments', zh: '/zh/admin/comments' }} noindex>
+  <AdminComments client:load />
+</Base>

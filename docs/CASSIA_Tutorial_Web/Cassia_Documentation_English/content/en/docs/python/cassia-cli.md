@@ -17,11 +17,11 @@ cassia annotate -i markers.csv --backend codex-cli --tissue brain --species huma
 
 | Backend | Tool | Executable | Model selection |
 |---------|------|------------|-----------------|
-| `openrouter` | OpenRouter API | — | `--model`, e.g. `anthropic/claude-sonnet-5.5` (needs `OPENROUTER_API_KEY`) |
+| `openrouter` | OpenRouter API | — | `--model`, e.g. `anthropic/claude-sonnet-5.6` (needs `OPENROUTER_API_KEY`) |
 | `openai` | OpenAI API | — | `--model`, e.g. `gpt-6.1-terra` (needs `OPENAI_API_KEY`) |
-| `anthropic` | Anthropic API | — | `--model`, e.g. `claude-sonnet-5-5` (needs `ANTHROPIC_API_KEY`) |
+| `anthropic` | Anthropic API | — | `--model`, e.g. `claude-sonnet-5-6` (needs `ANTHROPIC_API_KEY`) |
 | `https://...` | Any OpenAI-compatible API | — | `--model`, passed through unchanged |
-| `claude-cli` | Claude Code | `claude` | `--model`, e.g. `claude-sonnet-5-5` |
+| `claude-cli` | Claude Code | `claude` | `--model`, e.g. `claude-sonnet-5-6` |
 | `codex-cli` | OpenAI Codex CLI | `codex` | `--model`, e.g. `gpt-6-luna` |
 | `cursor-agent` | Cursor Agent | `cursor-agent` | `--model`, e.g. `composer-2.5` |
 | `opencode` | OpenCode | `opencode` | `--model`, e.g. `opencode/ling-3.0-flash-fin-free` |
@@ -41,7 +41,7 @@ dsh --profile headless --approval-policy never    # prompt is sent on stdin
 
 - The final answer is read from stdout. DSH writes its reasoning to stderr, which CASSIA does not parse.
 - `--approval-policy never` makes DSH reject any tool call that would need a human approval instead of waiting forever, so unattended runs never hang.
-- DSH chooses the model from its profile config (`@deepseek-ai/dsh-agent-default-model`, for example `model: deepseek-v4-pro`), so CASSIA refuses `--model` with this backend. Change the model in DSH instead.
+- DSH chooses the model from its profile config (`@deepseek-ai/dsh-agent-default-model`, for example `model: deepseek-flash`), so CASSIA refuses `--model` with this backend. Change the model in DSH instead.
 - DSH reads `DEEPSEEK_API_KEY` from the environment, then from `.env` in the working directory, then from `$DSH_HOME/.env`.
 - The `dsh` executable must be on `PATH`; `cassia doctor` shows whether it was found.
 
@@ -52,7 +52,7 @@ cassia annotate -i markers.csv --backend dsh-cli --tissue brain --species human 
 
 ### Custom shell backend
 
-Any tool that reads a prompt and prints an answer can be used with `--backend shell`. Placeholders are shell-quoted: `{prompt}`, `{prompt_file}`, `{input}`, `{out}`, `{cluster}`, `{agent_output_file}` (add `_raw` for the unquoted value).
+Any tool that reads a prompt and prints an answer can be used with `--backend shell`. Placeholders are shell-quoted: `{prompt}`, `{prompt_file}`, `{input}`, `{out}`, `{cluster}`, `{agent_output_file}` (on macOS and Linux, the unquoted `_raw` variants are rejected).
 
 ```bash
 cassia annotate -i markers.csv --backend shell \
@@ -81,7 +81,8 @@ cassia annotate -i raw_findallmarkers.csv --cluster 3 --major-cluster-info "huma
 
 Every completed run writes structured JSON plus deterministic reports:
 
-- `one-shot` / `validated`: `results.json`, `summary.csv`, `report.md`, `report.html`, `run_manifest.json`
+- API backends: `cassia_results_summary.csv`, `cassia_results_conversations.json`, `cassia_results_report.html`, `run_manifest.json`
+- `one-shot` / `validated` with an agent backend: `results.json`, `summary.csv`, `report.md`, `report.html`, `run_manifest.json`
 - `fused-boost`: `final.json`, `boost_manifest.json`, `report.md`, `summary.html`
 
 `cassia report RUN_DIR` rebuilds the Markdown and HTML reports from saved artifacts without an LLM call. `cassia resume RUN_DIR` continues an interrupted agent run.

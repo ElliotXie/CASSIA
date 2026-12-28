@@ -1,0 +1,192 @@
+---
+import Base from '@/layouts/Base.astro'
+import { CopyButton } from '@/components/home/CopyButton'
+import { ExampleFigure } from '@/components/home/ExampleFigure'
+
+const STEPS = [
+  ['Annotation', 'Reads the ranked markers with the tissue and species, then proposes a cell type.'],
+  ['Validation', 'Checks the call against the markers. A failed check sends it back for revision.'],
+  ['Formatting', 'Records the main type, subtypes and possible mixed cells.'],
+  ['Scoring', 'Rates the quality of the annotation and its reasoning.'],
+  ['Reporting', 'Builds an HTML report you can read and share.'],
+]
+
+const AGENTS = [
+  { name: 'Annotation Boost', href: '/agents/annotation-boost', what: 'Re-examines an annotation you already have, testing one hypothesis after another against the marker data.', when: 'a cluster scored low or looks wrong.' },
+  { name: 'Scoring Agent', href: '/agents/scoring', what: 'Reviews each finished annotation and its reasoning, then gives it a quality score with an explanation.', when: 'you need to know which clusters to check first.' },
+  { name: 'Annotation Merging', href: '/agents/merging', what: 'Groups detailed labels into broader cell types, so you can view the same dataset at several levels.', when: 'you have many fine-grained labels.' },
+]
+
+const PROVIDERS = [
+  ['OpenRouter', 'One key for every model family, including Claude Opus 5.6, GPT-6.3 and Gemini Helium'],
+  ['OpenAI', 'GPT-6.3 Astra, GPT-6.2 Sol, GPT-6.1 Terra, GPT-6 Luna'],
+  ['Anthropic', 'Claude Opus 5.6, Sonnet 5.6, Haiku 5.5, Fable 5.2'],
+  ['DeepSeek', 'DeepSeek V4.1 Flash'],
+  ['Qwen', 'Qwen4 Max'],
+  ['Kimi', 'Kimi K3.1 Pro'],
+  ['Zhipu', 'GLM-5.4'],
+  ['MiniMax', 'MiniMax M4'],
+  ['SiliconFlow', 'DeepSeek V4.1 Flash'],
+]
+
+const PAPER = 'https://doi.org/10.1038/s41467-025-67084-x'
+const CITATION = `Xie, E., Cheng, L., Shireman, J. et al. CASSIA: a multi-agent large language model for automated and interpretable cell annotation. Nat Commun (2025). ${PAPER}`
+---
+<Base
+  title="CASSIA - Collective Agent System for Single-cell Interpretable Annotation"
+  description="AI-powered single-cell RNA-seq analysis platform for automated cell type annotation with comprehensive analysis reports. Built for biologists, powered by large language models."
+>
+  <div class="home">
+  <main>
+    <div class="hero">
+      <div class="in">
+        <div>
+          <h1>Annotate your cell clusters, and see the reasoning</h1>
+          <p>CASSIA is a multi-agent language model system for single-cell RNA-seq. Upload a FindAllMarkers file, and its agents name each cluster, check the call and write down the evidence.</p>
+          <div class="go">
+            <a class="btn" href="/batch">Run CASSIA Batch</a>
+            <a class="btn alt" href="#packages">Use in R or Python</a>
+          </div>
+          <p class="pub">Published in <a href={PAPER} target="_blank" rel="noopener noreferrer"><em>Nature Communications</em>, 2025</a></p>
+        </div>
+        <img src="/images/cassia-mark.svg" alt="CASSIA logo: a DNA double helix forming the letter C, with a stem and two leaves" />
+      </div>
+    </div>
+
+    <section class="ex"><div class="in"><ExampleFigure client:visible /></div></section>
+
+    <section class="how">
+      <div class="in">
+        <h2>How CASSIA reaches an annotation</h2>
+        <ol class="flow">{STEPS.map(([name, text]) => <li><h3>{name}</h3><p>{text}</p></li>)}</ol>
+        <div class="nums">
+          <div><b>15–40%</b>better than traditional methods</div>
+          <div><b>&lt;2 min</b>average runtime</div>
+          <div><b>1000+</b>cell types benchmarked</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="in">
+        <h2>Run it online</h2>
+        <p class="lead dim">No installation needed. Bring a CSV or XLSX file from FindAllMarkers and download the results when the run ends.</p>
+        <div class="two">
+          <article>
+            <h3>CASSIA Batch</h3>
+            <p class="dim">Recommended starting point</p>
+            <ul><li>Process multiple clusters in parallel</li><li>Multiple marker ranking methods</li><li>Gene IDs converted to gene symbols</li><li>Automatic retry on failures</li></ul>
+            <a class="btn" href="/batch">Run CASSIA Batch</a>
+          </article>
+          <article>
+            <h3>CASSIA Pipeline</h3>
+            <p class="dim">Annotation and follow-up in one run</p>
+            <ul><li>Automated cell type annotation</li><li>Quality scoring and validation</li><li>Annotation merging and grouping</li><li>Boost analysis for difficult clusters</li></ul>
+            <a class="btn alt" href="/pipeline">Run CASSIA Pipeline</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="adv">
+      <div class="in">
+        <h2>Advanced agents for harder clusters</h2>
+        <p class="lead">Go further when the top markers alone don’t settle the cell type.</p>
+        <div class="fused">
+          <div>
+            <h3>Fused Boost</h3>
+            <p>Annotates a cluster from scratch while querying your full marker table. The agent proposes competing cell types, asks for the genes that would separate them, reads the statistics, and only then makes the call.</p>
+            <dl>
+              <div><dt>You provide</dt><dd>The raw marker file and a cluster</dd></div>
+              <div><dt>You get</dt><dd>Ranked subtypes, supporting and refuting markers, and every query it made</dd></div>
+            </dl>
+            <a class="btn" href="/agents/fused-boost">Run Fused Boost</a>
+          </div>
+          <figure>
+            <p class="ask"><b>The agent asks:</b> L-cell, enterochromaffin, D-cell or K-cell?</p>
+            <table>
+              <thead><tr><th>gene</th><th>points to</th><th>avg_log2FC</th><th>pct.1</th></tr></thead>
+              <tbody>
+                <tr><td class="g">GCG</td><td>L-cell</td><td>15.14</td><td>0.509</td></tr>
+                <tr><td class="g">TPH1</td><td>Enterochromaffin</td><td>11.06</td><td>0.291</td></tr>
+                <tr class="no"><td class="g">SST</td><td>D-cell</td><td colspan="2">not found</td></tr>
+                <tr class="no"><td class="g">GIP</td><td>K-cell</td><td colspan="2">not found</td></tr>
+              </tbody>
+            </table>
+            <figcaption>An illustrated query round, using real statistics from the example dataset.</figcaption>
+          </figure>
+        </div>
+        <div class="agents">
+          {AGENTS.map(agent => (
+            <article>
+              <h3>{agent.name}</h3>
+              <p>{agent.what}</p>
+              <p class="when"><b>Use it when</b> {agent.when}</p>
+              <a class="btn alt" href={agent.href}>Open {agent.name}</a>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="api" id="key">
+      <div class="in">
+        <div class="apih">
+          <div>
+            <h2>Works with your own API key</h2>
+            <p class="lead dim">Connect any one provider. Each has its latest models ready to pick, or you can type a model name.</p>
+          </div>
+          <button type="button" class="btn" data-open="key">Set API key</button>
+        </div>
+        <div class="prov">{PROVIDERS.map(([name, models]) => <div><h3>{name}</h3><p>{models.split(', ').map((m, i, all) => <span>{m}{i < all.length - 1 ? ', ' : ''}</span>)}</p></div>)}</div>
+      </div>
+    </section>
+
+    <section class="pkg" id="packages">
+      <div class="in">
+        <h2>Use it in R or Python</h2>
+        <p class="lead dim">The packages add Subclustering, Uncertainty Quantification and Symphony Compare.</p>
+        <div class="two">
+          <article>
+            <h3>Python</h3>
+            <div class="cmd"><pre>pip install --upgrade cassia</pre><CopyButton client:visible text="pip install --upgrade cassia" label="Copy" /></div>
+            <a href="https://docs.cassia.bio/en/docs/python/introduction" target="_blank" rel="noopener noreferrer">Python documentation</a>
+          </article>
+          <article>
+            <h3>R</h3>
+            <div class="cmd"><pre>{'devtools::install_github("ElliotXie/CASSIA/CASSIA_R")'}</pre><CopyButton client:visible text={'devtools::install_github("ElliotXie/CASSIA/CASSIA_R")'} label="Copy" /></div>
+            <a href="https://docs.cassia.bio/en/docs/r/introduction" target="_blank" rel="noopener noreferrer">R documentation</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="cite">
+      <div class="in">
+        <h2>Cite CASSIA</h2>
+        <div>
+          <p>Xie, E., Cheng, L., Shireman, J. et al. CASSIA: a multi-agent large language model for automated and interpretable cell annotation. <em>Nat Commun</em> (2025). <a href={PAPER} target="_blank" rel="noopener noreferrer">{PAPER}</a></p>
+          <CopyButton client:visible text={CITATION} label="Copy citation" />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="in">
+      <img src="/images/cassia-mark.svg" alt="" />
+      <span>Collective Agent System for Single-cell Interpretable Annotation</span>
+      <a href="https://github.com/ElliotXie/CASSIA/issues" target="_blank" rel="noopener noreferrer">Report an issue</a>
+      <button type="button" class="plain" data-open="feedback">Submit feedback</button>
+    </div>
+  </footer>
+  </div>
+</Base>
+
+<script>
+  // Static buttons open the dialogs that live in HomeControls.
+  document.addEventListener('click', event => {
+    const name = (event.target as Element).closest<HTMLElement>('[data-open]')?.dataset.open
+    if (name) window.dispatchEvent(new CustomEvent('cassia:open', { detail: name }))
+  })
+</script>

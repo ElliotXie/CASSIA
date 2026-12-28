@@ -18,6 +18,13 @@
 
 ## 📰 更新
 
+> **2026-12-27**
+> 🔧 **CASSIA v1.4.3 发布：更新到最新模型并修复问题。**
+> 更新方式：`pip install --upgrade cassia` 或 `remotes::install_github("ElliotXie/CASSIA/CASSIA_R", force = TRUE, upgrade = "never")`。
+> - **最新模型**：默认模型与别名已更新为 Claude Opus 5.6 / Sonnet 5.6 和 Gemini Helium。推理模型的输出上限已调大，不会再因思考过长而返回空答案。
+> - **R 修复**：`runCASSIA()` 恢复可用，`symphonyCompare()` 的默认预设有效，`runCASSIA_n_times()` 支持 `reasoning`，`runCASSIA_pipeline()` 的 `search_strategy` 会生效。
+> - **Python 修复**：合并时 `temperature` 会生效，亚群分析可直接传入 CSV 路径，评分报告支持当前的批量注释输出。
+
 > **2026-12-13**
 > 🚀 **CASSIA v1.4.2 发布：新模型、更多智能体后端和新的注释流程。**
 > 更新方式：`pip install --upgrade cassia` 或 `remotes::install_github("ElliotXie/CASSIA/CASSIA_R", force = TRUE, upgrade = "never")`。
@@ -172,7 +179,7 @@ runCASSIA_batch(
     output_name = "cassia_results",              # 输出文件名
     tissue = "Large Intestine",                  # 组织类型
     species = "Human",                           # 物种
-    model = "anthropic/claude-sonnet-5.5",         # 使用的模型
+    model = "anthropic/claude-sonnet-5.6",         # 使用的模型
     provider = "openrouter",                     # API 提供商
     max_workers = 4                              # 并行工作线程数
 )
@@ -195,27 +202,27 @@ runCASSIA_batch(
 
 ### OpenRouter
 
-- `anthropic/claude-sonnet-5.5`: 均衡默认（推荐）
+- `anthropic/claude-sonnet-5.6`: 均衡默认（推荐）
 - `openai/gpt-6.3-astra`: 当前 OpenAI 旗舰
 - `openai/gpt-6.1-terra`: OpenAI 均衡选项
 - `google/gemini-4-carbon`: Google 最强的 Gemini 4 模型
 - `google/gemini-4-neon`: 速度快、价格适中的 Gemini 4 选项
-- `google/gemini-4-hydrogen`: 高性价比的 Gemini 4 选项
-- `google/gemini-3.8-flash`: 快速、低成本选项
-- `deepseek/deepseek-v4.1-flash-1017`: 极低成本选项
-- 同时支持 `x-ai/grok-4.7`、`moonshotai/kimi-k3.1-pro` 和 `meta-llama/llama-4-maverick`
+- `google/gemini-helium`: 最新的快速、高性价比 Gemini
+- `anthropic/claude-haiku-5.5`: 快速、低成本选项
+- `deepseek/deepseek-v4.1-flash-1214`: 极低成本选项
+- 同时支持 `x-ai/grok-4.7`、`moonshotai/kimi-k3.1-pro` 和 `z-ai/glm-5.4`
 
 ### Anthropic
 
-- `claude-sonnet-5-5`: 均衡默认（推荐）
-- `claude-opus-5-5`: 当前旗舰
+- `claude-sonnet-5-6`: 均衡默认（推荐）
+- `claude-opus-5-6`: 当前旗舰
 - `claude-haiku-5-5`: 快速选项
 
 ### 其他提供商
 
 这些模型可以通过其自有 API 使用。设置方法请参阅 [自定义 API 提供商](https://docs.cassia.bio/zh/docs/r/setting-up-cassia/#自定义-api-提供商)。
 
-- `deepseek-v4-flash` 或 `deepseek-v4-pro`（DeepSeek V4）。提供商：`https://api.deepseek.com`
+- `deepseek-flash`（DeepSeek V4.1 Flash 1214）。提供商：`https://api.deepseek.com`
 - `glm-5.4`（GLM 5.4）。提供商：`https://api.z.ai/api/paas/v4/`
 
 ### 本地 LLM

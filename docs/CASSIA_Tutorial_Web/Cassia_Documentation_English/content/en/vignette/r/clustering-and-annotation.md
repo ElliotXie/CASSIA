@@ -82,7 +82,7 @@ Now that we have our clusters and marker genes, we can use CASSIA for annotation
 
 
 ```r
-results <- runCASSIA_pipeline(
+runCASSIA_pipeline(
     output_file_name = "gtex_breast_annotation",
     tissue = "Breast",
     species = "Human",

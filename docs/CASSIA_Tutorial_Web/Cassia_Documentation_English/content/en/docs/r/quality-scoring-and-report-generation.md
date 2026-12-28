@@ -50,12 +50,13 @@ Keep the JSON beside the summary CSV with the matching base name (for example, `
 |-----------|---------|-------------|
 | `output_file` | `{input}_scored.csv` | Output file name for scored results |
 | `max_workers` | 4 | Number of parallel scoring threads |
-| `reasoning` | `NULL` | Reasoning depth for GPT-5 series via OpenRouter only (`"low"`, `"medium"`, `"high"`). See [Reasoning Effort Parameter](setting-up-cassia.md#reasoning-effort-parameter). |
+| `temperature` | 0 | Sampling temperature (0-1) |
+| `max_retries` | 1 | Max retries for failed API calls |
 
 ### Parameter Details
 
 **Model Selection**
-- Highly recommended: `openai/gpt-6.1-terra` or `anthropic/claude-sonnet-5.5` for best accuracy
+- Highly recommended: `openai/gpt-6.1-terra` or `anthropic/claude-sonnet-5.6` for best accuracy
 - Scoring requires strong reasoning capabilities to evaluate annotation quality
 
 ---
@@ -81,5 +82,5 @@ The scored CSV file includes:
 | Score Range | Confidence | Recommended Action |
 |-------------|------------|-------------------|
 | 90-100 | High | Strong evidence, annotation is reliable |
-| 76-89 | Good | Adequate evidence, generally trustworthy |
+| 75-89 | Good | Adequate evidence, generally trustworthy |
 | <75 | Low | Run through Annotation Boost Agent and Compare Agent |

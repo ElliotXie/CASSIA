@@ -2,25 +2,25 @@
   "presets": {
     "premium": [
       "google/gemini-4-carbon",
-      "anthropic/claude-opus-5.5",
+      "anthropic/claude-opus-5.6",
       "openai/gpt-6.3-astra",
       "x-ai/grok-4.7"
     ],
     "budget": [
-      "deepseek/deepseek-v4.1-flash-1017",
+      "deepseek/deepseek-v4.1-flash-1214",
       "openai/gpt-6-luna",
-      "meta-llama/llama-4-maverick",
-      "google/gemini-3.5-flash-lite"
+      "anthropic/claude-haiku-5.5",
+      "z-ai/glm-5.3-flash"
     ]
   },
   "personas": {
     "google/gemini-4-carbon": "Dr. Emmy Noether",
-    "anthropic/claude-opus-5.5": "Dr. Claude Shannon",
+    "anthropic/claude-opus-5.6": "Dr. Claude Shannon",
     "openai/gpt-6.3-astra": "Dr. Albert Einstein",
     "x-ai/grok-4.7": "Dr. Marie Curie",
-    "deepseek/deepseek-v4.1-flash-1017": "Dr. Alan Turing",
+    "deepseek/deepseek-v4.1-flash-1214": "Dr. Alan Turing",
     "openai/gpt-6-luna": "Dr. Nikola Tesla",
-    "meta-llama/llama-4-maverick": "Dr. Ada Lovelace",
-    "google/gemini-3.5-flash-lite": "Dr. Rosalind Franklin"
+    "anthropic/claude-haiku-5.5": "Dr. Rosalind Franklin",
+    "z-ai/glm-5.3-flash": "Dr. Ada Lovelace"
   }
 }

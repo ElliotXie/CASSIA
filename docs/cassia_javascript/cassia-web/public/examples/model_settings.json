@@ -1,6 +1,6 @@
 {
-  "version": "4.1.0",
-  "last_updated": "2026-12-13",
+  "version": "4.2.0",
+  "last_updated": "2026-12-27",
   "providers": {
     "openai": {
       "name": "OpenAI",
@@ -8,14 +8,10 @@
       "default_model": "gpt-6.1-terra",
       "recommended_model": "gpt-6.1-terra",
       "models": {
-        "gpt-6-astra": {
-          "actual_name": "gpt-6-astra",
-          "aliases": [
-            "gpt6",
-            "gpt-6",
-            "astra"
-          ],
-          "description": "GPT-6 Astra - current flagship for the hardest work",
+        "gpt-6.3-astra": {
+          "actual_name": "gpt-6.3-astra",
+          "aliases": [],
+          "description": "GPT-6.3 Astra - OpenAI flagship for the hardest work",
           "recommended": false,
           "cost_tier": "high",
           "context_window": 1050000,
@@ -26,14 +22,24 @@
             "merging"
           ]
         },
-        "gpt-5.6-terra": {
-          "actual_name": "gpt-5.6-terra",
-          "aliases": [
-            "gpt5",
-            "gpt-5",
-            "terra"
-          ],
-          "description": "GPT-5.6 Terra - balanced intelligence and cost",
+        "gpt-6.2-sol": {
+          "actual_name": "gpt-6.2-sol",
+          "aliases": [],
+          "description": "GPT-6.2 Sol - strong reasoning at moderate cost",
+          "recommended": false,
+          "cost_tier": "medium",
+          "context_window": 1050000,
+          "use_cases": [
+            "annotation",
+            "scoring",
+            "annotation_boost",
+            "merging"
+          ]
+        },
+        "gpt-6.1-terra": {
+          "actual_name": "gpt-6.1-terra",
+          "aliases": [],
+          "description": "GPT-6.1 Terra - balanced intelligence and cost",
           "recommended": true,
           "cost_tier": "medium",
           "context_window": 1050000,
@@ -44,14 +50,10 @@
             "merging"
           ]
         },
-        "gpt-5.6-luna": {
-          "actual_name": "gpt-5.6-luna",
-          "aliases": [
-            "gpt5luna",
-            "luna",
-            "mini"
-          ],
-          "description": "GPT-5.6 Luna - fast, cost-sensitive model",
+        "gpt-6-luna": {
+          "actual_name": "gpt-6-luna",
+          "aliases": [],
+          "description": "GPT-6 Luna - fast, low-cost model",
           "recommended": false,
           "cost_tier": "low",
           "context_window": 1050000,
@@ -67,17 +69,13 @@
     "anthropic": {
       "name": "Anthropic",
       "base_url": "https://api.anthropic.com",
-      "default_model": "claude-sonnet-5-5",
-      "recommended_model": "claude-sonnet-5-5",
+      "default_model": "claude-sonnet-5-6",
+      "recommended_model": "claude-sonnet-5-6",
       "models": {
-        "claude-opus-5": {
-          "actual_name": "claude-opus-5",
-          "aliases": [
-            "claude5opus",
-            "opus",
-            "claude-opus"
-          ],
-          "description": "Claude Opus 5 - current flagship model",
+        "claude-opus-5-6": {
+          "actual_name": "claude-opus-5-6",
+          "aliases": [],
+          "description": "Claude Opus 5.6 - Anthropic flagship",
           "recommended": false,
           "cost_tier": "high",
           "context_window": 1000000,
@@ -88,16 +86,12 @@
             "merging"
           ]
         },
-        "claude-sonnet-5": {
-          "actual_name": "claude-sonnet-5",
-          "aliases": [
-            "claude5sonnet",
-            "sonnet",
-            "claude-sonnet"
-          ],
-          "description": "Claude Sonnet 5 - balanced current-generation model",
+        "claude-sonnet-5-6": {
+          "actual_name": "claude-sonnet-5-6",
+          "aliases": [],
+          "description": "Claude Sonnet 5.6 - balanced model, CASSIA default",
           "recommended": true,
-          "cost_tier": "high",
+          "cost_tier": "medium",
           "context_window": 1000000,
           "use_cases": [
             "annotation",
@@ -106,17 +100,27 @@
             "merging"
           ]
         },
-        "claude-haiku-4-5": {
-          "actual_name": "claude-haiku-4-5",
-          "aliases": [
-            "claude45haiku",
-            "haiku",
-            "claude-haiku"
-          ],
-          "description": "Claude Haiku 4.5 - fast efficient model",
+        "claude-haiku-5-5": {
+          "actual_name": "claude-haiku-5-5",
+          "aliases": [],
+          "description": "Claude Haiku 5.5 - fast, low-cost model",
           "recommended": false,
           "cost_tier": "low",
-          "context_window": 200000,
+          "context_window": 1000000,
+          "use_cases": [
+            "annotation",
+            "scoring",
+            "annotation_boost",
+            "merging"
+          ]
+        },
+        "claude-fable-5-2": {
+          "actual_name": "claude-fable-5-2",
+          "aliases": [],
+          "description": "Claude Fable 5.2 - for demanding reasoning",
+          "recommended": false,
+          "cost_tier": "high",
+          "context_window": 1000000,
           "use_cases": [
             "annotation",
             "scoring",
@@ -129,17 +133,13 @@
     "openrouter": {
       "name": "OpenRouter",
       "base_url": "https://openrouter.ai/api/v1",
-      "default_model": "anthropic/claude-sonnet-5.5",
-      "recommended_model": "anthropic/claude-sonnet-5.5",
+      "default_model": "anthropic/claude-sonnet-5.6",
+      "recommended_model": "anthropic/claude-sonnet-5.6",
       "models": {
-        "openai/gpt-6-astra": {
-          "actual_name": "openai/gpt-6-astra",
-          "aliases": [
-            "gpt-6-astra",
-            "gpt6",
-            "astra"
-          ],
-          "description": "GPT-6 Astra - current OpenAI flagship",
+        "openai/gpt-6.3-astra": {
+          "actual_name": "openai/gpt-6.3-astra",
+          "aliases": [],
+          "description": "GPT-6.3 Astra - OpenAI flagship for the hardest work",
           "recommended": false,
           "cost_tier": "high",
           "context_window": 1050000,
@@ -150,14 +150,24 @@
             "merging"
           ]
         },
-        "openai/gpt-5.6-terra": {
-          "actual_name": "openai/gpt-5.6-terra",
-          "aliases": [
-            "gpt-5.6-terra",
-            "gpt5",
-            "terra"
-          ],
-          "description": "GPT-5.6 Terra - balanced intelligence and cost",
+        "openai/gpt-6.2-sol": {
+          "actual_name": "openai/gpt-6.2-sol",
+          "aliases": [],
+          "description": "GPT-6.2 Sol - strong reasoning at moderate cost",
+          "recommended": false,
+          "cost_tier": "medium",
+          "context_window": 1050000,
+          "use_cases": [
+            "annotation",
+            "scoring",
+            "annotation_boost",
+            "merging"
+          ]
+        },
+        "openai/gpt-6.1-terra": {
+          "actual_name": "openai/gpt-6.1-terra",
+          "aliases": [],
+          "description": "GPT-6.1 Terra - balanced intelligence and cost",
           "recommended": true,
           "cost_tier": "medium",
           "context_window": 1050000,
@@ -168,14 +178,10 @@
             "merging"
           ]
         },
-        "openai/gpt-5.6-luna": {
-          "actual_name": "openai/gpt-5.6-luna",
-          "aliases": [
-            "gpt-5.6-luna",
-            "luna",
-            "mini"
-          ],
-          "description": "GPT-5.6 Luna - fast, cost-sensitive model",
+        "openai/gpt-6-luna": {
+          "actual_name": "openai/gpt-6-luna",
+          "aliases": [],
+          "description": "GPT-6 Luna - fast, low-cost model",
           "recommended": false,
           "cost_tier": "low",
           "context_window": 1050000,
@@ -186,13 +192,10 @@
             "merging"
           ]
         },
-        "anthropic/claude-opus-5": {
-          "actual_name": "anthropic/claude-opus-5",
-          "aliases": [
-            "claude-opus-5",
-            "opus"
-          ],
-          "description": "Claude Opus 5 - current Anthropic flagship",
+        "anthropic/claude-opus-5.6": {
+          "actual_name": "anthropic/claude-opus-5.6",
+          "aliases": [],
+          "description": "Claude Opus 5.6 - Anthropic flagship",
           "recommended": false,
           "cost_tier": "high",
           "context_window": 1000000,
@@ -203,14 +206,39 @@
             "merging"
           ]
         },
-        "anthropic/claude-sonnet-5": {
-          "actual_name": "anthropic/claude-sonnet-5",
-          "aliases": [
-            "claude-sonnet-5",
-            "sonnet"
-          ],
-          "description": "Claude Sonnet 5 - balanced current-generation model",
+        "anthropic/claude-sonnet-5.6": {
+          "actual_name": "anthropic/claude-sonnet-5.6",
+          "aliases": [],
+          "description": "Claude Sonnet 5.6 - balanced model, CASSIA default",
           "recommended": true,
+          "cost_tier": "medium",
+          "context_window": 1000000,
+          "use_cases": [
+            "annotation",
+            "scoring",
+            "annotation_boost",
+            "merging"
+          ]
+        },
+        "anthropic/claude-haiku-5.5": {
+          "actual_name": "anthropic/claude-haiku-5.5",
+          "aliases": [],
+          "description": "Claude Haiku 5.5 - fast, low-cost model",
+          "recommended": false,
+          "cost_tier": "low",
+          "context_window": 1000000,
+          "use_cases": [
+            "annotation",
+            "scoring",
+            "annotation_boost",
+            "merging"
+          ]
+        },
+        "anthropic/claude-fable-5.2": {
+          "actual_name": "anthropic/claude-fable-5.2",
+          "aliases": [],
+          "description": "Claude Fable 5.2 - for demanding reasoning",
+          "recommended": false,
           "cost_tier": "high",
           "context_window": 1000000,
           "use_cases": [
@@ -220,66 +248,10 @@
             "merging"
           ]
         },
-        "anthropic/claude-haiku-4.5": {
-          "actual_name": "anthropic/claude-haiku-4.5",
-          "aliases": [
-            "claude-haiku-4.5",
-            "haiku"
-          ],
-          "description": "Claude Haiku 4.5 - fast efficient model",
-          "recommended": false,
-          "cost_tier": "low",
-          "context_window": 200000,
-          "use_cases": [
-            "annotation",
-            "scoring",
-            "annotation_boost",
-            "merging"
-          ]
-        },
-        "google/gemini-3.8-flash": {
-          "actual_name": "google/gemini-3.8-flash",
-          "aliases": [
-            "gemini-3.8-flash",
-            "gemini",
-            "flash"
-          ],
-          "description": "Gemini 3.8 Flash - current fast general-purpose model",
-          "recommended": true,
-          "cost_tier": "low",
-          "context_window": 1048576,
-          "use_cases": [
-            "annotation",
-            "scoring",
-            "annotation_boost",
-            "merging"
-          ]
-        },
-        "google/gemini-3.5-flash-lite": {
-          "actual_name": "google/gemini-3.5-flash-lite",
-          "aliases": [
-            "gemini-3.5-flash-lite",
-            "flash-lite"
-          ],
-          "description": "Gemini 3.5 Flash-Lite - low-cost high-throughput model",
-          "recommended": false,
-          "cost_tier": "very_low",
-          "context_window": 1048576,
-          "use_cases": [
-            "annotation",
-            "scoring",
-            "annotation_boost",
-            "merging"
-          ]
-        },
-        "google/gemini-3.1-pro-preview": {
-          "actual_name": "google/gemini-3.1-pro-preview",
-          "aliases": [
-            "gemini-3.1-pro-preview",
-            "gemini-pro",
-            "pro"
-          ],
-          "description": "Gemini 3.1 Pro Preview - advanced reasoning model",
+        "google/gemini-4-carbon": {
+          "actual_name": "google/gemini-4-carbon",
+          "aliases": [],
+          "description": "Gemini 4 Carbon - Google flagship",
           "recommended": false,
           "cost_tier": "high",
           "context_window": 1048576,
@@ -290,13 +262,38 @@
             "merging"
           ]
         },
-        "deepseek/deepseek-v4-flash-0731": {
-          "actual_name": "deepseek/deepseek-v4-flash-0731",
-          "aliases": [
-            "deepseek-v4-flash",
-            "deepseek"
-          ],
-          "description": "DeepSeek V4 Flash 0731 - efficient current-generation model",
+        "google/gemini-4-neon": {
+          "actual_name": "google/gemini-4-neon",
+          "aliases": [],
+          "description": "Gemini 4 Neon - advanced Gemini 4 model",
+          "recommended": false,
+          "cost_tier": "high",
+          "context_window": 1048576,
+          "use_cases": [
+            "annotation",
+            "scoring",
+            "annotation_boost",
+            "merging"
+          ]
+        },
+        "google/gemini-helium": {
+          "actual_name": "google/gemini-helium",
+          "aliases": [],
+          "description": "Gemini Helium - fast, high-efficiency model",
+          "recommended": true,
+          "cost_tier": "medium",
+          "context_window": 1048576,
+          "use_cases": [
+            "annotation",
+            "scoring",
+            "annotation_boost",
+            "merging"
+          ]
+        },
+        "deepseek/deepseek-v4.1-flash-1214": {
+          "actual_name": "deepseek/deepseek-v4.1-flash-1214",
+          "aliases": [],
+          "description": "DeepSeek V4.1 Flash - very low-cost model, December 2026 release",
           "recommended": true,
           "cost_tier": "very_low",
           "context_window": 1048576,
@@ -309,13 +306,10 @@
         },
         "deepseek/deepseek-v4-pro-0813": {
           "actual_name": "deepseek/deepseek-v4-pro-0813",
-          "aliases": [
-            "deepseek-v4-pro",
-            "deepseek-pro"
-          ],
-          "description": "DeepSeek V4 Pro 0813 - higher-capability current-generation model",
+          "aliases": [],
+          "description": "DeepSeek V4 Pro - higher-capability DeepSeek model",
           "recommended": false,
-          "cost_tier": "medium",
+          "cost_tier": "low",
           "context_window": 1048576,
           "use_cases": [
             "annotation",
@@ -324,31 +318,10 @@
             "merging"
           ]
         },
-        "meta-llama/llama-4-maverick": {
-          "actual_name": "meta-llama/llama-4-maverick",
-          "aliases": [
-            "llama-4-maverick",
-            "llama",
-            "maverick"
-          ],
-          "description": "Llama 4 Maverick - open-weight general-purpose model",
-          "recommended": false,
-          "cost_tier": "low",
-          "context_window": 128000,
-          "use_cases": [
-            "annotation",
-            "scoring",
-            "annotation_boost",
-            "merging"
-          ]
-        },
-        "x-ai/grok-4.6": {
-          "actual_name": "x-ai/grok-4.6",
-          "aliases": [
-            "grok-4.6",
-            "grok"
-          ],
-          "description": "Grok 4.6 - current xAI flagship",
+        "x-ai/grok-4.7": {
+          "actual_name": "x-ai/grok-4.7",
+          "aliases": [],
+          "description": "Grok 4.7 - xAI flagship",
           "recommended": false,
           "cost_tier": "medium",
           "context_window": 500000,
@@ -359,16 +332,111 @@
             "merging"
           ]
         },
-        "moonshotai/kimi-k3": {
-          "actual_name": "moonshotai/kimi-k3",
-          "aliases": [
-            "kimi-k3",
-            "kimi"
-          ],
-          "description": "Kimi K3 - current long-context Moonshot model",
+        "moonshotai/kimi-k3.1-pro": {
+          "actual_name": "moonshotai/kimi-k3.1-pro",
+          "aliases": [],
+          "description": "Kimi K3.1 Pro - Moonshot flagship",
           "recommended": false,
-          "cost_tier": "high",
+          "cost_tier": "medium",
+          "context_window": 1048576,
+          "use_cases": [
+            "annotation",
+            "scoring",
+            "annotation_boost",
+            "merging"
+          ]
+        },
+        "qwen/qwen4-max": {
+          "actual_name": "qwen/qwen4-max",
+          "aliases": [],
+          "description": "Qwen4 Max - Alibaba flagship",
+          "recommended": false,
+          "cost_tier": "low",
           "context_window": 1000000,
+          "use_cases": [
+            "annotation",
+            "scoring",
+            "annotation_boost",
+            "merging"
+          ]
+        },
+        "z-ai/glm-5.4": {
+          "actual_name": "z-ai/glm-5.4",
+          "aliases": [],
+          "description": "GLM-5.4 - Zhipu flagship",
+          "recommended": false,
+          "cost_tier": "low",
+          "context_window": 1048576,
+          "use_cases": [
+            "annotation",
+            "scoring",
+            "annotation_boost",
+            "merging"
+          ]
+        },
+        "minimax/minimax-m4": {
+          "actual_name": "minimax/minimax-m4",
+          "aliases": [],
+          "description": "MiniMax M4 - MiniMax flagship",
+          "recommended": false,
+          "cost_tier": "low",
+          "context_window": 1048576,
+          "use_cases": [
+            "annotation",
+            "scoring",
+            "annotation_boost",
+            "merging"
+          ]
+        },
+        "mistralai/mistral-large-4-0": {
+          "actual_name": "mistralai/mistral-large-4-0",
+          "aliases": [],
+          "description": "Mistral Large 4 - Mistral flagship",
+          "recommended": false,
+          "cost_tier": "low",
+          "context_window": 1048576,
+          "use_cases": [
+            "annotation",
+            "scoring",
+            "annotation_boost",
+            "merging"
+          ]
+        },
+        "meta-llama/llama-4-maverick": {
+          "actual_name": "meta-llama/llama-4-maverick",
+          "aliases": [],
+          "description": "Llama 4 Maverick - open-weight general-purpose model",
+          "recommended": false,
+          "cost_tier": "low",
+          "context_window": 524288,
+          "use_cases": [
+            "annotation",
+            "scoring",
+            "annotation_boost",
+            "merging"
+          ]
+        },
+        "moonshotai/kimi-k3.2-flash": {
+          "actual_name": "moonshotai/kimi-k3.2-flash",
+          "aliases": [],
+          "description": "Kimi K3.2 Flash - fast, low-cost model",
+          "recommended": false,
+          "cost_tier": "low",
+          "context_window": 1048576,
+          "use_cases": [
+            "annotation",
+            "scoring",
+            "annotation_boost",
+            "merging"
+          ]
+        },
+        "z-ai/glm-5.3-flash": {
+          "actual_name": "z-ai/glm-5.3-flash",
+          "aliases": [],
+          "description": "GLM 5.3 Flash - very low-cost model",
+          "recommended": false,
+          "cost_tier": "very_low",
+          "context_window": 1048576,
           "use_cases": [
             "annotation",
             "scoring",
@@ -389,41 +457,40 @@
   },
   "provider_shortcuts": {
     "openai": {
-      "gpt": "gpt-5.6-terra",
-      "gpt5": "gpt-5.6-terra",
-      "gpt6": "gpt-6-astra",
+      "gpt": "gpt-6.1-terra",
+      "gpt6": "gpt-6.3-astra",
       "best": "gpt-6.3-astra",
-      "premium": "gpt-6-astra",
-      "cheap": "gpt-5.6-luna",
+      "premium": "gpt-6.3-astra",
+      "cheap": "gpt-6-luna",
       "fast": "gpt-6-luna",
       "default": "gpt-6.1-terra"
     },
     "anthropic": {
-      "claude": "claude-sonnet-5",
-      "sonnet": "claude-sonnet-5",
-      "best": "claude-opus-5-5",
-      "premium": "claude-opus-5",
-      "cheap": "claude-haiku-4-5",
+      "claude": "claude-sonnet-5-6",
+      "sonnet": "claude-sonnet-5-6",
+      "opus": "claude-opus-5-6",
+      "best": "claude-opus-5-6",
+      "premium": "claude-opus-5-6",
+      "cheap": "claude-haiku-5-5",
       "fast": "claude-haiku-5-5",
-      "default": "claude-sonnet-5-5"
+      "default": "claude-sonnet-5-6"
     },
     "openrouter": {
-      "gpt": "openai/gpt-5.6-terra",
-      "gpt5": "openai/gpt-5.6-terra",
-      "gpt6": "openai/gpt-6-astra",
-      "claude": "anthropic/claude-sonnet-5",
-      "sonnet": "anthropic/claude-sonnet-5",
-      "gemini": "google/gemini-3.8-flash",
-      "flash": "google/gemini-3.8-flash",
-      "deepseek": "deepseek/deepseek-v4-flash-0731",
+      "gpt": "openai/gpt-6.1-terra",
+      "gpt6": "openai/gpt-6.3-astra",
+      "claude": "anthropic/claude-sonnet-5.6",
+      "sonnet": "anthropic/claude-sonnet-5.6",
+      "gemini": "google/gemini-helium",
+      "flash": "google/gemini-helium",
+      "deepseek": "deepseek/deepseek-v4.1-flash-1214",
       "llama": "meta-llama/llama-4-maverick",
-      "grok": "x-ai/grok-4.6",
-      "kimi": "moonshotai/kimi-k3",
+      "grok": "x-ai/grok-4.7",
+      "kimi": "moonshotai/kimi-k3.1-pro",
       "best": "openai/gpt-6.3-astra",
-      "premium": "anthropic/claude-opus-5",
-      "cheap": "google/gemini-3.5-flash-lite",
-      "fast": "google/gemini-3.8-flash",
-      "default": "anthropic/claude-sonnet-5.5"
+      "premium": "anthropic/claude-opus-5.6",
+      "cheap": "deepseek/deepseek-v4.1-flash-1214",
+      "fast": "google/gemini-helium",
+      "default": "anthropic/claude-sonnet-5.6"
     },
     "custom": {
       "default": ""
@@ -433,36 +500,36 @@
     "annotation": {
       "best": "openai/gpt-6.1-terra",
       "alternatives": [
-        "anthropic/claude-sonnet-5",
-        "google/gemini-3.8-flash",
-        "deepseek/deepseek-v4-flash-0731"
+        "anthropic/claude-sonnet-5.6",
+        "google/gemini-helium",
+        "deepseek/deepseek-v4.1-flash-1214"
       ],
       "description": "Current models suited to cell type annotation tasks"
     },
     "scoring": {
-      "best": "anthropic/claude-sonnet-5.5",
+      "best": "anthropic/claude-sonnet-5.6",
       "alternatives": [
-        "openai/gpt-5.6-terra",
-        "google/gemini-3.8-flash",
-        "anthropic/claude-haiku-4.5"
+        "openai/gpt-6.1-terra",
+        "google/gemini-helium",
+        "anthropic/claude-haiku-5.5"
       ],
       "description": "Current models suited to annotation quality scoring"
     },
     "annotation_boost": {
-      "best": "anthropic/claude-sonnet-5.5",
+      "best": "anthropic/claude-sonnet-5.6",
       "alternatives": [
-        "openai/gpt-6-astra",
-        "google/gemini-3.1-pro-preview",
-        "openai/gpt-5.6-terra"
+        "openai/gpt-6.3-astra",
+        "google/gemini-4-carbon",
+        "openai/gpt-6.1-terra"
       ],
       "description": "Current models suited to deep annotation analysis"
     },
     "merging": {
-      "best": "google/gemini-3.8-flash",
+      "best": "google/gemini-helium",
       "alternatives": [
-        "openai/gpt-5.6-luna",
-        "deepseek/deepseek-v4-flash-0731",
-        "anthropic/claude-haiku-4.5"
+        "openai/gpt-6-luna",
+        "deepseek/deepseek-v4.1-flash-1214",
+        "anthropic/claude-haiku-5.5"
       ],
       "description": "Current fast models suited to merging annotations"
     }
@@ -471,41 +538,51 @@
     "very_low": {
       "description": "Very low cost models (often free or near-free)",
       "models": [
-        "google/gemini-3.5-flash-lite",
-        "deepseek/deepseek-v4-flash-0731"
+        "deepseek/deepseek-v4.1-flash-1214",
+        "z-ai/glm-5.3-flash"
       ]
     },
     "low": {
       "description": "Low cost models with good performance",
       "models": [
-        "google/gemini-3.8-flash",
-        "claude-haiku-4-5",
-        "anthropic/claude-haiku-4.5",
-        "gpt-5.6-luna",
-        "openai/gpt-5.6-luna",
-        "meta-llama/llama-4-maverick"
+        "gpt-6-luna",
+        "claude-haiku-5-5",
+        "openai/gpt-6-luna",
+        "anthropic/claude-haiku-5.5",
+        "deepseek/deepseek-v4-pro-0813",
+        "qwen/qwen4-max",
+        "z-ai/glm-5.4",
+        "minimax/minimax-m4",
+        "mistralai/mistral-large-4-0",
+        "meta-llama/llama-4-maverick",
+        "moonshotai/kimi-k3.2-flash"
       ]
     },
     "medium": {
       "description": "Medium cost models with balanced performance",
       "models": [
-        "gpt-5.6-terra",
-        "openai/gpt-5.6-terra",
-        "deepseek/deepseek-v4-pro-0813",
-        "x-ai/grok-4.6"
+        "gpt-6.2-sol",
+        "gpt-6.1-terra",
+        "claude-sonnet-5-6",
+        "openai/gpt-6.2-sol",
+        "openai/gpt-6.1-terra",
+        "anthropic/claude-sonnet-5.6",
+        "google/gemini-helium",
+        "x-ai/grok-4.7",
+        "moonshotai/kimi-k3.1-pro"
       ]
     },
     "high": {
       "description": "High-capability models with premium pricing",
       "models": [
-        "gpt-6-astra",
-        "openai/gpt-6-astra",
-        "claude-sonnet-5",
-        "anthropic/claude-sonnet-5",
-        "claude-opus-5",
-        "anthropic/claude-opus-5",
-        "google/gemini-3.1-pro-preview",
-        "moonshotai/kimi-k3"
+        "gpt-6.3-astra",
+        "claude-opus-5-6",
+        "claude-fable-5-2",
+        "openai/gpt-6.3-astra",
+        "anthropic/claude-opus-5.6",
+        "anthropic/claude-fable-5.2",
+        "google/gemini-4-carbon",
+        "google/gemini-4-neon"
       ]
     }
   }

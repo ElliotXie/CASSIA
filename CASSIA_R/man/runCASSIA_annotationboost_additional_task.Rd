@@ -11,7 +11,7 @@ runCASSIA_annotationboost_additional_task(
   major_cluster_info,
   output_name,
   num_iterations = 5,
-  model = "anthropic/claude-sonnet-5.5",
+  model = "anthropic/claude-sonnet-5.6",
   provider = "openrouter",
   additional_task = "check if this is a cancer cluster",
   temperature = 0.1,
@@ -43,7 +43,7 @@ Leave it \code{NULL} and set \code{score_threshold} to boost every low-scoring c
 
 \item{num_iterations}{Number of iterations for marker analysis (default=5)}
 
-\item{model}{Model to use for analysis (default="anthropic/claude-sonnet-5.5")}
+\item{model}{Model to use for analysis (default="anthropic/claude-sonnet-5.6")}
 
 \item{provider}{AI provider to use ('openai', 'anthropic', or 'openrouter')}
 
